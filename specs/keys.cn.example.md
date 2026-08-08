@@ -1,0 +1,37 @@
+```bash
+# QWEN DashScope（通义千问）— LLM 对话、JSON 生成、嵌入、文生图 / 图像编辑；中国大陆 / 香港默认 LLM
+QWEN_API_KEY=
+QWEN_HOST=
+QWEN_BASE_URL=
+QWEN_NATIVE_BASE_URL=
+QWEN_WORKSPACE=
+QWEN_REGION=
+QWEN_CHAT_MODEL=
+QWEN_CHAT_MODEL_FALLBACK=
+QWEN_IMAGE_MODEL=
+QWEN_KEY_MGMT_SITE=
+
+
+# 邮件 / Resend
+RESEND_API_KEY=
+RESEND_HOST=
+RESEND_BASE_URL=
+RESEND_KEY_MGMT_SITE=
+# SMTP_URL=                        # 可选，替代 Resend
+
+
+# 宝可梦 TCG 目录（无需密钥）
+TCGDEX_HOST=api.tcgdex.net
+TCGDEX_BASE_URL=https://api.tcgdex.net/v2
+TCGDEX_DOCS=https://tcgdex.dev/
+
+
+# PostgreSQL（应用持久化）
+DATABASE_HOST=
+DATABASE_PORT=5432
+DATABASE_USER=
+DATABASE_PASSWORD=
+DATABASE_NAME=
+DATABASE_URL=
+
+```
