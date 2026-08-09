@@ -25,9 +25,18 @@
             <p class="page-sub"><a href="01-catalog.html">← 官方全集</a></p>
             <h2 class="page-title">Base Set</h2>
             <p class="page-sub">1999 · EN · 示意数据 · 分段加载</p>
-            <div class="filters" data-filter-bar role="group" aria-label="筛选">
-              <button type="button" class="chip" data-filter="rarity">稀有度 · 全部</button>
-              <button type="button" class="chip" data-filter="print" data-filter-default="en">印刷语言 · 英文版</button>
+            <div class="filter-toolbar filter-toolbar--list">
+              <div class="filter-divider" aria-hidden="true">筛选条件</div>
+              <div class="filters" data-filter-bar role="group" aria-label="筛选">
+                <button type="button" class="chip" data-filter="rarity" aria-label="稀有度：全部">
+                  <span class="chip-dim">稀有度</span>
+                  <span class="chip-val">全部</span>
+                </button>
+                <button type="button" class="chip" data-filter="print" data-filter-default="en" aria-label="印刷语言：英文版">
+                  <span class="chip-dim">印刷语言</span>
+                  <span class="chip-val">英文版</span>
+                </button>
+              </div>
             </div>
             <div class="card-grid">
               <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">

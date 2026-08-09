@@ -19,8 +19,8 @@ export function stashCurrentBrowseUrl(pathname: string) {
 }
 
 /**
- * Path for dismissing card / own-edit panels.
- * Prefers stashed catalog/search/set URL (keeps filters); never uses history.back.
+ * Path for dismissing card / own-edit / previous panels.
+ * Prefers stashed list URL (catalog/search/set filters, or binder/want); never uses history.back.
  */
 export function resolveBrowseReturnPath(fallback = "/catalog"): string {
   const peeked = peekLastListUrl();
@@ -50,11 +50,13 @@ export function peekLastListUrl(): string | null {
   }
 }
 
-/** True when path is a browse/list surface worth restoring after auth. */
+/** True when path is a list surface worth restoring after dismiss / auth. */
 export function isListBrowsePath(pathname: string): boolean {
   return (
     pathname.includes("/catalog") ||
     pathname.includes("/search") ||
-    pathname.includes("/sets/")
+    pathname.includes("/sets/") ||
+    pathname.includes("/binder") ||
+    pathname.includes("/want")
   );
 }

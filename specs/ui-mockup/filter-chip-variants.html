@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>筛选芯片 · 三方案对比 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+    <link rel="stylesheet" href="assets/filter-chip-variants.css" />
+  </head>
+  <body>
+    <div class="filter-compare">
+      <a class="filter-compare-back" href="index.html">← 返回原型索引</a>
+
+      <header class="filter-compare-header">
+        <h1>筛选芯片 · 视觉效果三选一</h1>
+        <p>
+          问题：当前筛选按钮与搜索框共用 pill + navy 2px + 阴影，层级不清、间距过近。
+          下方三套方案保留「维度：当前值」文案与 popover 交互语义，仅调整<strong>与搜索区的视觉距离与形态</strong>。
+        </p>
+      </header>
+
+      <div class="filter-compare-grid">
+        <!-- ── A: Shelf ── -->
+        <article class="filter-variant-card">
+          <div class="filter-variant-label">
+            <strong>方案 A · 浅蓝筛选栏</strong>
+            <span>Shelf</span>
+          </div>
+          <p class="filter-variant-note">
+            搜索与筛选之间留空；筛选落入浅蓝「托盘」。芯片改小圆角、无重阴影，像目录工具而非主按钮。
+          </p>
+          <div class="filter-variant-stage">
+            <img
+              class="mini-logo"
+              src="assets/pokemon-logo.svg"
+              width="200"
+              height="74"
+              alt=""
+            />
+            <span class="mini-product">MyPoke.Trade</span>
+
+            <div class="search-row">
+              <input
+                type="search"
+                placeholder="搜卡名、系列代码或卡号"
+                aria-label="搜索卡片"
+                readonly
+              />
+              <span class="btn btn-primary" tabindex="-1">搜索</span>
+              <span class="btn btn-secondary" tabindex="-1">上传照片找卡</span>
+            </div>
+
+            <div class="filter-a-gap" aria-hidden="true"></div>
+
+            <div class="filter-a-shelf" role="group" aria-label="筛选">
+              <div class="filter-a-shelf-head">
+                <span class="eyebrow">缩小范围</span>
+                <span class="rule" aria-hidden="true"></span>
+              </div>
+              <div class="filter-a-chips">
+                <button type="button" class="chip-a" aria-pressed="false">
+                  系列：全部
+                </button>
+                <button type="button" class="chip-a" aria-pressed="false">
+                  稀有度：全部
+                </button>
+                <button type="button" class="chip-a" aria-pressed="true">
+                  印刷语言：英文版
+                </button>
+              </div>
+            </div>
+          </div>
+          <dl class="filter-variant-pick">
+            <dt>适合如果你希望</dt>
+            <dd>筛选像「第二层工具栏」，与搜索主行动清晰分层；改动温和、全站易统一。</dd>
+          </dl>
+        </article>
+
+        <!-- ── B: Segmented ── -->
+        <article class="filter-variant-card">
+          <div class="filter-variant-label">
+            <strong>方案 B · 分段选择器</strong>
+            <span>Segment</span>
+          </div>
+          <p class="filter-variant-note">
+            三枚筛选合成一条分段控件；外框一次描边，内部分段无独立 pill 阴影，形态上接近 Tab 而非输入框。
+          </p>
+          <div class="filter-variant-stage">
+            <img
+              class="mini-logo"
+              src="assets/pokemon-logo.svg"
+              width="200"
+              height="74"
+              alt=""
+            />
+            <span class="mini-product">MyPoke.Trade</span>
+
+            <div class="search-row">
+              <input
+                type="search"
+                placeholder="搜卡名、系列代码或卡号"
+                aria-label="搜索卡片"
+                readonly
+              />
+              <span class="btn btn-primary" tabindex="-1">搜索</span>
+              <span class="btn btn-secondary" tabindex="-1">上传照片找卡</span>
+            </div>
+
+            <div class="filter-b-wrap" role="group" aria-label="筛选">
+              <p class="filter-b-caption">按条件缩小列表（非排序）</p>
+              <div class="filter-b-dock">
+                <button type="button" class="chip-b" aria-pressed="false">
+                  <span class="dim">系列</span>
+                  <span class="val">全部</span>
+                </button>
+                <button type="button" class="chip-b" aria-pressed="false">
+                  <span class="dim">稀有度</span>
+                  <span class="val">全部</span>
+                </button>
+                <button type="button" class="chip-b" aria-pressed="true">
+                  <span class="dim">印刷语言</span>
+                  <span class="val">英文版</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <dl class="filter-variant-pick">
+            <dt>适合如果你希望</dt>
+            <dd>最紧凑、最不像搜索框；窄屏三列仍可读（维度/值分行）。选中态用白底浮起而非全黄 pill。</dd>
+          </dl>
+        </article>
+
+        <!-- ── C: Stacked tag ── -->
+        <article class="filter-variant-card">
+          <div class="filter-variant-label">
+            <strong>方案 C · 同行标签</strong>
+            <span>Tag</span>
+          </div>
+          <p class="filter-variant-note">
+            虚线分隔 + 「筛选条件」；三枚等宽同行；每枚内 <strong>系列：全部</strong> 横排（不断行），带 ▾。
+          </p>
+          <div class="filter-variant-stage">
+            <img
+              class="mini-logo"
+              src="assets/pokemon-logo.svg"
+              width="200"
+              height="74"
+              alt=""
+            />
+            <span class="mini-product">MyPoke.Trade</span>
+
+            <div class="search-row">
+              <input
+                type="search"
+                placeholder="搜卡名、系列代码或卡号"
+                aria-label="搜索卡片"
+                readonly
+              />
+              <span class="btn btn-primary" tabindex="-1">搜索</span>
+              <span class="btn btn-secondary" tabindex="-1">上传照片找卡</span>
+            </div>
+
+            <div class="filter-c-divider" aria-hidden="true">筛选条件</div>
+
+            <div class="filter-c-chips" role="group" aria-label="筛选">
+              <button type="button" class="chip-c" aria-pressed="false">
+                <span class="dim">系列</span>
+                <span class="val">全部</span>
+              </button>
+              <button type="button" class="chip-c" aria-pressed="false">
+                <span class="dim">稀有度</span>
+                <span class="val">全部</span>
+              </button>
+              <button type="button" class="chip-c" aria-pressed="true">
+                <span class="dim">印刷语言</span>
+                <span class="val">英文版</span>
+              </button>
+            </div>
+          </div>
+          <dl class="filter-variant-pick">
+            <dt>适合如果你希望</dt>
+            <dd>筛选像「可读 metadata 标签」；与搜索区距离最大；非默认选中用浅黄底 + navy 描边。</dd>
+          </dl>
+        </article>
+      </div>
+    </div>
+
+    <script>
+      /* Toggle pressed state for demo clicks */
+      document.querySelectorAll(".chip-a, .chip-b, .chip-c").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var group = btn.closest('[role="group"]');
+          if (!group) return;
+          group.querySelectorAll("button").forEach(function (b) {
+            b.setAttribute("aria-pressed", "false");
+          });
+          btn.setAttribute("aria-pressed", "true");
+        });
+      });
+    </script>
+  </body>
+</html>

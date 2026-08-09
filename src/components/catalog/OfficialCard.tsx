@@ -6,8 +6,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { SuccessOverlay } from "@/components/collection/SuccessOverlay";
-import { hashTranslateFields } from "@/lib/agent/fields-hash";
-import { shouldTranslateCard } from "@/lib/agent/should-translate";
+import { useCardTranslation } from "@/lib/catalog/use-card-translation";
 import { resolveBrowseReturnPath } from "@/lib/auth/last-list-url";
 import { loginPathWithNext } from "@/lib/auth/return-url";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
@@ -29,39 +28,6 @@ async function fetchCard(id: string): Promise<CardDetailDto> {
   return res.json();
 }
 
-type TranslateOk = {
-  ok: true;
-  fields: Record<string, string>;
-};
-
-async function fetchTranslate(input: {
-  cardId: string;
-  locale: string;
-  fields: Record<string, string>;
-}): Promise<TranslateOk> {
-  const res = await fetch("/api/agent/translate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      cardId: input.cardId,
-      fields: input.fields,
-      source_locale: "en",
-      target_locale: input.locale,
-    }),
-  });
-  if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as {
-      message_key?: string;
-    };
-    const err = new Error(
-      body.message_key ?? "error.agent.translate_failed",
-    ) as Error & { messageKey?: string };
-    err.messageKey = body.message_key ?? "error.agent.translate_failed";
-    throw err;
-  }
-  return res.json() as Promise<TranslateOk>;
-}
-
 type Props = { cardId: string };
 
 export function OfficialCard({ cardId }: Props) {
@@ -71,7 +37,6 @@ export function OfficialCard({ cardId }: Props) {
   const router = useRouter();
   const { user } = useAuth();
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [actionNotice, setActionNotice] = useState(false);
   const [wantSuccess, setWantSuccess] = useState(false);
   const [wantErrorKey, setWantErrorKey] = useState<string | null>(null);
   const [wantPending, setWantPending] = useState(false);
@@ -92,10 +57,10 @@ export function OfficialCard({ cardId }: Props) {
     });
   }
 
-  function onDeferredPrevious() {
+  function onPrevious() {
     requireLoginOr(() => {
       setWantErrorKey(null);
-      setActionNotice(true);
+      router.push(`/cards/${encodeURIComponent(cardId)}/previous`);
     });
   }
 
@@ -105,7 +70,6 @@ export function OfficialCard({ cardId }: Props) {
         if (wantPending) return;
         setWantPending(true);
         setWantErrorKey(null);
-        setActionNotice(false);
         try {
           const res = await fetch("/api/me/copies", {
             method: "POST",
@@ -150,33 +114,13 @@ export function OfficialCard({ cardId }: Props) {
     queryFn: () => fetchCard(cardId),
   });
 
-  const sourceFields = (() => {
-    const card = query.data;
-    if (!card) return null;
-    const fields: Record<string, string> = { name: card.name };
-    if (card.description) fields.description = card.description;
-    if (card.setName) fields.setName = card.setName;
-    return fields;
-  })();
-
-  const needsTranslate =
-    Boolean(query.data) &&
-    Boolean(sourceFields) &&
-    shouldTranslateCard(locale, query.data!.printLanguage);
-
-  const fieldsHash = sourceFields ? hashTranslateFields(sourceFields) : "";
-
-  const translateQuery = useQuery({
-    queryKey: ["translate", cardId, locale, fieldsHash],
-    queryFn: () =>
-      fetchTranslate({
-        cardId,
-        locale,
-        fields: sourceFields!,
-      }),
-    enabled: needsTranslate && Boolean(sourceFields),
-    retry: false,
-  });
+  const {
+    displayName,
+    displayDescription,
+    displaySetName,
+    translating,
+    translateFailed,
+  } = useCardTranslation(cardId, query.data);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -216,14 +160,6 @@ export function OfficialCard({ cardId }: Props) {
   }
 
   const card = query.data;
-  const translated = translateQuery.data?.fields;
-  const displayName = translated?.name ?? card.name;
-  const displayDescription =
-    translated?.description ?? card.description ?? "—";
-  const displaySetName = translated?.setName ?? card.setName ?? "—";
-  const translateFailed = needsTranslate && translateQuery.isError;
-  const translating =
-    needsTranslate && translateQuery.isFetching && !translated;
   const price = formatUsd(card.priceUsd);
   const cardHref = `/cards/${encodeURIComponent(cardId)}`;
 
@@ -344,7 +280,7 @@ export function OfficialCard({ cardId }: Props) {
           type="button"
           className="btn btn-primary"
           data-testid="card-action-previous"
-          onClick={onDeferredPrevious}
+          onClick={onPrevious}
         >
           {t("card.action.previous")}
         </button>
@@ -358,15 +294,6 @@ export function OfficialCard({ cardId }: Props) {
           {wantPending ? t("want.adding") : t("card.action.want")}
         </button>
       </div>
-      {actionNotice ? (
-        <p
-          className="action-notice"
-          data-testid="card-action-deferred"
-          role="status"
-        >
-          {t("card.action.deferred")}
-        </p>
-      ) : null}
       {wantErrorKey ? (
         <p
           className="action-notice"

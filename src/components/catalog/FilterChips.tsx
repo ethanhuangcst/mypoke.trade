@@ -2,29 +2,27 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { CatalogFilters } from "@/lib/catalog/filters";
-
-type Meta = {
-  sets: { id: string; name: string }[];
-  rarities: string[];
-  printLanguages: { id: string; labelKey: string }[];
-};
-
-async function fetchMeta(): Promise<Meta> {
-  const res = await fetch("/api/filters/meta");
-  if (!res.ok) throw new Error("meta failed");
-  return res.json();
-}
+import { fetchFiltersMeta } from "@/lib/catalog/filters-meta";
+import { rarityDisplayLabel } from "@/lib/catalog/rarity-i18n";
+import { RARITY_OPTIONS } from "@/lib/tcgdex/client";
 
 type Props = {
   value: CatalogFilters;
   onChange: (next: CatalogFilters) => void;
+  /** Narrower spacing under list page titles (binder / want). */
+  variant?: "hero" | "list";
 };
 
-export function FilterChips({ value, onChange }: Props) {
+export function FilterChips({ value, onChange, variant = "hero" }: Props) {
   const t = useTranslations("filter");
-  const { data } = useQuery({ queryKey: ["filters-meta"], queryFn: fetchMeta });
+  const locale = useLocale();
+  const rarityLabelOf = (rarity: string) => rarityDisplayLabel(rarity, t);
+  const { data } = useQuery({
+    queryKey: ["filters-meta", locale],
+    queryFn: () => fetchFiltersMeta(locale),
+  });
   const [open, setOpen] = useState<"set" | "rarity" | "printLang" | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const setMenuId = useId();
@@ -48,7 +46,8 @@ export function FilterChips({ value, onChange }: Props) {
     value.set === "all"
       ? t("all")
       : (data?.sets.find((s) => s.id === value.set)?.name ?? value.set);
-  const rarityLabel = value.rarity === "all" ? t("all") : value.rarity;
+  const rarityLabel =
+    value.rarity === "all" ? t("all") : rarityLabelOf(value.rarity);
   const printLabel =
     value.printLang === "all"
       ? t("all")
@@ -58,143 +57,163 @@ export function FilterChips({ value, onChange }: Props) {
           ? t("printJa")
           : t("printEn");
 
+  const rarityOptions =
+    data?.rarities?.map((r) => r.id) ?? [...RARITY_OPTIONS];
+
   return (
     <div
-      className="filters"
-      data-filter-bar
-      data-testid="filter-bar"
-      role="group"
-      aria-label={t("set")}
+      className={
+        variant === "list"
+          ? "filter-toolbar filter-toolbar--list"
+          : "filter-toolbar"
+      }
       ref={rootRef}
     >
-      <Chip
-        dimension={t("set")}
-        valueLabel={setLabel}
-        pressed={value.set !== "all"}
-        open={open === "set"}
-        menuId={setMenuId}
-        onToggle={() => setOpen(open === "set" ? null : "set")}
-        testId="filter-set"
+      <div className="filter-divider" aria-hidden="true">
+        {t("conditions")}
+      </div>
+      <div
+        className="filters"
+        data-filter-bar
+        data-testid="filter-bar"
+        role="group"
+        aria-label={t("barLabel")}
       >
-        {open === "set" && (
-          <div className="chip-menu" id={setMenuId} role="listbox">
-            <button
-              type="button"
-              data-selected={value.set === "all"}
-              onClick={() => {
-                onChange({ ...value, set: "all" });
-                setOpen(null);
-              }}
-            >
-              {t("all")}
-            </button>
-            {(data?.sets ?? []).slice(0, 80).map((s) => (
+        <Chip
+          dimension={t("set")}
+          valueLabel={setLabel}
+          ariaLabel={t("chip", { dimension: t("set"), value: setLabel })}
+          pressed={value.set !== "all"}
+          open={open === "set"}
+          menuId={setMenuId}
+          onToggle={() => setOpen(open === "set" ? null : "set")}
+          testId="filter-set"
+        >
+          {open === "set" && (
+            <div className="chip-menu" id={setMenuId} role="listbox">
               <button
-                key={s.id}
                 type="button"
-                data-selected={value.set === s.id}
+                data-selected={value.set === "all"}
                 onClick={() => {
-                  onChange({ ...value, set: s.id });
+                  onChange({ ...value, set: "all" });
                   setOpen(null);
                 }}
               >
-                {s.name}
+                {t("all")}
               </button>
-            ))}
-          </div>
-        )}
-      </Chip>
+              {(data?.sets ?? []).slice(0, 80).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  data-selected={value.set === s.id}
+                  onClick={() => {
+                    onChange({ ...value, set: s.id });
+                    setOpen(null);
+                  }}
+                >
+                  {s.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </Chip>
 
-      <Chip
-        dimension={t("rarity")}
-        valueLabel={rarityLabel}
-        pressed={value.rarity !== "all"}
-        open={open === "rarity"}
-        onToggle={() => setOpen(open === "rarity" ? null : "rarity")}
-        testId="filter-rarity"
-      >
-        {open === "rarity" && (
-          <div className="chip-menu" role="listbox">
-            <button
-              type="button"
-              data-selected={value.rarity === "all"}
-              onClick={() => {
-                onChange({ ...value, rarity: "all" });
-                setOpen(null);
-              }}
-            >
-              {t("all")}
-            </button>
-            {(data?.rarities ?? []).map((r) => (
+        <Chip
+          dimension={t("rarity")}
+          valueLabel={rarityLabel}
+          ariaLabel={t("chip", { dimension: t("rarity"), value: rarityLabel })}
+          pressed={value.rarity !== "all"}
+          open={open === "rarity"}
+          onToggle={() => setOpen(open === "rarity" ? null : "rarity")}
+          testId="filter-rarity"
+        >
+          {open === "rarity" && (
+            <div className="chip-menu" role="listbox">
               <button
-                key={r}
                 type="button"
-                data-selected={value.rarity === r}
+                data-selected={value.rarity === "all"}
                 onClick={() => {
-                  onChange({ ...value, rarity: r });
+                  onChange({ ...value, rarity: "all" });
                   setOpen(null);
                 }}
               >
-                {r}
+                {t("all")}
               </button>
-            ))}
-          </div>
-        )}
-      </Chip>
+              {rarityOptions.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  data-selected={value.rarity === r}
+                  onClick={() => {
+                    onChange({ ...value, rarity: r });
+                    setOpen(null);
+                  }}
+                >
+                  {rarityLabelOf(r)}
+                </button>
+              ))}
+            </div>
+          )}
+        </Chip>
 
-      <Chip
-        dimension={t("printLang")}
-        valueLabel={printLabel}
-        pressed={value.printLang !== "en"}
-        open={open === "printLang"}
-        onToggle={() => setOpen(open === "printLang" ? null : "printLang")}
-        testId="filter-print"
-      >
-        {open === "printLang" && (
-          <div className="chip-menu" role="listbox">
-            <button
-              type="button"
-              data-selected={value.printLang === "en"}
-              onClick={() => {
-                onChange({ ...value, printLang: "en" });
-                setOpen(null);
-              }}
-            >
-              {t("printEn")}
-            </button>
-            <button
-              type="button"
-              data-selected={value.printLang === "zh-tw"}
-              onClick={() => {
-                onChange({ ...value, printLang: "zh-tw" });
-                setOpen(null);
-              }}
-            >
-              {t("printZhTw")}
-            </button>
-            <button
-              type="button"
-              data-selected={value.printLang === "ja"}
-              onClick={() => {
-                onChange({ ...value, printLang: "ja" });
-                setOpen(null);
-              }}
-            >
-              {t("printJa")}
-            </button>
-            <button
-              type="button"
-              data-selected={value.printLang === "all"}
-              onClick={() => {
-                onChange({ ...value, printLang: "all" });
-                setOpen(null);
-              }}
-            >
-              {t("all")}
-            </button>
-          </div>
-        )}
-      </Chip>
+        <Chip
+          dimension={t("printLang")}
+          valueLabel={printLabel}
+          ariaLabel={t("chip", {
+            dimension: t("printLang"),
+            value: printLabel,
+          })}
+          pressed={value.printLang !== "en"}
+          open={open === "printLang"}
+          onToggle={() => setOpen(open === "printLang" ? null : "printLang")}
+          testId="filter-print"
+        >
+          {open === "printLang" && (
+            <div className="chip-menu" role="listbox">
+              <button
+                type="button"
+                data-selected={value.printLang === "en"}
+                onClick={() => {
+                  onChange({ ...value, printLang: "en" });
+                  setOpen(null);
+                }}
+              >
+                {t("printEn")}
+              </button>
+              <button
+                type="button"
+                data-selected={value.printLang === "zh-tw"}
+                onClick={() => {
+                  onChange({ ...value, printLang: "zh-tw" });
+                  setOpen(null);
+                }}
+              >
+                {t("printZhTw")}
+              </button>
+              <button
+                type="button"
+                data-selected={value.printLang === "ja"}
+                onClick={() => {
+                  onChange({ ...value, printLang: "ja" });
+                  setOpen(null);
+                }}
+              >
+                {t("printJa")}
+              </button>
+              <button
+                type="button"
+                data-selected={value.printLang === "all"}
+                onClick={() => {
+                  onChange({ ...value, printLang: "all" });
+                  setOpen(null);
+                }}
+              >
+                {t("all")}
+              </button>
+            </div>
+          )}
+        </Chip>
+      </div>
     </div>
   );
 }
@@ -202,6 +221,7 @@ export function FilterChips({ value, onChange }: Props) {
 function Chip({
   dimension,
   valueLabel,
+  ariaLabel,
   pressed,
   open,
   onToggle,
@@ -211,6 +231,7 @@ function Chip({
 }: {
   dimension: string;
   valueLabel: string;
+  ariaLabel: string;
   pressed: boolean;
   open: boolean;
   onToggle: () => void;
@@ -218,19 +239,21 @@ function Chip({
   testId: string;
   menuId?: string;
 }) {
-  const t = useTranslations("filter");
   return (
     <div className="filter-chip-wrap">
       <button
         type="button"
         className="chip"
         data-testid={testId}
+        aria-label={ariaLabel}
         aria-pressed={pressed}
         aria-expanded={open}
+        aria-haspopup="listbox"
         aria-controls={menuId}
         onClick={onToggle}
       >
-        {t("chip", { dimension, value: valueLabel })}
+        <span className="chip-dim">{dimension}</span>
+        <span className="chip-val">{valueLabel}</span>
       </button>
       {children}
     </div>

@@ -18,6 +18,7 @@
     "smoke:m04": "tsx scripts/smoke-m04.ts",
     "smoke:m05": "tsx scripts/smoke-m05.ts",
     "smoke:m06": "tsx scripts/smoke-m06.ts",
+    "smoke:m07": "tsx scripts/smoke-m07.ts",
     "agent": "tsx apps/agent/src/server.ts",
     "rag": "tsx apps/rag/src/server.ts",
     "rag:index": "tsx scripts/rag/build-index.ts",

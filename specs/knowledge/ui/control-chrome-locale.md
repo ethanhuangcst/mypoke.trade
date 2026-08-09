@@ -32,8 +32,9 @@ related:
 2. **原型壳**：屏幕 HTML **无**左侧 `proto-nav`、**无**顶部 `screen-label`；用 `index.html` 与页内链接跳转。
 3. **控件 token**（`mockup.css` `:root`）：`--control-border`、`--radius-control`、`--shadow-control`、`--shadow-sky`；按钮 `.btn*`、芯片 `.chip`、搜索框应对齐。
 4. **阴影**：优先 `0 2px 0 … + 0 4–6px 12–18px` 浅蓝柔光；禁止为「卡通感」恢复大块硬底影。
-5. **有过原因区**：字阶对齐品相行（`font-body` · ~0.73–0.76rem）；选中用 `--history` 左侧条，勿用 display 圆体加重。
-6. 产品 AC 与命名以 `requirement.md` / `ui-guideline.md` 为准；本笔记不是代码真相。
+5. **有过原因区**：字阶对齐品相行（`font-body` · ~0.73–0.76rem）；选中用 `--history` 左侧条 + `--history-soft` 底，勿用 display 圆体或黄底品相选中色。
+6. **原因行布局**：`.reason-row` = 三芯片 + 右侧说明**同排**；说明始终可见，非 `other` 时 `disabled`（勿条件卸载输入框）。见 ui-guideline §4.5.1。
+7. 产品 AC 与命名以 `requirement.md` / `ui-guideline.md` 为准；本笔记不是代码真相。
 
 ## Links
 

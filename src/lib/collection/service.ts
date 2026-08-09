@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { getCard } from "@/lib/tcgdex/client";
 import { parsePrintLangFilter } from "@/lib/tcgdex/langs";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
@@ -6,8 +6,10 @@ import { getDb } from "@/lib/db/client";
 import { cardCopies, valuations, type CardCopyRow } from "@/lib/db/schema";
 import type { ConditionCode } from "./conditions";
 import { filterEnrichedCopies } from "./filter-copies";
+import { parseLeaveReason, type LeaveReasonCode } from "./leave-reasons";
 import type {
   CreateOwnedCopyInput,
+  CreatePreviouslyOwnedCopyInput,
   CreateWantedCopyInput,
 } from "./schemas";
 import { sumOfficialUsd } from "./total";
@@ -19,6 +21,27 @@ export class WantAlreadyExistsError extends Error {
   }
 }
 
+export class PreviousAlreadyExistsError extends Error {
+  constructor() {
+    super("PREVIOUS_ALREADY_EXISTS");
+    this.name = "PreviousAlreadyExistsError";
+  }
+}
+
+export class CopyNotFoundError extends Error {
+  constructor() {
+    super("COPY_NOT_FOUND");
+    this.name = "CopyNotFoundError";
+  }
+}
+
+export class CopyConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CopyConflictError";
+  }
+}
+
 export type CopyDto = {
   id: string;
   userId: string;
@@ -26,7 +49,7 @@ export type CopyDto = {
   status: "owned" | "previously_owned" | "wanted";
   conditionCode: ConditionCode | null;
   customImageUrl: string | null;
-  leaveReasonCode: "sold" | "lost" | "other" | null;
+  leaveReasonCode: LeaveReasonCode | null;
   leaveNote: string | null;
   createdAt: string;
   updatedAt: string;
@@ -45,6 +68,12 @@ export type EnrichedCopyDto = CopyDto & {
     | "priceUsd"
     | "printLanguage"
   > | null;
+};
+
+export type RelationshipBadges = {
+  owned: boolean;
+  previouslyOwned: boolean;
+  wanted: boolean;
 };
 
 function toCopyDto(row: CardCopyRow): CopyDto {
@@ -70,6 +99,38 @@ function isUniqueViolation(err: unknown): boolean {
     current = (current as { cause?: unknown }).cause;
   }
   return false;
+}
+
+async function deleteWantForCard(
+  userId: string,
+  tcgdexCardId: string,
+): Promise<void> {
+  const db = getDb();
+  await db
+    .delete(cardCopies)
+    .where(
+      and(
+        eq(cardCopies.userId, userId),
+        eq(cardCopies.tcgdexCardId, tcgdexCardId),
+        eq(cardCopies.status, "wanted"),
+      ),
+    );
+}
+
+export async function deletePreviousForCard(
+  userId: string,
+  tcgdexCardId: string,
+): Promise<void> {
+  const db = getDb();
+  await db
+    .delete(cardCopies)
+    .where(
+      and(
+        eq(cardCopies.userId, userId),
+        eq(cardCopies.tcgdexCardId, tcgdexCardId),
+        eq(cardCopies.status, "previously_owned"),
+      ),
+    );
 }
 
 export async function createOwnedCopy(
@@ -100,10 +161,11 @@ export async function createOwnedCopy(
         status: "ok",
       });
     } catch (err) {
-      // Copy is already saved; valuation persistence must not block owned create.
       console.error("[collection] valuation insert failed", err);
     }
   }
+  await deleteWantForCard(userId, input.tcgdexCardId);
+  await deletePreviousForCard(userId, input.tcgdexCardId);
   return toCopyDto(row);
 }
 
@@ -132,6 +194,222 @@ export async function createWantedCopy(
     }
     throw err;
   }
+}
+
+export async function createPreviouslyOwnedCopy(
+  userId: string,
+  input: CreatePreviouslyOwnedCopyInput,
+): Promise<CopyDto> {
+  const leave = parseLeaveReason({
+    leaveReasonCode: input.leaveReasonCode,
+    leaveNote: input.leaveNote,
+  });
+  const db = getDb();
+  try {
+    const [row] = await db
+      .insert(cardCopies)
+      .values({
+        userId,
+        tcgdexCardId: input.tcgdexCardId,
+        status: "previously_owned",
+        conditionCode: null,
+        leaveReasonCode: leave.leaveReasonCode,
+        leaveNote: leave.leaveNote,
+      })
+      .returning();
+    if (!row) {
+      throw new Error("INSERT_COPY_FAILED");
+    }
+    return toCopyDto(row);
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      throw new PreviousAlreadyExistsError();
+    }
+    throw err;
+  }
+}
+
+export async function getCopyForUser(
+  userId: string,
+  copyId: string,
+): Promise<EnrichedCopyDto> {
+  const db = getDb();
+  const rows = await db
+    .select()
+    .from(cardCopies)
+    .where(and(eq(cardCopies.id, copyId), eq(cardCopies.userId, userId)))
+    .limit(1);
+  const row = rows[0];
+  if (!row) throw new CopyNotFoundError();
+  return enrichCopy(row);
+}
+
+export async function updateOwnedCopy(
+  userId: string,
+  copyId: string,
+  conditionCode: ConditionCode,
+): Promise<CopyDto> {
+  const db = getDb();
+  const existing = await db
+    .select()
+    .from(cardCopies)
+    .where(and(eq(cardCopies.id, copyId), eq(cardCopies.userId, userId)))
+    .limit(1);
+  const row = existing[0];
+  if (!row) throw new CopyNotFoundError();
+  if (row.status !== "owned") {
+    throw new CopyConflictError("NOT_OWNED");
+  }
+  const [updated] = await db
+    .update(cardCopies)
+    .set({ conditionCode, updatedAt: new Date() })
+    .where(eq(cardCopies.id, copyId))
+    .returning();
+  if (!updated) throw new Error("UPDATE_FAILED");
+  return toCopyDto(updated);
+}
+
+export async function updatePreviousLeaveReason(
+  userId: string,
+  copyId: string,
+  leaveReasonCode: string,
+  leaveNote?: string | null,
+): Promise<CopyDto> {
+  const leave = parseLeaveReason({ leaveReasonCode, leaveNote });
+  const db = getDb();
+  const existing = await db
+    .select()
+    .from(cardCopies)
+    .where(and(eq(cardCopies.id, copyId), eq(cardCopies.userId, userId)))
+    .limit(1);
+  const row = existing[0];
+  if (!row) throw new CopyNotFoundError();
+  if (row.status !== "previously_owned") {
+    throw new CopyConflictError("NOT_PREVIOUS");
+  }
+  const [updated] = await db
+    .update(cardCopies)
+    .set({
+      leaveReasonCode: leave.leaveReasonCode,
+      leaveNote: leave.leaveNote,
+      updatedAt: new Date(),
+    })
+    .where(eq(cardCopies.id, copyId))
+    .returning();
+  if (!updated) throw new Error("UPDATE_FAILED");
+  return toCopyDto(updated);
+}
+
+export async function upsertPreviousFromOwned(
+  userId: string,
+  ownedCopyId: string,
+  leaveReasonCode: string,
+  leaveNote?: string | null,
+): Promise<CopyDto> {
+  const leave = parseLeaveReason({ leaveReasonCode, leaveNote });
+  const db = getDb();
+  const existing = await db
+    .select()
+    .from(cardCopies)
+    .where(and(eq(cardCopies.id, ownedCopyId), eq(cardCopies.userId, userId)))
+    .limit(1);
+  const owned = existing[0];
+  if (!owned) throw new CopyNotFoundError();
+  if (owned.status !== "owned") {
+    throw new CopyConflictError("NOT_OWNED");
+  }
+
+  await db.delete(valuations).where(eq(valuations.copyId, owned.id));
+  await db.delete(cardCopies).where(eq(cardCopies.id, owned.id));
+
+  const prevRows = await db
+    .select()
+    .from(cardCopies)
+    .where(
+      and(
+        eq(cardCopies.userId, userId),
+        eq(cardCopies.tcgdexCardId, owned.tcgdexCardId),
+        eq(cardCopies.status, "previously_owned"),
+      ),
+    )
+    .limit(1);
+
+  if (prevRows[0]) {
+    const [updated] = await db
+      .update(cardCopies)
+      .set({
+        leaveReasonCode: leave.leaveReasonCode,
+        leaveNote: leave.leaveNote,
+        updatedAt: new Date(),
+      })
+      .where(eq(cardCopies.id, prevRows[0].id))
+      .returning();
+    if (!updated) throw new Error("UPDATE_FAILED");
+    return toCopyDto(updated);
+  }
+
+  const [created] = await db
+    .insert(cardCopies)
+    .values({
+      userId,
+      tcgdexCardId: owned.tcgdexCardId,
+      status: "previously_owned",
+      conditionCode: null,
+      leaveReasonCode: leave.leaveReasonCode,
+      leaveNote: leave.leaveNote,
+    })
+    .returning();
+  if (!created) throw new Error("INSERT_COPY_FAILED");
+  return toCopyDto(created);
+}
+
+export async function deleteCopy(
+  userId: string,
+  copyId: string,
+): Promise<void> {
+  const db = getDb();
+  const existing = await db
+    .select()
+    .from(cardCopies)
+    .where(and(eq(cardCopies.id, copyId), eq(cardCopies.userId, userId)))
+    .limit(1);
+  if (!existing[0]) throw new CopyNotFoundError();
+  await db.delete(valuations).where(eq(valuations.copyId, copyId));
+  await db.delete(cardCopies).where(eq(cardCopies.id, copyId));
+}
+
+export async function getRelationshipBadges(
+  userId: string,
+  cardIds: string[],
+): Promise<Record<string, RelationshipBadges>> {
+  const out: Record<string, RelationshipBadges> = {};
+  for (const id of cardIds) {
+    out[id] = { owned: false, previouslyOwned: false, wanted: false };
+  }
+  if (!cardIds.length) return out;
+
+  const db = getDb();
+  const rows = await db
+    .select({
+      tcgdexCardId: cardCopies.tcgdexCardId,
+      status: cardCopies.status,
+    })
+    .from(cardCopies)
+    .where(
+      and(
+        eq(cardCopies.userId, userId),
+        inArray(cardCopies.tcgdexCardId, cardIds),
+      ),
+    );
+
+  for (const row of rows) {
+    const bucket = out[row.tcgdexCardId];
+    if (!bucket) continue;
+    if (row.status === "owned") bucket.owned = true;
+    if (row.status === "previously_owned") bucket.previouslyOwned = true;
+    if (row.status === "wanted") bucket.wanted = true;
+  }
+  return out;
 }
 
 export type ListCopiesResult = {
@@ -169,7 +447,7 @@ async function enrichCopy(row: CardCopyRow): Promise<EnrichedCopyDto> {
 
 export async function listCopiesByStatus(
   userId: string,
-  status: "owned" | "wanted",
+  status: "owned" | "wanted" | "previously_owned",
   opts: {
     set?: string;
     rarity?: string;

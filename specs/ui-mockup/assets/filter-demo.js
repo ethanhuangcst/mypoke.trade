@@ -1,5 +1,5 @@
 /**
- * Filter chip demo: opens option popover, updates chip label (维度 · 值),
+ * Filter chip demo: opens option popover, updates chip label (维度：值),
  * optionally narrows [data-filter-grid] card tiles.
  */
 (function () {
@@ -54,14 +54,47 @@
     return state;
   }
 
-  function labelFor(key, value) {
+  function valueLabelFor(key, value) {
     var cfg = CONFIG[key];
     if (!cfg) return "";
     var opt = cfg.options.filter(function (o) {
       return o.value === value;
     })[0];
-    var part = opt ? opt.label : cfg.defaultLabel;
-    return cfg.prefix + " · " + part;
+    return opt ? opt.label : cfg.defaultLabel;
+  }
+
+  function labelFor(key, value) {
+    var cfg = CONFIG[key];
+    if (!cfg) return "";
+    return cfg.prefix + "：" + valueLabelFor(key, value);
+  }
+
+  function ensureChipStructure(chip) {
+    if (chip.querySelector(".chip-dim")) return;
+    var text = (chip.textContent || "").trim();
+    var sepColon = text.indexOf("：");
+    var sepDot = text.indexOf(" · ");
+    var dim;
+    var val;
+    if (sepColon >= 0) {
+      dim = text.slice(0, sepColon);
+      val = text.slice(sepColon + 1);
+    } else if (sepDot >= 0) {
+      dim = text.slice(0, sepDot);
+      val = text.slice(sepDot + 3);
+    } else {
+      dim = text;
+      val = "";
+    }
+    chip.textContent = "";
+    var dimEl = document.createElement("span");
+    dimEl.className = "chip-dim";
+    dimEl.textContent = dim;
+    var valEl = document.createElement("span");
+    valEl.className = "chip-val";
+    valEl.textContent = val;
+    chip.appendChild(dimEl);
+    chip.appendChild(valEl);
   }
 
   function isActiveFilter(key, value) {
@@ -72,7 +105,15 @@
   function syncChip(bar, chip, state) {
     var key = chip.getAttribute("data-filter");
     var value = state[key];
-    chip.textContent = labelFor(key, value);
+    var cfg = CONFIG[key];
+    ensureChipStructure(chip);
+    var dimEl = chip.querySelector(".chip-dim");
+    var valEl = chip.querySelector(".chip-val");
+    if (cfg && dimEl && valEl) {
+      dimEl.textContent = cfg.prefix;
+      valEl.textContent = valueLabelFor(key, value);
+    }
+    chip.setAttribute("aria-label", labelFor(key, value));
     chip.setAttribute("aria-pressed", isActiveFilter(key, value) ? "true" : "false");
   }
 

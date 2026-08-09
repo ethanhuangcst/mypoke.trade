@@ -277,9 +277,9 @@ Background:
 Scenario: Official catalog shows three filter chips
   Given a visitor opens the official catalog
   Then filter chips are visible for set, rarity, and print language
-  And the set chip reads like "系列 · 全部" (or locale equivalent)
-  And the rarity chip reads like "稀有度 · 全部"
-  And the print chip reads like "印刷语言 · 英文版"
+  And the set chip reads like "系列：全部" (or locale equivalent)
+  And the rarity chip reads like "稀有度：全部"
+  And the print chip reads like "印刷语言：英文版"
 
 Scenario: Opening a chip shows options and updates the grid
   Given a grid with filter chips is visible
@@ -298,10 +298,10 @@ Scenario: Print language offers Traditional Chinese, Japanese, and All
   Given a visitor opens the print-language chip
   Then options include English, Traditional Chinese (zh-tw), Japanese (ja), and All
   When the visitor selects Traditional Chinese
-  Then the chip label uses filter.printZhTw (e.g. "印刷语言 · 繁体中文版")
+  Then the chip label uses filter.printZhTw (e.g. "印刷语言：繁体中文版")
   And the grid loads from the TCGdex zh-tw pool
   When the visitor selects Japanese
-  Then the chip label uses filter.printJa (e.g. "印刷语言 · 日语版")
+  Then the chip label uses filter.printJa (e.g. "印刷语言：日语版")
   And the grid loads from the TCGdex ja pool
 
 Scenario: No matches shows empty state
@@ -460,6 +460,14 @@ Scenario: Closing official card returns to the prior browse list
   Then they return to that catalog/search URL including prior query filters
   And history.back is not used (so own-edit is never restored under the card)
 
+Scenario: Closing official card after binder no-longer-owned returns to binder
+  Given the collector opened my card from my binder
+  And completed no-longer-owned into previously owned
+  And chose success "返回卡片详情" to the official card
+  When the collector closes the official card
+  Then they return to my binder (owned tab)
+  And they do not land on the default official catalog
+
 Scenario: Traditional Chinese printing opens via stable ref
   Given a search or catalog result with id "zh-tw.SVC-001"
   When the visitor opens that official card
@@ -516,8 +524,11 @@ Scenario: Guest is prompted to sign in for collection actions
 ## APP-PRNT-003 — 官方卡片 AI 翻译展示
 
 **As a** 使用中文或日文界面的收藏者  
-**I want to** 看到基于 TCGdex 英文的自动译文，失败时仍能读英文  
-**So that** 我能用母语理解图鉴且不被假官方本地化误导  
+**I want to** 看到基于 TCGdex 英文的自动译文，卡名同时保留印刷原名，失败时仍能读印刷原文  
+**So that** 我能用母语理解图鉴、对照印刷名，且不被假官方本地化误导  
+
+~~旧规则（已变更 2026-08-09）：翻译成功后详情标题只显示译后卡名（如「溜溜糖球」）；描述等同理替换为译文。~~  
+**变更原因：** 收藏者需要同时看到印刷语言原名与 UI locale 译文，便于对实物；拼名仅在 UI 层完成，避免污染 Agent/BFF 契约。
 
 ### Feature: Official card content translation (UI)
 
@@ -525,32 +536,66 @@ Scenario: Guest is prompted to sign in for collection actions
 Background:
   Given printing "base1-4" exists in TCGdex English with name "Charizard"
 
-Scenario: Chinese UI shows translated card text
-  Given the UI locale is "zh-CN"
-  When the collector opens the official card for "base1-4"
-  Then the visible name and description are in Simplified Chinese
-  And the official card does not show an AI-translation badge
-  And the official card does not offer a control to view English source only
+Scenario: Species display name is not swapped by translate
+  Given an English print named "Surskit"
+  And the UI locale is "zh-CN"
+  When translate completes for a card detail surface
+  Then the translated species token is the official Simplified Chinese name for Surskit
+  And the name is not another species such as Mantyke
+  And the visible title is "Surskit/溜溜糖球"
 
-Scenario: English UI shows English source
+Scenario: Chinese UI shows print name slash translated name
+  Given the UI locale is "zh-CN"
+  And an English print named "Surskit"
+  When the collector opens a card detail from any of:
+    | entry |
+    | official catalog |
+    | owned copy |
+    | previously owned copy |
+    | want list |
+  And translate completes
+  Then the visible card title is "Surskit/溜溜糖球"
+  And description and other translated fields are in Simplified Chinese
+  And POST /api/agent/translate fields.name remains the pure translation "溜溜糖球"
+  And the detail does not show an AI-translation badge
+  And the detail does not offer a control to view English source only
+
+Scenario: Japanese UI shows print name slash Japanese translation
+  Given the UI locale is "ja"
+  And an English print named "Surskit"
+  When translate completes on a card detail surface
+  Then the visible card title is "Surskit/アメタマ"
+  And description updates to Japanese
+
+Scenario: English UI shows print source only
   Given the UI locale is "en"
   When the collector opens the official card for "base1-4"
-  Then the visible name and description match the English source
+  Then the visible name and description match the English print source
+  And the title does not contain a slash-composed bilingual name
 
-Scenario: Translation failure keeps English readable
+Scenario: Translation failure keeps print name readable
   Given the UI locale is "zh-CN"
   And translation is unavailable
-  When the collector opens the official card for "base1-4"
-  Then English name and description remain visible
+  When the collector opens the official card for an English print named "Surskit"
+  Then the visible title is "Surskit" without a translated suffix
+  And English description remains visible
   And user-visible messages do not use the word "Timeout"
 
+Scenario: Non-English print skips Agent translate for title
+  Given the UI locale is "zh-CN"
+  And the open card is a zh-tw or ja print
+  When the collector opens the card detail
+  Then Agent translate is not called for that print
+  And the visible title is the print-pool name only
+
 Scenario: Changing UI locale refreshes card wording
-  Given the official card is open with translated text
+  Given the official card is open with title "Surskit/溜溜糖球"
   When the collector switches UI locale to "ja"
-  Then the card name and description update to Japanese
+  Then the card title updates to "Surskit/アメタマ"
+  And the description updates to Japanese
 ```
 
-**Agent 契约：** [`agent/agent-ac.md`](../agent/agent-ac.md) · AGT-TR-001 · task `translate`
+**Agent 契约：** [`agent/agent-ac.md`](../agent/agent-ac.md) · AGT-TR-001 · task `translate`（API 仍返回纯译文；复合卡名由 Web UI 拼装）
 
 **原型：** `05-print-detail.html`, `print-translate-demo.js`
 
@@ -634,9 +679,20 @@ Scenario: Suggestion failure still allows manual selection
 ```gherkin
 Scenario: Save previously owned with reason
   Given a signed-in collector starts previously owned from the official card
-  When the collector selects a leave reason and saves
+  When the collector selects sold or lost on the horizontal reason row and saves
   Then a previously owned copy exists for that printing
   And success shows message for previously owned list
+
+Scenario: Create surface shows reason chips and note on one row
+  Given a signed-in collector opens previously owned create
+  Then sold / lost / other chips and the note field share one horizontal row
+  And the note field is visible and disabled until other is selected
+
+Scenario: Dismiss previous create from no-longer-owned returns to binder
+  Given the collector opened previously owned create via my card "不再拥有"
+  When the collector activates Cancel or Escape (success overlay closed)
+  Then they return to my binder
+  And they do not land on the default official catalog
   And primary action returns to the card detail
 
 Scenario: Duplicate previously owned is rejected
@@ -655,8 +711,15 @@ Scenario: Duplicate previously owned is rejected
 Scenario: Previously owned detail matches owned edit shell without valuation
   Given the collector opens a previously owned copy
   Then the surface uses the same stacked edit layout as my card
-  And horizontal reason chips and optional note are shown
+  And a single horizontal reason row shows sold / lost / other chips and a note field
+  And the note field stays visible; it is disabled unless reason is other
   And condition grades and AI valuation are not shown
+
+Scenario: Other reason requires a note
+  Given the collector is on the previously owned create or edit surface
+  When the collector selects reason other without a note and tries to save
+  Then save does not succeed
+  And a visible validation message is shown via i18n key
 
 Scenario: Same page for create view and list view
   Given entry from official card "有过" or from the previously owned list
@@ -806,6 +869,11 @@ Scenario: No longer owned navigates to previously owned detail
   When the collector chooses no longer owned
   Then the previously owned detail surface opens to capture reason
 
+Scenario: Dismiss my card returns to binder
+  Given the collector opened my card from my binder
+  When the collector activates close or presses Escape
+  Then they return to my binder owned tab
+
 Scenario: Remove from my binder
   Given the collector is on my card
   When the collector confirms remove from my binder
@@ -934,4 +1002,7 @@ Scenario: Stored collection visible during price refresh
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-09 | 🔄 需求变更 — APP-PRNT-003：详情卡名 `{印刷原名}/{译文}`（UI 拼名）；四入口；API 仍纯译文；ADR-010；产品确认可用 |
+| 2026-08-09 | 关闭回流：binder/want 可 stash；不再拥有→返回卡片详情→关闭 → 我的卡册 |
+| 2026-08-09 | APP-PREV-001/004：原因行同排；说明始终可见、非 other 禁用；other 必填说明 |
 | 2026-08-09 | 初版：整合原 `specs/acceptance/` WebApp AC；补全 story-mapping WebApp 故事 |

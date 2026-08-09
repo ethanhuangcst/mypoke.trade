@@ -122,6 +122,11 @@ async function main() {
   if (!/[\u4e00-\u9fff]/.test(bffBody.fields.name)) {
     throw new Error(`BFF name not Chinese: ${bffBody.fields.name}`);
   }
+  if (bffBody.fields.name.includes("/")) {
+    throw new Error(
+      `BFF name must be pure translation, not slash-composed: ${bffBody.fields.name}`,
+    );
+  }
   console.log("BFF translate ok:", bffBody.fields.name);
   console.log("smoke:m05 passed");
 }

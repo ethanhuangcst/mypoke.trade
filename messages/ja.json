@@ -37,7 +37,11 @@
     "priceUnavailable": "USD —",
     "price": "USD {amount}",
     "setLine": "セット: {name}",
-    "numberLine": "番号：{number}"
+    "numberLine": "番号：{number}",
+    "badgeOwned": "所持",
+    "badgePrevious": "以前所持",
+    "badgeWant": "欲しい",
+    "badgesLabel": "コレクション状態"
   },
   "filter": {
     "set": "セット",
@@ -47,7 +51,20 @@
     "printEn": "英語版",
     "printZhTw": "繁体字中国語版",
     "printJa": "日本語版",
-    "chip": "{dimension} · {value}"
+    "chip": "{dimension}：{value}",
+    "conditions": "絞り込み",
+    "barLabel": "絞り込み",
+    "rarityCommon": "コモン",
+    "rarityUncommon": "アンコモン",
+    "rarityRare": "レア",
+    "rarityRareHolo": "レアホロ",
+    "rarityUltraRare": "ウルトラレア",
+    "raritySecretRare": "シークレットレア",
+    "rarityAmazingRare": "アメイジングレア",
+    "rarityIllustrationRare": "イラストレーションレア",
+    "raritySpecialIllustrationRare": "スペシャルイラストレーションレア",
+    "rarityHyperRare": "ハイパーレア",
+    "rarityPromo": "プロモ"
   },
   "card": {
     "close": "閉じる",
@@ -71,8 +88,7 @@
     "action": {
       "own": "所持",
       "previous": "以前所持",
-      "want": "ほしい",
-      "deferred": "以前所持は今後のリリースで提供します。"
+      "want": "ほしい"
     }
   },
   "condition": {
@@ -106,7 +122,12 @@
       "failed": "見積もり不可",
       "retry": "見積もりを再試行",
       "saveWithout": "見積もりなしでも保存できます"
-    }
+    },
+    "titleEdit": "マイカード · {name}",
+    "saveChanges": "変更を保存",
+    "noLongerOwned": "手放す",
+    "remove": "バインダーから削除",
+    "removeConfirm": "この所持コピーを削除しますか？"
   },
   "agent": {
     "disclaimer": {
@@ -156,12 +177,15 @@
     "tabsLabel": "バインダー区分",
     "tabOwned": "所持",
     "tabPrevious": "以前所持",
-    "previousEmpty": "以前所持は今後のリリースで提供します。",
+    "previousEmpty": "以前所持のカードはまだありません。",
     "empty": "まだ所持カードがありません。カタログから集め始めましょう。",
     "filterEmpty": "条件に合う所持カードがありません。",
     "back": "カタログに戻る",
     "officialTotalLabel": "所持合計（公式相場）",
-    "officialTotalHint": "公式価格のないコピーは合計から除外（欠落 {missing}）。"
+    "officialTotalHint": "公式価格のないコピーは合計から除外（欠落 {missing}）。",
+    "previousFilterEmpty": "条件に合う以前所持カードがありません。",
+    "previousTotalLabel": "以前所持合計（公式相場）",
+    "previousTotalHint": "公式価格のないコピーは合計に含めません（欠落 {missing}）。"
   },
   "want": {
     "title": "ほしいカード",
@@ -177,7 +201,10 @@
     "successList": "ほしいリストを見る",
     "error": {
       "alreadyExists": "この印刷はすでにほしいリストにあります。"
-    }
+    },
+    "remove": "欲しいリストから外す",
+    "removeConfirm": "欲しいリストから削除しますか？",
+    "removing": "削除中…"
   },
   "account": {
     "title": "アカウント",
@@ -196,9 +223,39 @@
     "agent": {
       "translate_failed": "表示言語を更新できませんでした。英語の原文を表示しています。",
       "valuate_failed": "参考見積もりを作成できませんでした。再試行するか、見積もりなしで保存できます。"
-    }
+    },
+    "not_found": "見つかりません。"
   },
   "common": {
     "retry": "再試行"
+  },
+  "previous": {
+    "titleCreate": "以前所持に追加 · {name}",
+    "titleView": "以前所持のカード · {name}",
+    "historyBadge": "以前所持",
+    "reasonTitle": "手放した理由",
+    "reason": {
+      "sold": "売却",
+      "lost": "紛失",
+      "other": "その他"
+    },
+    "notePlaceholder": "「その他」のときメモを入力",
+    "noteLabel": "メモ",
+    "save": "以前所持に保存",
+    "saving": "保存中…",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "reOwn": "再所持",
+    "wantAgain": "また欲しい",
+    "remove": "バインダーから削除",
+    "removeConfirm": "この以前所持レコードを削除しますか？",
+    "successTitle": "「以前所持」に追加しました！",
+    "successSub": "マイバインダーの以前所持タブで確認できます。",
+    "successReturn": "カード詳細に戻る",
+    "successList": "以前所持を見る",
+    "error": {
+      "alreadyExists": "この印刷版の以前所持レコードは既にあります。",
+      "noteRequired": "「その他」の場合はメモを入力してください。"
+    }
   }
 }

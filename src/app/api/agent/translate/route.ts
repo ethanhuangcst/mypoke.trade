@@ -9,6 +9,7 @@ import {
   setCachedTranslation,
   translateCacheKey,
 } from "@/lib/agent/translate-cache";
+import { groundTranslatedFields } from "@/lib/pokemon/localize-species-name";
 
 const bodySchema = z.object({
   fields: z.record(z.string(), z.string()),
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
   if (cached) {
     return NextResponse.json({
       ok: true,
-      fields: cached,
+      fields: groundTranslatedFields(fields, cached, target_locale),
       source_locale: source_locale ?? "en",
       target_locale,
       cached: true,
@@ -72,10 +73,15 @@ export async function POST(request: NextRequest) {
         result.retryable,
       );
     }
-    setCachedTranslation(cacheKey, result.result.fields);
+    const grounded = groundTranslatedFields(
+      fields,
+      result.result.fields,
+      target_locale,
+    );
+    setCachedTranslation(cacheKey, grounded);
     return NextResponse.json({
       ok: true,
-      fields: result.result.fields,
+      fields: grounded,
       source_locale: result.result.source_locale,
       target_locale: result.result.target_locale,
     });

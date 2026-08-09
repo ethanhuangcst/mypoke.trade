@@ -37,17 +37,34 @@
     "priceUnavailable": "USD —",
     "price": "USD {amount}",
     "setLine": "Set: {name}",
-    "numberLine": "No.: {number}"
+    "numberLine": "No.: {number}",
+    "badgeOwned": "Owned",
+    "badgePrevious": "Previously owned",
+    "badgeWant": "Want",
+    "badgesLabel": "Collection status"
   },
   "filter": {
     "set": "Set",
     "rarity": "Rarity",
-    "printLang": "Print language",
+    "printLang": "Print",
     "all": "All",
     "printEn": "English",
     "printZhTw": "Traditional Chinese",
     "printJa": "Japanese",
-    "chip": "{dimension} · {value}"
+    "chip": "{dimension}: {value}",
+    "conditions": "Filters",
+    "barLabel": "Filters",
+    "rarityCommon": "Common",
+    "rarityUncommon": "Uncommon",
+    "rarityRare": "Rare",
+    "rarityRareHolo": "Rare Holo",
+    "rarityUltraRare": "Ultra Rare",
+    "raritySecretRare": "Secret Rare",
+    "rarityAmazingRare": "Amazing Rare",
+    "rarityIllustrationRare": "Illustration Rare",
+    "raritySpecialIllustrationRare": "Special Illustration Rare",
+    "rarityHyperRare": "Hyper Rare",
+    "rarityPromo": "Promo"
   },
   "card": {
     "close": "Close",
@@ -71,8 +88,7 @@
     "action": {
       "own": "Owned",
       "previous": "Previously owned",
-      "want": "Want",
-      "deferred": "Previously owned arrives in a later release."
+      "want": "Want"
     }
   },
   "condition": {
@@ -106,7 +122,12 @@
       "failed": "Estimate unavailable",
       "retry": "Retry estimate",
       "saveWithout": "You can still save without a value"
-    }
+    },
+    "titleEdit": "My card · {name}",
+    "saveChanges": "Save changes",
+    "noLongerOwned": "No longer owned",
+    "remove": "Remove from binder",
+    "removeConfirm": "Remove this owned copy from your binder?"
   },
   "agent": {
     "disclaimer": {
@@ -156,12 +177,15 @@
     "tabsLabel": "Binder sections",
     "tabOwned": "Owned",
     "tabPrevious": "Previously owned",
-    "previousEmpty": "Previously owned arrives in a later release.",
+    "previousEmpty": "No previously owned cards yet.",
     "empty": "No owned cards yet. Browse the catalog to start collecting.",
     "filterEmpty": "No owned cards match these filters.",
     "back": "Back to catalog",
     "officialTotalLabel": "Owned total (official market prices)",
-    "officialTotalHint": "Copies without an official price are omitted from the total ({missing} missing)."
+    "officialTotalHint": "Copies without an official price are omitted from the total ({missing} missing).",
+    "previousFilterEmpty": "No previously owned cards match these filters.",
+    "previousTotalLabel": "Previously owned total (official market prices)",
+    "previousTotalHint": "Copies without an official price are omitted from the total ({missing} missing)."
   },
   "want": {
     "title": "Want list",
@@ -177,7 +201,10 @@
     "successList": "View Want list",
     "error": {
       "alreadyExists": "This printing is already on your Want list."
-    }
+    },
+    "remove": "No longer wanted",
+    "removeConfirm": "Remove this card from your Want list?",
+    "removing": "Removing…"
   },
   "account": {
     "title": "Account",
@@ -196,9 +223,39 @@
     "agent": {
       "translate_failed": "Could not update the display language. English text is still shown.",
       "valuate_failed": "Could not produce a reference estimate. You can retry once or save without a value."
-    }
+    },
+    "not_found": "Not found."
   },
   "common": {
     "retry": "Retry"
+  },
+  "previous": {
+    "titleCreate": "Mark previously owned · {name}",
+    "titleView": "Previously owned · {name}",
+    "historyBadge": "Previously owned",
+    "reasonTitle": "Why no longer owned",
+    "reason": {
+      "sold": "Sold",
+      "lost": "Lost",
+      "other": "Other"
+    },
+    "notePlaceholder": "Note when Other is selected",
+    "noteLabel": "Note",
+    "save": "Save to previously owned",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "reOwn": "Re-own",
+    "wantAgain": "Want again",
+    "remove": "Remove from binder",
+    "removeConfirm": "Remove this previously owned record?",
+    "successTitle": "Added to Previously owned!",
+    "successSub": "You can find it under My binder → Previously owned.",
+    "successReturn": "Back to card",
+    "successList": "View previously owned",
+    "error": {
+      "alreadyExists": "This printing already has a previously owned record.",
+      "noteRequired": "Add a short note when the reason is Other."
+    }
   }
 }

@@ -42,7 +42,7 @@
               aria-labelledby="prev-title"
             >
               <header class="card-panel-head">
-                <h3 id="prev-title">有过的卡片 · 水箭龟</h3>
+                <h3 id="prev-title">有过的卡片 · Blastoise/水箭龟</h3>
               </header>
               <button type="button" class="modal-close" id="btn-close-x" aria-label="关闭">×</button>
 
@@ -137,7 +137,9 @@
         var closeTarget = isCreate ? "05-print-detail.html" : "09-binder-previous.html";
 
         panel.dataset.mode = isCreate ? "create" : "view";
-        title.textContent = isCreate ? "加入有过 · 水箭龟" : "有过的卡片 · 水箭龟";
+        title.textContent = isCreate
+          ? "加入有过 · Blastoise/水箭龟"
+          : "有过的卡片 · Blastoise/水箭龟";
 
         document.getElementById("btn-close-x").onclick = function () {
           location.href = closeTarget;

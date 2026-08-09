@@ -36,22 +36,34 @@
             <p class="page-sub">
               找到 <span data-filter-count>5</span> 个印刷版 · 按名称 A–Z · 筛选芯片可点选（示意）
             </p>
-            <div class="search-row" style="margin-bottom: 12px">
+            <div class="search-row">
               <input type="search" value="喷火龙" aria-label="搜索卡片" />
               <a class="btn btn-primary" href="03-search.html">搜索</a>
               <a class="btn btn-secondary" href="03-search.html">换一张照片</a>
             </div>
 
-            <div
-              class="filters"
-              data-filter-bar
-              data-filter-target="search-results"
-              role="group"
-              aria-label="筛选"
-            >
-              <button type="button" class="chip" data-filter="set">系列 · 全部</button>
-              <button type="button" class="chip" data-filter="rarity">稀有度 · 全部</button>
-              <button type="button" class="chip" data-filter="print" data-filter-default="en">印刷语言 · 英文版</button>
+            <div class="filter-toolbar">
+              <div class="filter-divider" aria-hidden="true">筛选条件</div>
+              <div
+                class="filters"
+                data-filter-bar
+                data-filter-target="search-results"
+                role="group"
+                aria-label="筛选"
+              >
+                <button type="button" class="chip" data-filter="set" aria-label="系列：全部">
+                  <span class="chip-dim">系列</span>
+                  <span class="chip-val">全部</span>
+                </button>
+                <button type="button" class="chip" data-filter="rarity" aria-label="稀有度：全部">
+                  <span class="chip-dim">稀有度</span>
+                  <span class="chip-val">全部</span>
+                </button>
+                <button type="button" class="chip" data-filter="print" data-filter-default="en" aria-label="印刷语言：英文版">
+                  <span class="chip-dim">印刷语言</span>
+                  <span class="chip-val">英文版</span>
+                </button>
+              </div>
             </div>
             <p class="page-sub" style="margin: 0 0 16px; font-size: 0.82rem">
               印刷语言 = 卡是哪个市场印的版本（英文 / 繁中 / 日语），与右上角界面语言无关。

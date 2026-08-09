@@ -9,11 +9,15 @@ import {
 } from "./last-list-url";
 
 describe("isListBrowsePath", () => {
-  it("should_detect_catalog_and_search", () => {
+  it("should_detect_catalog_search_set_binder_and_want", () => {
     expect(isListBrowsePath("/catalog")).toBe(true);
     expect(isListBrowsePath("/search")).toBe(true);
     expect(isListBrowsePath("/sets/base1")).toBe(true);
-    expect(isListBrowsePath("/binder")).toBe(false);
+    expect(isListBrowsePath("/binder")).toBe(true);
+    expect(isListBrowsePath("/binder?tab=previous")).toBe(true);
+    expect(isListBrowsePath("/want")).toBe(true);
+    expect(isListBrowsePath("/cards/base1-4")).toBe(false);
+    expect(isListBrowsePath("/owned/abc")).toBe(false);
   });
 });
 
@@ -43,8 +47,13 @@ describe("last list url sessionStorage", () => {
     expect(resolveBrowseReturnPath()).toBe("/catalog?printLang=en&set=base1");
   });
 
-  it("should_ignore_non_browse_stash_for_return", () => {
+  it("should_resolve_binder_stash_for_return", () => {
     stashLastListUrl("/binder");
+    expect(resolveBrowseReturnPath("/catalog")).toBe("/binder");
+  });
+
+  it("should_ignore_non_list_stash_for_return", () => {
+    stashLastListUrl("/owned/copy-1");
     expect(resolveBrowseReturnPath("/catalog")).toBe("/catalog");
   });
 
@@ -54,7 +63,13 @@ describe("last list url sessionStorage", () => {
     } as Location);
     stashCurrentBrowseUrl("/catalog");
     expect(peekLastListUrl()).toBe("/catalog?printLang=en&set=base1");
+  });
+
+  it("should_stash_binder_with_tab_query", () => {
+    vi.stubGlobal("location", {
+      search: "?tab=previous",
+    } as Location);
     stashCurrentBrowseUrl("/binder");
-    expect(peekLastListUrl()).toBe("/catalog?printLang=en&set=base1");
+    expect(peekLastListUrl()).toBe("/binder?tab=previous");
   });
 });

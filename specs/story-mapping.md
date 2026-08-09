@@ -20,7 +20,7 @@
 | **M04** | 想要清单 | 想要加入与列表 | **Done** |
 | **M05** | 卡片翻译 | **真实** Agent `translate` | **Done** |
 | **M06** | 估价+RAG | **真实** valuate + RAG retrieve | **Done** |
-| **M07** | 有过生命周期 | 有过状态机与角标 | ToDo |
+| **M07** | 有过生命周期 | 有过状态机与角标 | **Done** |
 | **M08** | 以图搜卡 | **真实** `image_search` | ToDo |
 | **M09** | 建议品相 | 自定义图 + **真实** C4/C5 有图 | ToDo |
 | **M10** | 增智与体验 | prefetch、估值合计、系列/重置/DQ·PERF | ToDo |
@@ -45,26 +45,26 @@
 | 7 | WebApp | ACCT | APP-ACCT-002 | 邮箱密码登录与登出；页头问候与头像 | [AC](./app/app-ac.md) | M02 | Done |
 | 8 | WebApp | ACCT | APP-ACCT-003 | 通过邮箱重置密码 | [AC](./app/app-ac.md) | M10 | ToDo |
 | 9 | WebApp | CAT | APP-CAT-001 | 官方全集网格、筛选芯片（`printLang`=`en`/`zh-tw`/`ja`/`all`）、分段加载、官方图与 USD | [`app/app-ac.md`](./app/app-ac.md) | M01 | Done |
-| 10 | WebApp | CAT | APP-CAT-002 | 登录用户布尔角标：已有 / 有过 / 想要（不显示 ×N） | [AC](./app/app-ac.md) | M07 | ToDo |
+| 10 | WebApp | CAT | APP-CAT-002 | 登录用户布尔角标：已有 / 有过 / 想要（不显示 ×N） | [AC](./app/app-ac.md) | M07 | Done |
 | 11 | WebApp | SRCH | APP-SRCH-001 | 文字搜索 + 筛选芯片；`printLang`=`en`/`zh-tw`/`ja`/`all`（未登录可用） | [AC](./app/app-ac.md) | M01 | Done |
 | 12 | WebApp | SRCH | APP-SRCH-002 | 以图搜卡：上传 → Agent `image_search`（C1、C2）→ 候选网格、消歧、失败空态 | [AC](./app/app-ac.md) | M08 | ToDo |
 | 13 | WebApp | SET | APP-SET-001 | 系列总览：系列内网格、稀有度/印刷语言筛选、分段加载 | [AC](./app/app-ac.md) | M10 | ToDo |
 | 14 | WebApp | PRNT | APP-PRNT-001 | 官方卡片：官方图、描述+信息、价格摘要与来源时间、可关闭（无免责声明条） | [AC](./app/app-ac.md) | M01 | Done |
 | 15 | WebApp | PRNT | APP-PRNT-002 | 官方卡片操作入口：已有 / 有过 / 想要（与我的卡片分离） | [AC](./app/app-ac.md) | M02 | Done |
-| 15a | WebApp | PRNT | APP-PRNT-003 | 官方卡片：TCGdex 英文明文 + **真实** Agent 译为当前 locale；失败回退英文 | [AC](./app/app-ac.md) | M05 | Done |
+| 15a | WebApp | PRNT | APP-PRNT-003 | 详情四入口：英文印刷 + Agent 译为当前 locale；卡名 UI 拼 `{印刷原名}/{译文}`；失败回退印刷原名 | [AC](./app/app-ac.md) | M05 | Done |
 | 16 | WebApp | OWN | APP-OWN-001 | 点击已有：M03 手选品相+保存+烟花；自定义图在 M09 补齐 | [AC](./app/app-ac.md) | M03 | Done |
 | 17 | WebApp | OWN | APP-OWN-002 | ~~还有一张~~（已取消：成功反馈改为返回卡片详情；再收同卡再次点官方「已有」） | — | — | Cancelled |
 | 18 | WebApp | OWN | APP-OWN-003 | 已有流程估价：**真实** Agent C2+C5+C3；展示结果/失败占位 | [AC](./app/app-ac.md) | M06 | Done |
 | 18a | WebApp | OWN | APP-OWN-004 | 上传照片后 Agent C4 建议品相（可改）；建议失败可手选 | [AC](./app/app-ac.md) | M09 | ToDo |
-| 19 | WebApp | PREV | APP-PREV-001 | 点击有过 / 不再拥有：进入 `16`；保存成功→有过烟花反馈（返回卡片详情） | [AC](./app/app-ac.md) | M07 | ToDo |
+| 19 | WebApp | PREV | APP-PREV-001 | 点击有过 / 不再拥有：进入 `16`；保存成功→有过烟花反馈（返回卡片详情） | [AC](./app/app-ac.md) | M07 | Done |
 | 20 | WebApp | WANT | APP-WANT-001 | 点击想要：创建想要副本；成功烟花（返回卡片详情 / 查看想要的卡）；已存在则提示；无自定义图 | [AC](./app/app-ac.md) | M04 | Done |
 | 21 | WebApp | BIND | APP-BIND-001 | 我的卡册-已拥有：M03 列表+官方价；M10 改为估值合计 | [AC](./app/app-ac.md) | M03 | Done |
-| 22 | WebApp | BIND | APP-BIND-002 | 我的卡片（已有）：同 06 布局；保存更改；不再拥有→`16`；从我的卡册中移除 | [AC](./app/app-ac.md) | M07 | ToDo |
-| 22a | WebApp | PREV | APP-PREV-004 | 有过的卡片 `16`：同 10 壳；横向原因；05/09/10 三入口同一页 | [AC](./app/app-ac.md) | M07 | ToDo |
-| 23 | WebApp | PREV | APP-PREV-002 | 我的卡册-有过 Tab：卡片网格、官方价合计、有过的卡片详情 | [AC](./app/app-ac.md) | M07 | ToDo |
-| 24 | WebApp | PREV | APP-PREV-003 | 有过：重新拥有、再次想要、从我的卡册中移除 | [AC](./app/app-ac.md) | M07 | ToDo |
+| 22 | WebApp | BIND | APP-BIND-002 | 我的卡片（已有）：同 06 布局；保存更改；不再拥有→`16`；从我的卡册中移除 | [AC](./app/app-ac.md) | M07 | Done |
+| 22a | WebApp | PREV | APP-PREV-004 | 有过的卡片 `16`：同 10 壳；横向原因；05/09/10 三入口同一页 | [AC](./app/app-ac.md) | M07 | Done |
+| 23 | WebApp | PREV | APP-PREV-002 | 我的卡册-有过 Tab：卡片网格、官方价合计、有过的卡片详情 | [AC](./app/app-ac.md) | M07 | Done |
+| 24 | WebApp | PREV | APP-PREV-003 | 有过：重新拥有、再次想要、从我的卡册中移除 | [AC](./app/app-ac.md) | M07 | Done |
 | 25 | WebApp | WANT | APP-WANT-002 | 想要的卡列表：官方图、官方价总价值、分段加载 | [AC](./app/app-ac.md) | M04 | Done |
-| 26 | WebApp | WANT | APP-WANT-003 | 不再想要；已经拥有后到手即从想要移除 | [AC](./app/app-ac.md) | M07 | ToDo |
+| 26 | WebApp | WANT | APP-WANT-003 | 不再想要；已经拥有后到手即从想要移除 | [AC](./app/app-ac.md) | M07 | Done |
 | 27 | WebApp | COND | APP-COND-001 | 品相五档枚举 UI（稳定码存储；i18n 展示） | [AC](./app/app-ac.md) | M03 | Done |
 | 28 | WebApp | VAL | APP-VAL-001 | 估值进行中：进度条 + 禁用保存；软提示（约 10s）；失败重试一次；可无估值保存 | [AC](./app/app-ac.md) | M06 | Done |
 | 28a | WebApp | PRICE | APP-PRICE-001 | TCGdex 无 USD 挂牌时异步 AI 市价补全；UI 标明 AI 提供；失败保持占位 | [AC](./app/app-ac.md) | M11 | ToDo |
@@ -175,7 +175,7 @@
 #### APP-CAT-001 — 全集浏览
 
 **As a** 收藏者  
-**I want to** 以分段加载的网格浏览全目录并按系列/稀有度/**印刷语言**（英文 / 繁体中文 / 日语 / 全部）筛选（芯片 `维度 · 当前值`），看到 USD 价与官方图  
+**I want to** 以分段加载的网格浏览全目录并按系列/稀有度/**印刷语言**（英文 / 繁体中文 / 日语 / 全部）筛选（芯片 `维度：当前值`），看到 USD 价与官方图  
 **So that** 我能高效查找各市场印刷版  
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)  
@@ -246,12 +246,13 @@
 #### APP-PRNT-003 — 官方卡片 AI 翻译展示
 
 **As a** 使用中文或日文界面的收藏者  
-**I want to** 打开官方卡片时看到基于 TCGdex 英文的自动译文，并在失败时仍能读到英文原文  
-**So that** 我能用母语理解图鉴内容且不被假「官方本地化」误导  
+**I want to** 从官方全集 / 已有 / 有过 / 想要打开详情时看到基于 TCGdex 英文的自动译文，卡名同时保留印刷原名（`原名/译文`），并在失败时仍能读到印刷原文  
+**So that** 我能用母语理解图鉴、对照实物印刷名，且不被假「官方本地化」误导  
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)  
 依赖：AGT-TR-001 · APP-I18N-001  
-MVP：M05（闭环须真实 Agent 翻译，禁止 stub）
+MVP：M05（闭环须真实 Agent 翻译，禁止 stub）  
+**展示约定：** Agent/BFF 返回纯译文；复合卡名仅 UI 拼装。
 
 ---
 

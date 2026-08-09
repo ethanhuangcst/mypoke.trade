@@ -38,7 +38,7 @@ related:
 | --- | --- |
 | `card-panel.css` | 05 官方卡片；16/06/10 共用基础 |
 | `own-edit.css` + `own-edit.js` | 06 / 10 品相区、照片上传 |
-| `previous-detail.css` + `previous-edit.js` | 16 横向 `reason-chip` 与「其他」输入 |
+| `previous-detail.css` + `previous-edit.js` | 16：`.reason-row` 内芯片 + 始终可见的说明输入（非 other 禁用） |
 | `screens.js` | 07 烟花；`?flow=previous|want` 切换成功文案与 CTA |
 
 ## 成功流变体（07）
@@ -57,17 +57,27 @@ related:
 
 | 来源 | URL | 底栏 |
 | --- | --- | --- |
-| 05 · 有过 | `16?mode=create` | 保存到有过的卡 · 取消 |
+| 05 · 有过 | `16?mode=create` | 取消 · 保存到有过的卡 |
 | 10 · 不再拥有 | `16?mode=create` | 同上 |
 | 09 · 点卡片 | `16` | 重新拥有 · 再次想要 · 移除 · 关闭 |
 
+## 原因行契约（16 · 实现必须对齐）
+
+- 芯片与说明**同一行**（`.reason-row`），禁止「芯片独占一行、选其他再出现说明」。
+- 说明框始终渲染；`disabled` 当且仅当未选 `other`。
+- 选中芯片：淡紫底 + 左侧 `--history` 条（对齐 `previous-detail.css` / ui-guideline §4.5.1）。
+- 验收：APP-PREV-001 / APP-PREV-004。
+
 保存跳转：`07-success.html?flow=previous&return=05-print-detail.html`（return 应对准真实来源页）。
+
+从 **10 · 不再拥有** 进入时：成功「返回卡片详情」后再关闭官方卡片 → **08 我的卡册**（见 knowledge `dismiss-to-browse-list`）。
 
 ## 已否决方案（勿回退）
 
 1. **有过的卡列表「回忆条」全宽行 + 内嵌三按钮** — 窄屏按钮换行、与已拥有 Tab 不一致；见 ADR-001。
 2. **有过详情用 05 单行布局** — 原因与操作区空间不足；已改为同 10 的 edit 壳。
 3. **有过流程复用品相 / AI 估值** — 与「实物不在手」语义冲突；见 ADR-002。
+4. **原因说明仅在选「其他」时才挂载 DOM** — 与 mock `16` 不一致；说明始终在行内，仅用 `disabled`。
 
 ## Links
 

@@ -107,5 +107,7 @@ If translation cannot be produced (empty input, unsupported locale pair):
 ## Task-specific rules
 
 - Do **not** use TCGdex non-English card pools as a shortcut — translate from the English fields provided.
-- Card name: use widely recognized localized species names (e.g. Charizard → 喷火龙 / リザードン).
+- Card name: translate the **same species** as the English `name` string. Never substitute a different Pokémon (e.g. Surskit must not become Mantyke / 小球飞鱼). Prefer widely recognized localized names (Charizard → 喷火龙 / リザードン). If unsure, keep the English name rather than guess another species.
 - Set names: translate when a common community name exists; otherwise transliterate clearly.
+- Orchestrator note: Web BFF may overwrite `fields.name` with PokeAPI-grounded species names (`enToZhHans` / `enToJa`) after this task returns.
+- Display note: Web UI may show `{print-language name}/{fields.name}` on card details. Return **only** the translated name in `fields.name` — never a slash-composed bilingual string.

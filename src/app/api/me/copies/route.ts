@@ -8,8 +8,10 @@ import {
 } from "@/lib/collection/schemas";
 import {
   createOwnedCopy,
+  createPreviouslyOwnedCopy,
   createWantedCopy,
   listCopiesByStatus,
+  PreviousAlreadyExistsError,
   WantAlreadyExistsError,
 } from "@/lib/collection/service";
 
@@ -56,10 +58,14 @@ export async function POST(request: Request) {
   try {
     const json = (await request.json()) as unknown;
     const body = createCopySchema.parse(json);
-    const copy =
-      body.status === "owned"
-        ? await createOwnedCopy(user.id, body)
-        : await createWantedCopy(user.id, body);
+    let copy;
+    if (body.status === "owned") {
+      copy = await createOwnedCopy(user.id, body);
+    } else if (body.status === "wanted") {
+      copy = await createWantedCopy(user.id, body);
+    } else {
+      copy = await createPreviouslyOwnedCopy(user.id, body);
+    }
     return NextResponse.json({ copy }, { status: 201 });
   } catch (err) {
     if (err instanceof ZodError) {
@@ -67,6 +73,12 @@ export async function POST(request: Request) {
     }
     if (err instanceof WantAlreadyExistsError) {
       return apiError(409, "WANT_EXISTS", "want.error.alreadyExists");
+    }
+    if (err instanceof PreviousAlreadyExistsError) {
+      return apiError(409, "PREVIOUS_EXISTS", "previous.error.alreadyExists");
+    }
+    if (err instanceof Error && err.message === "LEAVE_NOTE_REQUIRED") {
+      return apiError(400, "LEAVE_NOTE_REQUIRED", "previous.error.noteRequired");
     }
     console.error("[me/copies POST]", err);
     return apiError(500, "CREATE_FAILED", "error.generic", true);

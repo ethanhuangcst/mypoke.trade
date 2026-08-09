@@ -124,10 +124,14 @@ Phase A（关键路径，刷新必达）
 
 Phase B（增强路径，不挡 A；主要针对英文印刷）
   printLanguage=en 且 locale ∈ {zh-CN, ja} → Agent translate(fields, locale)
-  → 合并译文；失败保留英文 + message_key
+  → API 返回纯译文 fields（name/description/setName…）
+  → UI 展示层拼卡名：`{Phase A 印刷原名}/{fields.name}`（半角 `/`，无空格）
+  → 描述等其它字段直接用译文；失败保留印刷原文 + message_key
   fire-and-forget → RAG prefetch(card_id)
-  （zh-tw / ja 印刷：Phase A 已是印刷原文；不以 translate 覆盖印刷真相）
+  （zh-tw / ja 印刷：Phase A 已是印刷原文；不以 translate 覆盖印刷真相；标题不拼双语）
 ```
+
+同一卡名拼装规则用于**四个详情入口**：官方卡片、我的卡片（已有）、有过的卡片、想要入口打开的详情（通常为官方卡片）。列表瓦片仍只显示印刷池原名（不跑 Phase B 拼名）。
 
 ### 3.4 BFF ↔ 出站调用形状（逻辑）
 
@@ -333,7 +337,8 @@ condition.lp
 规则：
 
 - 插值与复数走 ICU（next-intl）；**禁止**字符串拼接句子。
-- 筛选芯片：`t('catalog.filter.setLabel', { value: t(...) })` → `{维度} · {当前值}`。
+- 筛选芯片：`filter.chip` → `{维度}：{当前值}`（zh-CN / ja 全角冒号；en 用 `{dimension}: {value}` + CSS 冒号留白）。视觉方案 C：同行等宽标签 + 分隔「筛选条件」（见 [`ui-guideline.md`](../ui-guideline.md) §4.3.1）。
+- 筛选选项：`GET /api/filters/meta?locale=` 返回系列显示名（`setListLangForUiLocale`）与稀有度 `{ id, labelKey }`；客户端用 `filter.rarity*` 本地化；筛选提交值仍为 TCGdex 英文 rarity / set id（[`ADR-011`](../adr/ADR-011-filter-option-display-i18n.md)）。
 - 缺 key：开发/CI 失败；生产回退 key 名或 `en` 源文案（项目统一一种，测试覆盖）。
 - 源文案以 `en.json` 或注释中的 English reference 为评审基准；三份 catalog 同步新增。
 
@@ -348,9 +353,12 @@ condition.lp
 
 | UI locale | Web 行为 |
 | --- | --- |
-| `en` | 展示 MCP 英文字段；可选跳过 Agent |
-| `zh-CN` / `ja` | Phase A 先展示英文；Phase B 调 `translate`；失败保留英文 + `error.agent.translate_failed`（或产品约定 key） |
-| 切换 locale | 使翻译 query 失效并按新 locale 重请求；不改 `tcgdex_card_id` |
+| `en` | 展示 MCP 印刷字段；跳过 Agent；标题 = 印刷原名 |
+| `zh-CN` / `ja` + `printLanguage=en` | Phase A 先展示印刷原名；Phase B 调 `translate`（目标语言 = UI locale）；描述等用纯译文；**标题** = `{印刷原名}/{fields.name}`；失败保留印刷原名 + `error.agent.translate_failed` |
+| `zh-CN` / `ja` + `printLanguage` ∈ {`zh-tw`,`ja`} | 不调 translate；标题 = 印刷池原名 |
+| 切换 locale | 使翻译 query 失效并按新 locale 重请求；不改 `tcgdex_card_id`；复合标题随新译文更新 |
+
+**拼名职责：** 仅 UI（如 `formatCardDisplayName(printName, translatedName)`）。BFF `POST /api/agent/translate` 与 Agent `fields.name` **不得**返回已拼好的 `原名/译文`。
 
 缓存：`translate:{cardId}:{locale}:{fieldsHash}` 短 TTL（BFF），降低重复打开成本；**不**代替 MCP 事实缓存。
 
@@ -427,4 +435,7 @@ condition.lp
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-09 | APP-PRNT-003：详情卡名 UI 拼 `{印刷原名}/{译文}`；translate API 仍返回纯译文；四入口共用 |
+| 2026-08-09 | translate：BFF 用 PokeAPI `enToZhHans`/`enToJa` 锚定物种名，避免 LLM 换种 |
+| 2026-08-09 | M07 有过原因行：UI 与 `leave_reason_code` 对齐 ui-guideline §4.5.1（同排芯片+始终可见说明） |
 | 2026-08-09 | 初版：MCP vs Agent 矩阵、L0≤10s 首响、i18n 分层与 next-intl |

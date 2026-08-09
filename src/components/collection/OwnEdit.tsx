@@ -9,6 +9,7 @@ import {
   type ConditionCode,
 } from "@/lib/collection/conditions";
 import { resolveBrowseReturnPath } from "@/lib/auth/last-list-url";
+import { useCardTranslation } from "@/lib/catalog/use-card-translation";
 import { formatUsd } from "@/lib/tcgdex/map";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
 import { useRouter } from "@/i18n/navigation";
@@ -38,15 +39,23 @@ type ValuationOk = {
   disclaimer_key: string;
 };
 
-type Props = { cardId: string };
+type Props = {
+  cardId: string;
+  /** When set, edit existing owned copy (BIND-002). */
+  copyId?: string;
+  initialCondition?: ConditionCode;
+};
 
 const SOFT_WAIT_MS = 10_000;
 
-export function OwnEdit({ cardId }: Props) {
+export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
-  const [condition, setCondition] = useState<ConditionCode | null>(null);
+  const isEdit = Boolean(copyId);
+  const [condition, setCondition] = useState<ConditionCode | null>(
+    initialCondition ?? null,
+  );
   const [saving, setSaving] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -62,9 +71,21 @@ export function OwnEdit({ cardId }: Props) {
     queryFn: () => fetchCard(cardId),
   });
 
+  const {
+    displayName,
+    displayDescription,
+    displaySetName,
+    translating,
+    translateFailed,
+  } = useCardTranslation(cardId, query.data);
+
   const dismissToBrowse = useCallback(() => {
+    if (isEdit) {
+      router.push("/binder");
+      return;
+    }
     router.push(resolveBrowseReturnPath("/catalog") as "/catalog");
-  }, [router]);
+  }, [router, isEdit]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -125,7 +146,9 @@ export function OwnEdit({ cardId }: Props) {
   function onSelectCondition(code: ConditionCode) {
     setCondition(code);
     setRetryUsed(false);
-    void runValuate(code);
+    if (!isEdit) {
+      void runValuate(code);
+    }
   }
 
   function onRetryValuate() {
@@ -139,25 +162,31 @@ export function OwnEdit({ cardId }: Props) {
     setSaving(true);
     setErrorKey(null);
     try {
-      const res = await fetch("/api/me/copies", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tcgdexCardId: cardId,
-          status: "owned",
-          conditionCode: condition,
-          ...(valuation
-            ? {
-                valuation: {
-                  valueUsd: valuation.value_usd,
-                  summary: valuation.summary,
-                  sources: valuation.sources,
-                  disclaimerKey: "agent.disclaimer.valuation" as const,
-                },
-              }
-            : {}),
-        }),
-      });
+      const res = isEdit
+        ? await fetch(`/api/me/copies/${copyId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ conditionCode: condition }),
+          })
+        : await fetch("/api/me/copies", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              tcgdexCardId: cardId,
+              status: "owned",
+              conditionCode: condition,
+              ...(valuation
+                ? {
+                    valuation: {
+                      valueUsd: valuation.value_usd,
+                      summary: valuation.summary,
+                      sources: valuation.sources,
+                      disclaimerKey: "agent.disclaimer.valuation" as const,
+                    },
+                  }
+                : {}),
+            }),
+          });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as {
           message_key?: string;
@@ -165,7 +194,33 @@ export function OwnEdit({ cardId }: Props) {
         setErrorKey(body.message_key ?? "error.generic");
         return;
       }
+      if (isEdit) {
+        router.push("/binder");
+        return;
+      }
       setSuccess(true);
+    } catch {
+      setErrorKey("error.generic");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function onRemoveOwned() {
+    if (!copyId) return;
+    if (!window.confirm(t("own.removeConfirm"))) return;
+    setSaving(true);
+    setErrorKey(null);
+    try {
+      const res = await fetch(`/api/me/copies/${copyId}`, { method: "DELETE" });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as {
+          message_key?: string;
+        };
+        setErrorKey(body.message_key ?? "error.generic");
+        return;
+      }
+      router.push("/binder");
     } catch {
       setErrorKey("error.generic");
     } finally {
@@ -214,8 +269,8 @@ export function OwnEdit({ cardId }: Props) {
         aria-labelledby="own-title"
       >
         <header className="card-panel-head">
-          <h1 id="own-title" className="own-title">
-            {t("own.title", { name: card.name })}
+          <h1 id="own-title" className="own-title" data-testid="card-title">
+            {t(isEdit ? "own.titleEdit" : "own.title", { name: displayName })}
           </h1>
         </header>
         <button
@@ -245,15 +300,33 @@ export function OwnEdit({ cardId }: Props) {
             </aside>
 
             <section className="card-panel-info" aria-label={t("card.info")}>
-              {card.description ? (
+              {displayDescription && displayDescription !== "—" ? (
                 <p className="card-panel-flavor" data-testid="own-flavor">
-                  {card.description}
+                  {displayDescription}
+                </p>
+              ) : null}
+              {translating ? (
+                <p
+                  className="card-translate-status"
+                  data-testid="card-translating"
+                  role="status"
+                >
+                  {t("card.translating")}
+                </p>
+              ) : null}
+              {translateFailed ? (
+                <p
+                  className="card-translate-status"
+                  data-testid="card-translate-error"
+                  role="alert"
+                >
+                  {t("error.agent.translate_failed")}
                 </p>
               ) : null}
               <ul className="card-panel-facts">
                 <li>
                   <span className="k">{t("card.set")}</span>{" "}
-                  <span className="v">{card.setName ?? "—"}</span>
+                  <span className="v">{displaySetName}</span>
                 </li>
                 <li>
                   <span className="k">{t("card.number")}</span>{" "}
@@ -404,11 +477,39 @@ export function OwnEdit({ cardId }: Props) {
             type="button"
             className="btn btn-primary"
             data-testid="own-save"
-            disabled={!condition || saving || valuating}
+            disabled={!condition || saving || (!isEdit && valuating)}
             onClick={() => void onSave()}
           >
-            {saving ? t("own.saving") : t("own.save")}
+            {saving
+              ? t("own.saving")
+              : isEdit
+                ? t("own.saveChanges")
+                : t("own.save")}
           </button>
+          {isEdit && copyId ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                data-testid="own-no-longer"
+                onClick={() =>
+                  router.push(
+                    `/cards/${encodeURIComponent(cardId)}/previous?fromOwned=${encodeURIComponent(copyId)}`,
+                  )
+                }
+              >
+                {t("own.noLongerOwned")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                data-testid="own-remove"
+                onClick={() => void onRemoveOwned()}
+              >
+                {t("own.remove")}
+              </button>
+            </>
+          ) : null}
           <button
             type="button"
             className="btn btn-secondary"

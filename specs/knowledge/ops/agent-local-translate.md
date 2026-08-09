@@ -29,7 +29,13 @@ Short path (no multi-tool loop):
 2. One DashScope Chat completion
 3. Parse JSON → Zod `finishTranslationSchema`
 
-UI triggers translate only when **UI locale ∈ {zh-CN, ja}** and **printLanguage === `en`**. Failure keeps English + `error.agent.translate_failed` (never surface “Timeout”).
+UI triggers translate only when **UI locale ∈ {zh-CN, ja}** and **printLanguage === `en`**. Failure keeps print-language name + `error.agent.translate_failed` (never surface “Timeout”).
+
+**Not a print-language conflict:** `zh-tw` / `ja` prints skip Agent translate (pool text is already the print truth). English prints keep EN art/facts; UI locale only drives Phase B display fields.
+
+**Species name grounding (BFF):** After Agent `translate`, `POST /api/agent/translate` overwrites `fields.name` via PokeAPI tables (`species-name-aliases.json` → `enToZhHans` / `enToJa`) when the English source name matches a known species. This blocks LLM species swaps (observed: Surskit → 小球飞鱼). Description / setName still come from the model. Trainer/Energy names without a species hit keep the LLM string. **`fields.name` stays a pure translation** (e.g. `溜溜糖球`).
+
+**Card title composition (UI only, APP-PRNT-003):** On detail surfaces (official / owned / previous / want→detail), when Phase B succeeds, show `{printName}/{translatedName}` with a half-width `/` and no spaces (e.g. `Surskit/溜溜糖球`). Do not compose this string in the Agent or BFF response. Catalog list tiles keep print names only. Decision: [`ADR-010`](../../adr/ADR-010-bilingual-card-title-ui-compose.md).
 
 ## Smoke
 

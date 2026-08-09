@@ -1,9 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
-import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useState, type MouseEvent } from "react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { stashCurrentBrowseUrl } from "@/lib/auth/last-list-url";
+import { fetchFiltersMeta } from "@/lib/catalog/filters-meta";
+import { rarityDisplayLabel } from "@/lib/catalog/rarity-i18n";
 import { sumOfficialUsd } from "@/lib/collection/total";
 import type { EnrichedCopyDto, ListCopiesResult } from "@/lib/collection/service";
 import { formatUsd } from "@/lib/tcgdex/map";
@@ -37,6 +40,8 @@ function printLangLabel(
 
 export function WantView() {
   const t = useTranslations();
+  const tFilter = useTranslations("filter");
+  const locale = useLocale();
   const [printLang, setPrintLang] = useState<PrintLangFilter>("all");
   const [setFilter, setSetFilter] = useState("all");
   const [rarity, setRarity] = useState("all");
@@ -46,15 +51,33 @@ export function WantView() {
     queryFn: () => fetchWanted(),
   });
 
+  const metaQuery = useQuery({
+    queryKey: ["filters-meta", locale],
+    queryFn: () => fetchFiltersMeta(locale),
+    staleTime: 60_000,
+  });
+
+  const setNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const s of metaQuery.data?.sets ?? []) {
+      map.set(s.id, s.name);
+    }
+    return map;
+  }, [metaQuery.data?.sets]);
+
   const setOptions = useMemo(() => {
     const map = new Map<string, string>();
     for (const item of query.data?.items ?? []) {
       if (item.card?.setId) {
-        map.set(item.card.setId, item.card.setName ?? item.card.setId);
+        const id = item.card.setId;
+        map.set(
+          id,
+          setNameById.get(id) ?? item.card.setName ?? id,
+        );
       }
     }
     return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1]));
-  }, [query.data?.items]);
+  }, [query.data?.items, setNameById]);
 
   const rarityOptions = useMemo(() => {
     const set = new Set<string>();
@@ -63,6 +86,8 @@ export function WantView() {
     }
     return [...set].sort();
   }, [query.data?.items]);
+
+  const rarityLabelOf = (value: string) => rarityDisplayLabel(value, tFilter);
 
   const filteredItems = useMemo(() => {
     const items = query.data?.items ?? [];
@@ -109,55 +134,77 @@ export function WantView() {
         </p>
       </div>
 
-      <div
-        className="filters"
-        role="group"
-        aria-label={t("catalog.filters")}
-        data-testid="want-filters"
-      >
-        <label className="chip chip--select">
-          <span>{t("filter.set")}</span>
-          <select
-            value={setFilter}
-            data-testid="want-filter-set"
-            onChange={(e) => setSetFilter(e.target.value)}
-          >
-            <option value="all">{t("filter.all")}</option>
-            {setOptions.map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="chip chip--select">
-          <span>{t("filter.rarity")}</span>
-          <select
-            value={rarity}
-            data-testid="want-filter-rarity"
-            onChange={(e) => setRarity(e.target.value)}
-          >
-            <option value="all">{t("filter.all")}</option>
-            {rarityOptions.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="chip chip--select">
-          <span>{t("filter.printLang")}</span>
-          <select
-            value={printLang}
-            data-testid="want-filter-print"
-            onChange={(e) => setPrintLang(e.target.value as PrintLangFilter)}
-          >
-            <option value="all">{printLangLabel(t, "all")}</option>
-            <option value="en">{printLangLabel(t, "en")}</option>
-            <option value="zh-tw">{printLangLabel(t, "zh-tw")}</option>
-            <option value="ja">{printLangLabel(t, "ja")}</option>
-          </select>
-        </label>
+      <div className="filter-toolbar filter-toolbar--list">
+        <div className="filter-divider" aria-hidden="true">
+          {t("filter.conditions")}
+        </div>
+        <div
+          className="filters"
+          role="group"
+          aria-label={t("filter.barLabel")}
+          data-testid="want-filters"
+        >
+          <label className="chip chip--select">
+            <span className="chip-dim">{t("filter.set")}</span>
+            <select
+              value={setFilter}
+              data-testid="want-filter-set"
+              aria-label={t("filter.chip", {
+                dimension: t("filter.set"),
+                value:
+                  setFilter === "all"
+                    ? t("filter.all")
+                    : (setOptions.find(([id]) => id === setFilter)?.[1] ??
+                      setFilter),
+              })}
+              onChange={(e) => setSetFilter(e.target.value)}
+            >
+              <option value="all">{t("filter.all")}</option>
+              {setOptions.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="chip chip--select">
+            <span className="chip-dim">{t("filter.rarity")}</span>
+            <select
+              value={rarity}
+              data-testid="want-filter-rarity"
+              aria-label={t("filter.chip", {
+                dimension: t("filter.rarity"),
+                value:
+                  rarity === "all" ? t("filter.all") : rarityLabelOf(rarity),
+              })}
+              onChange={(e) => setRarity(e.target.value)}
+            >
+              <option value="all">{t("filter.all")}</option>
+              {rarityOptions.map((r) => (
+                <option key={r} value={r}>
+                  {rarityLabelOf(r)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="chip chip--select">
+            <span className="chip-dim">{t("filter.printLang")}</span>
+            <select
+              value={printLang}
+              data-testid="want-filter-print"
+              aria-label={t("filter.chip", {
+                dimension: t("filter.printLang"),
+                value: printLangLabel(t, printLang),
+              })}
+              onChange={(e) => setPrintLang(e.target.value as PrintLangFilter)}
+            >
+              <option value="all">{printLangLabel(t, "all")}</option>
+              <option value="en">{printLangLabel(t, "en")}</option>
+              <option value="zh-tw">{printLangLabel(t, "zh-tw")}</option>
+              <option value="ja">{printLangLabel(t, "ja")}</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       {query.isLoading ? (
@@ -204,7 +251,11 @@ export function WantView() {
       {filteredItems.length > 0 ? (
         <div className="card-grid" data-testid="want-grid">
           {filteredItems.map((item) => (
-            <WantTile key={item.id} item={item} />
+            <WantTile
+              key={item.id}
+              item={item}
+              onRemoved={() => void query.refetch()}
+            />
           ))}
         </div>
       ) : null}
@@ -212,41 +263,75 @@ export function WantView() {
   );
 }
 
-function WantTile({ item }: { item: EnrichedCopyDto }) {
+function WantTile({
+  item,
+  onRemoved,
+}: {
+  item: EnrichedCopyDto;
+  onRemoved: () => void;
+}) {
   const t = useTranslations();
+  const pathname = usePathname();
   const name = item.card?.name ?? item.tcgdexCardId;
   const price = formatUsd(item.card?.priceUsd ?? null);
   const href = `/cards/${encodeURIComponent(item.tcgdexCardId)}`;
+  const [removing, setRemoving] = useState(false);
+
+  async function onRemove(e: MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (removing) return;
+    if (!window.confirm(t("want.removeConfirm"))) return;
+    setRemoving(true);
+    try {
+      const res = await fetch(`/api/me/copies/${item.id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) onRemoved();
+    } finally {
+      setRemoving(false);
+    }
+  }
 
   return (
-    <Link
-      href={href}
-      className="card-tile"
-      data-testid="want-tile"
-      data-copy-id={item.id}
-    >
-      {item.card?.imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="card-art" src={item.card.imageUrl} alt="" />
-      ) : (
-        <div className="card-art" />
-      )}
-      <p className="card-name">{name}</p>
-      {item.card?.setName ? (
-        <p className="card-set">
-          {t("catalog.setLine", { name: item.card.setName })}
+    <div className="card-tile want-tile" data-testid="want-tile" data-copy-id={item.id}>
+      <Link
+        href={href}
+        className="want-tile-link"
+        onClick={() => stashCurrentBrowseUrl(pathname)}
+      >
+        {item.card?.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="card-art" src={item.card.imageUrl} alt="" />
+        ) : (
+          <div className="card-art" />
+        )}
+        <p className="card-name">{name}</p>
+        {item.card?.setName ? (
+          <p className="card-set">
+            {t("catalog.setLine", { name: item.card.setName })}
+          </p>
+        ) : null}
+        {item.card?.localId ? (
+          <p className="card-number">
+            {t("catalog.numberLine", { number: item.card.localId })}
+          </p>
+        ) : null}
+        <p className="card-price">
+          {price
+            ? t("catalog.price", { amount: price })
+            : t("catalog.priceUnavailable")}
         </p>
-      ) : null}
-      {item.card?.localId ? (
-        <p className="card-number">
-          {t("catalog.numberLine", { number: item.card.localId })}
-        </p>
-      ) : null}
-      <p className="card-price">
-        {price
-          ? t("catalog.price", { amount: price })
-          : t("catalog.priceUnavailable")}
-      </p>
-    </Link>
+      </Link>
+      <button
+        type="button"
+        className="btn btn-secondary want-remove-btn"
+        data-testid="want-remove"
+        disabled={removing}
+        onClick={(e) => void onRemove(e)}
+      >
+        {removing ? t("want.removing") : t("want.remove")}
+      </button>
+    </div>
   );
 }

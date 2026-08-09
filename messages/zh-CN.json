@@ -37,7 +37,11 @@
     "priceUnavailable": "USD —",
     "price": "USD {amount}",
     "setLine": "系列: {name}",
-    "numberLine": "卡号：{number}"
+    "numberLine": "卡号：{number}",
+    "badgeOwned": "已有",
+    "badgePrevious": "有过",
+    "badgeWant": "想要",
+    "badgesLabel": "收藏状态"
   },
   "filter": {
     "set": "系列",
@@ -47,7 +51,20 @@
     "printEn": "英文版",
     "printZhTw": "繁体中文版",
     "printJa": "日语版",
-    "chip": "{dimension} · {value}"
+    "chip": "{dimension}：{value}",
+    "conditions": "筛选条件",
+    "barLabel": "筛选",
+    "rarityCommon": "普通",
+    "rarityUncommon": "非普通",
+    "rarityRare": "稀有",
+    "rarityRareHolo": "全息稀有",
+    "rarityUltraRare": "超稀有",
+    "raritySecretRare": "秘密稀有",
+    "rarityAmazingRare": "惊人稀有",
+    "rarityIllustrationRare": "插画稀有",
+    "raritySpecialIllustrationRare": "特殊插画稀有",
+    "rarityHyperRare": "超极稀有",
+    "rarityPromo": "特典"
   },
   "card": {
     "close": "关闭",
@@ -71,8 +88,7 @@
     "action": {
       "own": "已有",
       "previous": "有过",
-      "want": "想要",
-      "deferred": "「有过」将在后续版本提供。"
+      "want": "想要"
     }
   },
   "condition": {
@@ -106,7 +122,12 @@
       "failed": "暂无法估价",
       "retry": "重试估价",
       "saveWithout": "仍可无估值保存"
-    }
+    },
+    "titleEdit": "我的卡片 · {name}",
+    "saveChanges": "保存更改",
+    "noLongerOwned": "不再拥有",
+    "remove": "从我的卡册中移除",
+    "removeConfirm": "确定移除这张已有副本？"
   },
   "agent": {
     "disclaimer": {
@@ -156,12 +177,15 @@
     "tabsLabel": "卡册分区",
     "tabOwned": "已拥有",
     "tabPrevious": "有过的卡",
-    "previousEmpty": "「有过的卡」将在后续版本提供。",
+    "previousEmpty": "还没有有过的卡。",
     "empty": "还没有已有卡片。去官方全集开始收藏吧。",
     "filterEmpty": "没有符合筛选条件的已有卡片。",
     "back": "返回官方全集",
     "officialTotalLabel": "已拥有总价值（官方市价合计）",
-    "officialTotalHint": "无官方价的副本不计入合计（缺价 {missing} 张）。"
+    "officialTotalHint": "无官方价的副本不计入合计（缺价 {missing} 张）。",
+    "previousFilterEmpty": "没有符合筛选的有过的卡。",
+    "previousTotalLabel": "有过合计（官方市价）",
+    "previousTotalHint": "无官方价的副本不计入合计（缺价 {missing} 张）。"
   },
   "want": {
     "title": "想要的卡",
@@ -177,7 +201,10 @@
     "successList": "查看想要的卡",
     "error": {
       "alreadyExists": "这张印刷版已在想要清单中。"
-    }
+    },
+    "remove": "不再想要",
+    "removeConfirm": "确定从想要列表移除？",
+    "removing": "移除中…"
   },
   "account": {
     "title": "用户管理",
@@ -196,9 +223,39 @@
     "agent": {
       "translate_failed": "暂时无法更新显示语言，仍显示英文原文。",
       "valuate_failed": "暂时无法给出参考估价。可重试一次，或先无估值保存。"
-    }
+    },
+    "not_found": "未找到。"
   },
   "common": {
     "retry": "重试"
+  },
+  "previous": {
+    "titleCreate": "加入有过 · {name}",
+    "titleView": "有过的卡片 · {name}",
+    "historyBadge": "有过",
+    "reasonTitle": "不再拥有的原因",
+    "reason": {
+      "sold": "卖出",
+      "lost": "遗失",
+      "other": "其他"
+    },
+    "notePlaceholder": "选「其他」时填写说明",
+    "noteLabel": "说明",
+    "save": "保存到有过的卡",
+    "saving": "保存中…",
+    "cancel": "取消",
+    "close": "关闭",
+    "reOwn": "重新拥有",
+    "wantAgain": "再次想要",
+    "remove": "从我的卡册中移除",
+    "removeConfirm": "确定移除这条有过记录？",
+    "successTitle": "已加入「有过的卡」！",
+    "successSub": "可在我的卡册 · 有过的卡中查看。",
+    "successReturn": "返回卡片详情",
+    "successList": "去看看有过的卡",
+    "error": {
+      "alreadyExists": "该印刷版已有一条有过记录。",
+      "noteRequired": "选择「其他」时请填写说明。"
+    }
   }
 }

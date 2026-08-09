@@ -250,10 +250,21 @@ Scenario: Translate English card fields to Simplified Chinese
   And numeric prices, set numbers, and stable codes remain unchanged
   And the result is marked as non-official translation metadata
 
+Scenario: Species name must not be replaced with a different Pokémon
+  Given an English card payload with name "Surskit"
+  When the agent translates the payload to "zh-CN"
+  Then the translated name refers to Surskit (溜溜糖球), not another species
+  And the Web BFF may further ground `fields.name` via PokeAPI species tables
+  And `fields.name` remains the pure translation (e.g. "溜溜糖球"), not a slash-composed "Surskit/溜溜糖球"
+
 Scenario: Translate English card fields to Japanese
   Given an English card payload with name "Charizard"
   When the agent translates the payload to "ja"
   Then the result includes Japanese name and description suitable for display
+  And `fields.name` remains the pure Japanese translation (Web UI may compose "Charizard/…" for display)
+
+# Display composition (WebApp APP-PRNT-003; not Agent payload):
+# UI locale zh-CN/ja + English print → title "{printName}/{translatedName}"
 
 Scenario: Translate RAG knowledge snippet to the active locale
   Given a Poke-RAG snippet in English about Near Mint condition
@@ -339,4 +350,5 @@ Scenario: No match after search
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-09 | AGT-TR-001：明确 `fields.name` 为纯译文；`印刷原名/译文` 复合展示属 WebApp APP-PRNT-003 |
 | 2026-08-09 | 初版：对齐 agent-design；整合原 AGT-TR-001 acceptance |

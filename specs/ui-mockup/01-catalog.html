@@ -41,10 +41,22 @@
                 <a class="btn btn-primary" href="03-search.html">搜索</a>
                 <a class="btn btn-secondary" href="03-search.html" data-i18n="uploadFind">上传照片找卡</a>
               </div>
-              <div class="filters" data-filter-bar role="group" aria-label="筛选">
-                <button type="button" class="chip" data-filter="set">系列 · 全部</button>
-                <button type="button" class="chip" data-filter="rarity">稀有度 · 全部</button>
-                <button type="button" class="chip" data-filter="print" data-filter-default="en">印刷语言 · 英文版</button>
+              <div class="filter-toolbar">
+                <div class="filter-divider" aria-hidden="true">筛选条件</div>
+                <div class="filters" data-filter-bar role="group" aria-label="筛选">
+                  <button type="button" class="chip" data-filter="set" aria-label="系列：全部">
+                    <span class="chip-dim">系列</span>
+                    <span class="chip-val">全部</span>
+                  </button>
+                  <button type="button" class="chip" data-filter="rarity" aria-label="稀有度：全部">
+                    <span class="chip-dim">稀有度</span>
+                    <span class="chip-val">全部</span>
+                  </button>
+                  <button type="button" class="chip" data-filter="print" data-filter-default="en" aria-label="印刷语言：英文版">
+                    <span class="chip-dim">印刷语言</span>
+                    <span class="chip-val">英文版</span>
+                  </button>
+                </div>
               </div>
               <div class="dot-legend" aria-hidden="true">
                 <span><i class="dot on-owned">✓</i> <span data-i18n="owned">已有</span></span>

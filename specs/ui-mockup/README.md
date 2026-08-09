@@ -28,7 +28,7 @@ npx serve specs/ui-mockup
 - 无左侧原型导航、无顶部状态说明条；跳转靠索引与页内链接
 - 正文默认**简体中文**；页头 中 / 日 / EN 只切换选中态，**不改写页面文案**（`locale-demo.js`）
 - 变体入口：`07-success.html?flow=previous`、`07-success.html?flow=want`、`16-previous-detail.html?mode=create`、`06-own-condition.html?demo=upload`
-- **筛选芯片：** `维度 · 当前值`；印刷语言选项与生产一致：`英文版` / `繁体中文版` / `日语版` / `全部`（`en`/`zh-tw`/`ja`/`all`，见 `filter-demo.js`）。验收见 APP-CAT-001 · APP-SRCH-001；印刷池见 [`knowledge/ui/print-language-pools.md`](../knowledge/ui/print-language-pools.md)。
+- **筛选芯片（方案 C）：** 芯片内 `维度：当前值` **同行横排**（`.chip-dim` + `.chip-val`）；三枚等宽一行；分隔线「筛选条件」。验收见 APP-CAT-001 · APP-SRCH-001。
 - **卡牌瓦片：** 桌面 **4 列** / 窄屏 **2 列**；缩略图下固定四行——**印刷名**（随印刷池）、`系列: …`、`卡号：…`、`USD …`（见 [`ui-guideline.md`](../ui-guideline.md) §4.1、[`knowledge/ui/catalog-card-tile.md`](../knowledge/ui/catalog-card-tile.md)）。
 - **详情大图：** 官方卡片 / 我的卡片 / 有过的卡 / 已有编辑（及想要→官方卡片）点击左侧图打开大图层，右上角「关闭」；静态示意 `17-image-lightbox.html`；交互试用 `?zoom=1`。
 
@@ -79,9 +79,9 @@ npx serve specs/ui-mockup
 │  大图+链接  │ 描述 + 卡片信息 │
 ├────────────┴───────────────┤
 │ 不再拥有的原因              │
-│ [卖出][遗失][其他] [说明…]  │
+│ [卖出][遗失][其他] [说明…]  │  ← 说明始终在行内；非「其他」禁用
 ├────────────────────────────┤
-│  保存/取消 或 重新拥有/移除… │
+│  取消 · 保存 或 重新拥有/移除… │
 └────────────────────────────┘
 ```
 

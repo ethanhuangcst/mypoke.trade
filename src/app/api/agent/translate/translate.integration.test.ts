@@ -55,6 +55,51 @@ describe("POST /api/agent/translate", () => {
     expect(body.fields.name).toBe("喷火龙");
   });
 
+  it("should_ground_species_name_when_llm_swaps_pokemon", async () => {
+    process.env.AGENT_BASE_URL = "http://agent.test";
+    process.env.AGENT_SERVICE_TOKEN = "test-token";
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          ok: true,
+          task: "translate",
+          result: {
+            fields: {
+              name: "小球飞鱼",
+              description: "它从头部顶端分泌出糖浆。",
+              setName: "悖论裂隙",
+            },
+            source_locale: "en",
+            target_locale: "zh-CN",
+            disclaimer_key: "agent.disclaimer.translation",
+          },
+        }),
+      ),
+    );
+
+    const res = await POST(
+      makeRequest({
+        cardId: "sv04-001",
+        fields: {
+          name: "Surskit",
+          description:
+            "It secretes a thick, sweet-scented syrup from the tip of its head.",
+          setName: "Paradox Rift",
+        },
+        target_locale: "zh-CN",
+      }) as never,
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      fields: Record<string, string>;
+    };
+    expect(body.fields.name).toBe("溜溜糖球");
+    expect(body.fields.name).not.toContain("/");
+    expect(body.fields.setName).toBe("悖论裂隙");
+  });
+
   it("should_return_message_key_when_agent_fails", async () => {
     process.env.AGENT_BASE_URL = "http://agent.test";
     process.env.AGENT_SERVICE_TOKEN = "test-token";

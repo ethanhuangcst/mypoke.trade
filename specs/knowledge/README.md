@@ -14,11 +14,11 @@ Product requirements live under `specs/requirement.md`. Architecture decisions l
 | [rag/poke-rag-source-research.md](./rag/poke-rag-source-research.md) | Poke-RAG 知识源公开调研、RAG 分工与设想评估 | 2026-08-09 |
 | [../rag/rag-design.md](../rag/rag-design.md) | Poke-RAG 技术设计（知识源、ingest、检索） | 2026-08-09 |
 | [ui/collection-detail-mockups.md](./ui/collection-detail-mockups.md) | 收藏详情 mock 资产地图与成功流变体 | 2026-08-09 |
-| [ui/catalog-filter-chips.md](./ui/catalog-filter-chips.md) | 目录筛选芯片文案、交互与原型映射 | 2026-08-09 |
+| [ui/catalog-filter-chips.md](./ui/catalog-filter-chips.md) | 目录筛选芯片：方案 C、选项 i18n、英文疏朗（ADR-011） | 2026-08-09 |
 | [ui/catalog-card-tile.md](./ui/catalog-card-tile.md) | 卡牌瓦片四行文案与印刷池原名 | 2026-08-09 |
 | [ui/control-chrome-locale.md](./ui/control-chrome-locale.md) | 语言三钮常显、控件 navy+pill、短影与原因区字阶 | 2026-08-09 |
 | [ops/local-db-env-precedence.md](./ops/local-db-env-precedence.md) | `.env` vs `.env.local` 与 Compose/远程库迁移对齐 | 2026-08-09 |
-| [ops/agent-local-translate.md](./ops/agent-local-translate.md) | M05：本地 agent 进程、env 拆分、translate 短路径与 smoke | 2026-08-09 |
+| [ops/agent-local-translate.md](./ops/agent-local-translate.md) | M05：本地 agent、translate 短路径、UI 拼 `{印刷原名}/{译文}`（ADR-010） | 2026-08-09 |
 | [ops/rag-local-valuate.md](./ops/rag-local-valuate.md) | M06：RAG Postgres、corpus index、valuate 短路径与 smoke | 2026-08-09 |
 | [ops/avatar-db-blob.md](./ops/avatar-db-blob.md) | 头像：sharp 192 WebP → App DB bytea；无 `.data/avatars` | 2026-08-09 |
 | [testing/test-cards-pack.md](./testing/test-cards-pack.md) | `test-cards/` 14 张实拍：Live/手工；非默认 CI | 2026-08-09 |

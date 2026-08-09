@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import en from "../../../messages/en.json";
 import { CardGrid } from "./CardGrid";
@@ -25,6 +26,10 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
+vi.mock("@/components/providers/AuthProvider", () => ({
+  useAuth: () => ({ user: null, loading: false }),
+}));
+
 afterEach(() => {
   cleanup();
 });
@@ -41,10 +46,15 @@ const sample: CardListItemDto = {
 };
 
 function renderGrid(items: CardListItemDto[] = [sample]) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
-    <NextIntlClientProvider locale="en" messages={en}>
-      <CardGrid items={items} />
-    </NextIntlClientProvider>,
+    <QueryClientProvider client={client}>
+      <NextIntlClientProvider locale="en" messages={en}>
+        <CardGrid items={items} />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
   );
 }
 
