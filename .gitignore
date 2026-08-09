@@ -18,6 +18,8 @@ playwright-report/
 test-results/
 .dev.pid
 .dev.log
+.agent.pid
+.agent.log
 specs/ui-mockup/_preview/
 
 # Local uploads / runtime data

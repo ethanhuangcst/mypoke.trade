@@ -67,6 +67,7 @@
     "updatedUnknown": "Update time unavailable",
     "error": "Could not load this card.",
     "notFound": "Card not found.",
+    "translating": "Updating display language…",
     "action": {
       "own": "Owned",
       "previous": "Previously owned",
@@ -176,7 +177,10 @@
   "error": {
     "generic": "Something went wrong.",
     "tcgdex_failed": "Card data is temporarily unavailable.",
-    "invalid_request": "Invalid request."
+    "invalid_request": "Invalid request.",
+    "agent": {
+      "translate_failed": "Could not update the display language. English text is still shown."
+    }
   },
   "common": {
     "retry": "Retry"

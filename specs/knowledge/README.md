@@ -18,6 +18,7 @@ Product requirements live under `specs/requirement.md`. Architecture decisions l
 | [ui/catalog-card-tile.md](./ui/catalog-card-tile.md) | 卡牌瓦片四行文案与印刷池原名 | 2026-08-09 |
 | [ui/control-chrome-locale.md](./ui/control-chrome-locale.md) | 语言三钮常显、控件 navy+pill、短影与原因区字阶 | 2026-08-09 |
 | [ops/local-db-env-precedence.md](./ops/local-db-env-precedence.md) | `.env` vs `.env.local` 与 Compose/远程库迁移对齐 | 2026-08-09 |
+| [ops/agent-local-translate.md](./ops/agent-local-translate.md) | M05：本地 agent 进程、env 拆分、translate 短路径与 smoke | 2026-08-09 |
 | [domain/condition-codes.md](./domain/condition-codes.md) | 品相稳定码 `NM|LP|MP|HP|DMG` vs i18n 长文案 | 2026-08-09 |
 | [ui/dismiss-to-browse-list.md](./ui/dismiss-to-browse-list.md) | 详情/加入已有关闭用 stash 列表 URL，禁用 history.back | 2026-08-09 |
 | [ui/want-one-click-add.md](./ui/want-one-click-add.md) | 想要一键加入、唯一约束与粉边成功流 | 2026-08-09 |

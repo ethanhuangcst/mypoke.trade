@@ -7,7 +7,10 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    include: [
+      "src/**/*.{test,spec}.{ts,tsx}",
+      "apps/agent/**/*.{test,spec}.{ts,tsx}",
+    ],
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
@@ -25,6 +28,10 @@ export default defineConfig({
         "src/lib/auth/last-list-url.ts",
         "src/lib/auth/constants.ts",
         "src/lib/collection/**/*.ts",
+        "src/lib/agent/should-translate.ts",
+        "src/lib/agent/fields-hash.ts",
+        "apps/agent/src/parse-model-json.ts",
+        "apps/agent/src/auth.ts",
       ],
       exclude: ["**/*.{test,spec}.{ts,tsx}"],
       thresholds: {

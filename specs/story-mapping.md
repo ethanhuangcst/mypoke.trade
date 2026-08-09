@@ -18,7 +18,7 @@
 | **M02** | 账户回流 | 注册登录与回流 | **Done** |
 | **M03** | 已有收藏 | 手选品相 → 卡册 | **Done** |
 | **M04** | 想要清单 | 想要加入与列表 | **Done** |
-| **M05** | 卡片翻译 | **真实** Agent `translate` | ToDo |
+| **M05** | 卡片翻译 | **真实** Agent `translate` | **Done** |
 | **M06** | 估价+RAG | **真实** valuate + RAG retrieve | ToDo |
 | **M07** | 有过生命周期 | 有过状态机与角标 | ToDo |
 | **M08** | 以图搜卡 | **真实** `image_search` | ToDo |
@@ -49,7 +49,7 @@
 | 13 | WebApp | SET | APP-SET-001 | 系列总览：系列内网格、稀有度/印刷语言筛选、分段加载 | [AC](./app/app-ac.md) | M10 | ToDo |
 | 14 | WebApp | PRNT | APP-PRNT-001 | 官方卡片：官方图、描述+信息、价格摘要与来源时间、可关闭（无免责声明条） | [AC](./app/app-ac.md) | M01 | Done |
 | 15 | WebApp | PRNT | APP-PRNT-002 | 官方卡片操作入口：已有 / 有过 / 想要（与我的卡片分离） | [AC](./app/app-ac.md) | M02 | Done |
-| 15a | WebApp | PRNT | APP-PRNT-003 | 官方卡片：TCGdex 英文明文 + **真实** Agent 译为当前 locale；失败回退英文 | [AC](./app/app-ac.md) | M05 | ToDo |
+| 15a | WebApp | PRNT | APP-PRNT-003 | 官方卡片：TCGdex 英文明文 + **真实** Agent 译为当前 locale；失败回退英文 | [AC](./app/app-ac.md) | M05 | Done |
 | 16 | WebApp | OWN | APP-OWN-001 | 点击已有：M03 手选品相+保存+烟花；自定义图在 M09 补齐 | [AC](./app/app-ac.md) | M03 | Done |
 | 17 | WebApp | OWN | APP-OWN-002 | ~~还有一张~~（已取消：成功反馈改为返回卡片详情；再收同卡再次点官方「已有」） | — | — | Cancelled |
 | 18 | WebApp | OWN | APP-OWN-003 | 已有流程估价：**真实** Agent C2+C5+C3；展示结果/失败占位 | [AC](./app/app-ac.md) | M06 | ToDo |
@@ -78,8 +78,8 @@
 | 34b | Agent | LIST | AGT-LIST-002 | C7：有挂牌则拒绝覆盖；结果必须 `price_source=ai` 与免责 | [AC](./agent/agent-ac.md) | M11 | ToDo |
 | 35 | Agent | MCP | AGT-MCP-001 | C2：经 TCGdex MCP 定位印刷版 / 取图鉴与 USD 市价锚点 | [AC](./agent/agent-ac.md) | M06 | ToDo |
 | 36 | Agent | RAG | AGT-RAG-001 | C3：调用 Poke-RAG 检索片段并纳入估价 / 市价估算语境 | [AC](./agent/agent-ac.md) | M06 | ToDo |
-| 37 | Agent | PRMPT | AGT-PRMPT-001 | 智能体提示词独立文件并纳入版本控制 | [AC](./agent/agent-ac.md) | M05 | ToDo |
-| 37a | Agent | TR | AGT-TR-001 | C6：卡片相关文本在 en / zh-CN / ja 间互译 | [AC](./agent/agent-ac.md) | M05 | ToDo |
+| 37 | Agent | PRMPT | AGT-PRMPT-001 | 智能体提示词独立文件并纳入版本控制 | [AC](./agent/agent-ac.md) | M05 | Done |
+| 37a | Agent | TR | AGT-TR-001 | C6：卡片相关文本在 en / zh-CN / ja 间互译 | [AC](./agent/agent-ac.md) | M05 | Done |
 | 38 | RAG | CORP | RAG-CORP-001 | 版本化知识语料（品相标准、估价注意、免责等） | [AC](./rag/rag-ac.md) | M06 | ToDo |
 | 39 | RAG | IDX | RAG-IDX-001 | 语料切块、嵌入与索引构建/更新流水线 | [AC](./rag/rag-ac.md) | M06 | ToDo |
 | 40 | RAG | RET | RAG-RET-001 | 按查询检索 top-k 片段并返回可追溯 source_id | [AC](./rag/rag-ac.md) | M06 | ToDo |

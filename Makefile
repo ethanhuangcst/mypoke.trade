@@ -1,16 +1,17 @@
-.PHONY: help dev up down db-up db-down db-migrate install test lint verify-apis
+.PHONY: help dev up down db-up db-down db-migrate agent install test lint verify-apis
 
 .DEFAULT_GOAL := help
 
 # Three independent services (ADR-006): mypoke-web · poketrade-agent · poke-rag
-# M02+: local stack = Postgres (compose) + Web. Agent/RAG wire when apps exist.
+# M05+: local stack = Postgres (compose) + Web + Agent.
 
 PID_FILE := .dev.pid
+AGENT_PID_FILE := .agent.pid
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?##' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf " %-14s %s\n", $$1, $$2}'
 	@echo ""
-	@echo " Stack: Postgres (compose) + WebApp; Agent/RAG separate (ADR-006)."
+	@echo " Stack: Postgres + WebApp + Agent (ADR-006). RAG wires in M06+."
 
 install: ## Install npm dependencies
 	npm install --registry=https://registry.npmmirror.com
@@ -36,23 +37,37 @@ db-migrate: ## Apply Drizzle migrations (uses shell env; source .env.local if Ne
 dev: ## Start WebApp (foreground); ensure Postgres via make db-up
 	npm run dev
 
-up: ## Start Postgres + Web in background
+agent: ## Start poketrade-agent (foreground)
+	npm run agent
+
+up: ## Start Postgres + Web + Agent in background
 	@$(MAKE) db-up
 	@if [ -f $(PID_FILE) ] && kill -0 $$(cat $(PID_FILE)) 2>/dev/null; then \
 		echo "Web already running (pid $$(cat $(PID_FILE)))"; \
 	else \
-		npm run dev > .dev.log 2>&1 & echo $$! > $(PID_FILE); \
+		nohup npm run dev > .dev.log 2>&1 & echo $$! > $(PID_FILE); \
 		echo "Started Web (pid $$(cat $(PID_FILE)))"; \
 	fi
+	@if [ -f $(AGENT_PID_FILE) ] && kill -0 $$(cat $(AGENT_PID_FILE)) 2>/dev/null; then \
+		echo "Agent already running (pid $$(cat $(AGENT_PID_FILE)))"; \
+	else \
+		nohup npm run agent > .agent.log 2>&1 & echo $$! > $(AGENT_PID_FILE); \
+		echo "Started Agent (pid $$(cat $(AGENT_PID_FILE)))"; \
+	fi
 
-down: ## Stop Web and Postgres
+down: ## Stop Web, Agent, and Postgres
 	@if [ -f $(PID_FILE) ]; then \
 		kill $$(cat $(PID_FILE)) 2>/dev/null || true; \
 		rm -f $(PID_FILE); \
 	fi
+	@if [ -f $(AGENT_PID_FILE) ]; then \
+		kill $$(cat $(AGENT_PID_FILE)) 2>/dev/null || true; \
+		rm -f $(AGENT_PID_FILE); \
+	fi
 	@-pkill -f "next dev" 2>/dev/null || true
+	@-pkill -f "apps/agent/src/server.ts" 2>/dev/null || true
 	@$(MAKE) db-down
-	@echo "Stopped Web + Postgres."
+	@echo "Stopped Web + Agent + Postgres."
 
 test: ## Run unit/component tests
 	npm test

@@ -67,6 +67,7 @@
     "updatedUnknown": "更新时间暂缺",
     "error": "无法加载该卡片。",
     "notFound": "未找到该卡片。",
+    "translating": "正在更新显示语言…",
     "action": {
       "own": "已有",
       "previous": "有过",
@@ -176,7 +177,10 @@
   "error": {
     "generic": "出了点问题。",
     "tcgdex_failed": "卡牌数据暂时不可用。",
-    "invalid_request": "请求无效。"
+    "invalid_request": "请求无效。",
+    "agent": {
+      "translate_failed": "暂时无法更新显示语言，仍显示英文原文。"
+    }
   },
   "common": {
     "retry": "重试"

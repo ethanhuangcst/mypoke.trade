@@ -44,7 +44,7 @@
 | **M02** | 账户回流 | 注册登录后回流到浏览/操作入口 | TCGdex · DB | **Done** |
 | **M03** | 已有收藏 | 手选品相收进已有并在卡册看见 | TCGdex · DB | **Done** |
 | **M04** | 想要清单 | 加入想要并在想要列表看见 | TCGdex · DB | **Done** |
-| **M05** | 卡片翻译 | 官方卡片经真实 Agent 译为 UI locale | TCGdex · Agent · LLM | ToDo |
+| **M05** | 卡片翻译 | 官方卡片经真实 Agent 译为 UI locale | TCGdex · Agent · LLM | **Done** |
 | **M06** | 估价与 RAG | 已有触发真实估价（MCP + LLM + RAG） | TCGdex · Agent · LLM · RAG · DB | ToDo |
 | **M07** | 有过生命周期 | 有过记录与状态机闭环 | TCGdex · DB | ToDo |
 | **M08** | 以图搜卡 | 上传照片 → 真实认卡候选 → 官方卡片 | TCGdex · Agent · LLM(VL) | ToDo |
@@ -171,18 +171,31 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 ## M05 — 官方卡片翻译
 
+**状态：Done**（2026-08-09）
+
 **一句话：** `zh-CN` / `ja` 下官方卡片正文经 **真实 Agent `translate`**；失败回退英文。
 
-**演示：** `切换 locale → 打开官方卡片 → 见真实译文或真实失败提示`
+**演示：** `切换 locale → 打开官方卡片（英文印刷）→ 见真实译文；失败则英文仍可读`
 
-| 故事 | 备注 |
-| --- | --- |
-| APP-PRNT-003 | Web 译展示 |
-| AGT-TR-001 | C6 |
-| AGT-PRMPT-001 | 版本化 prompts（本起基线） |
+| 故事 | 备注 | 状态 |
+| --- | --- | --- |
+| APP-PRNT-003 | Web BFF + OfficialCard Phase B | Done |
+| AGT-TR-001 | C6：`apps/agent` + DashScope | Done |
+| AGT-PRMPT-001 | 版本化 prompts（本起基线） | Done |
 
 **必真：** Agent · DashScope Chat · TCGdex `en` 事实。  
 **不做：** 估价、RAG 注入（RAG 进程可尚未接入产品路径）。
+
+**闭环 DoD（本期待勾）：**
+
+- [x] 演示路径依赖真实（Agent + DashScope；TCGdex `en` Phase A）
+- [x] 对应 AC 可演示（zh-CN/ja 译文、失败回退英文、非 en 印刷不译）
+- [x] 进程拓扑符合约定（`make up` = Postgres + Web + Agent）
+- [x] 产品负责人确认闭环可用（2026-08-09）
+
+**验收：** `npm run smoke:m05` · `e2e/m05-translate.spec.ts`
+
+**知识：** [`ops/agent-local-translate.md`](./knowledge/ops/agent-local-translate.md)
 
 ---
 
@@ -378,6 +391,7 @@ flowchart LR
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-09 | **M05 标记 Done**；产品负责人确认闭环；knowledge `ops/agent-local-translate` |
 | 2026-08-09 | **M02 标记 Done**；产品负责人确认闭环；ADR-008 |
 | 2026-08-09 | **M01 标记 Done**；总览加状态列；ADR-007 |
 | 2026-08-09 | 文档/原型同步日语印刷：`filter-demo` 选项、`rag` printLang=`ja`、story CAT/SRCH |

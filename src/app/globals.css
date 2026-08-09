@@ -453,21 +453,63 @@ a {
   color: var(--poke-navy);
 }
 
-.card-panel dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.75rem;
-  margin: 0.75rem 0;
+.card-panel-right {
+  min-width: 0;
+}
+
+.card-panel-info {
+  min-width: 0;
+}
+
+/* Match mockup 05-print-detail: flavor body + compact facts (no section h2). */
+.card-panel-flavor {
+  margin: 0;
+  font-family: var(--font-body);
   font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.48;
+  color: var(--ink);
 }
 
-.card-panel dt {
+.card-panel-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.85rem 0 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid rgba(0, 58, 112, 0.12);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.card-panel-facts > div {
+  display: grid;
+  grid-template-columns: minmax(4.5em, max-content) minmax(0, 1fr);
+  column-gap: 0.65rem;
+  align-items: baseline;
+}
+
+.card-panel-facts dt {
+  margin: 0;
   color: var(--ink-muted);
+  font-weight: 700;
 }
 
-.card-panel dd {
+.card-panel-facts dd {
   margin: 0;
   font-family: var(--font-data);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.card-panel-updated {
+  margin: 0.65rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
 }
 
 .card-art--zoomable {
@@ -761,6 +803,12 @@ img.avatar,
   text-align: center;
   color: var(--ink-muted);
   font-size: 0.95rem;
+}
+
+.card-translate-status {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
 }
 
 @media (max-width: 640px) {

@@ -6,6 +6,8 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { SuccessOverlay } from "@/components/collection/SuccessOverlay";
+import { hashTranslateFields } from "@/lib/agent/fields-hash";
+import { shouldTranslateCard } from "@/lib/agent/should-translate";
 import { resolveBrowseReturnPath } from "@/lib/auth/last-list-url";
 import { loginPathWithNext } from "@/lib/auth/return-url";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
@@ -25,6 +27,39 @@ async function fetchCard(id: string): Promise<CardDetailDto> {
     throw err;
   }
   return res.json();
+}
+
+type TranslateOk = {
+  ok: true;
+  fields: Record<string, string>;
+};
+
+async function fetchTranslate(input: {
+  cardId: string;
+  locale: string;
+  fields: Record<string, string>;
+}): Promise<TranslateOk> {
+  const res = await fetch("/api/agent/translate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      cardId: input.cardId,
+      fields: input.fields,
+      source_locale: "en",
+      target_locale: input.locale,
+    }),
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as {
+      message_key?: string;
+    };
+    const err = new Error(
+      body.message_key ?? "error.agent.translate_failed",
+    ) as Error & { messageKey?: string };
+    err.messageKey = body.message_key ?? "error.agent.translate_failed";
+    throw err;
+  }
+  return res.json() as Promise<TranslateOk>;
 }
 
 type Props = { cardId: string };
@@ -115,6 +150,34 @@ export function OfficialCard({ cardId }: Props) {
     queryFn: () => fetchCard(cardId),
   });
 
+  const sourceFields = (() => {
+    const card = query.data;
+    if (!card) return null;
+    const fields: Record<string, string> = { name: card.name };
+    if (card.description) fields.description = card.description;
+    if (card.setName) fields.setName = card.setName;
+    return fields;
+  })();
+
+  const needsTranslate =
+    Boolean(query.data) &&
+    Boolean(sourceFields) &&
+    shouldTranslateCard(locale, query.data!.printLanguage);
+
+  const fieldsHash = sourceFields ? hashTranslateFields(sourceFields) : "";
+
+  const translateQuery = useQuery({
+    queryKey: ["translate", cardId, locale, fieldsHash],
+    queryFn: () =>
+      fetchTranslate({
+        cardId,
+        locale,
+        fields: sourceFields!,
+      }),
+    enabled: needsTranslate && Boolean(sourceFields),
+    retry: false,
+  });
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
@@ -153,6 +216,14 @@ export function OfficialCard({ cardId }: Props) {
   }
 
   const card = query.data;
+  const translated = translateQuery.data?.fields;
+  const displayName = translated?.name ?? card.name;
+  const displayDescription =
+    translated?.description ?? card.description ?? "—";
+  const displaySetName = translated?.setName ?? card.setName ?? "—";
+  const translateFailed = needsTranslate && translateQuery.isError;
+  const translating =
+    needsTranslate && translateQuery.isFetching && !translated;
   const price = formatUsd(card.priceUsd);
   const cardHref = `/cards/${encodeURIComponent(cardId)}`;
 
@@ -189,46 +260,68 @@ export function OfficialCard({ cardId }: Props) {
         ) : (
           <div className="card-art" />
         )}
-        <div>
-          <h1 id="official-card-title">{card.name}</h1>
-          <section aria-label={t("card.description")}>
-            <h2 style={{ fontSize: "1rem", margin: "0 0 0.35rem" }}>
-              {t("card.description")}
-            </h2>
-            <p data-testid="card-description">
-              {card.description ?? "—"}
+        <div className="card-panel-right">
+          <h1 id="official-card-title" data-testid="card-title">
+            {displayName}
+          </h1>
+          <section
+            className="card-panel-info"
+            aria-label={t("card.info")}
+          >
+            <p className="card-panel-flavor" data-testid="card-description">
+              {displayDescription}
             </p>
-          </section>
-          <section aria-label={t("card.info")}>
-            <h2 style={{ fontSize: "1rem", margin: "1rem 0 0.35rem" }}>
-              {t("card.info")}
-            </h2>
-            <dl>
-              <dt>{t("card.set")}</dt>
-              <dd data-testid="card-set">{card.setName ?? "—"}</dd>
-              <dt>{t("card.number")}</dt>
-              <dd data-testid="card-number">{card.localId}</dd>
-              <dt>{t("card.rarity")}</dt>
-              <dd>{card.rarity ?? "—"}</dd>
-              <dt>{t("card.printLang")}</dt>
-              <dd>
-                {card.printLanguage === "zh-tw"
-                  ? t("card.printZhTw")
-                  : card.printLanguage === "ja"
-                    ? t("card.printJa")
-                    : t("card.printEn")}
-              </dd>
-              <dt>{t("card.market")}</dt>
-              <dd data-testid="card-price">
-                {price
-                  ? t("catalog.price", { amount: price })
-                  : t("catalog.priceUnavailable")}
-              </dd>
+            {translating ? (
+              <p
+                className="card-translate-status"
+                data-testid="card-translating"
+                role="status"
+              >
+                {t("card.translating")}
+              </p>
+            ) : null}
+            {translateFailed ? (
+              <p
+                className="card-translate-status"
+                data-testid="card-translate-error"
+                role="status"
+              >
+                {t("error.agent.translate_failed")}
+              </p>
+            ) : null}
+            <dl className="card-panel-facts">
+              <div>
+                <dt>{t("card.set")}</dt>
+                <dd data-testid="card-set">{displaySetName}</dd>
+              </div>
+              <div>
+                <dt>{t("card.number")}</dt>
+                <dd data-testid="card-number">{card.localId}</dd>
+              </div>
+              <div>
+                <dt>{t("card.rarity")}</dt>
+                <dd>{card.rarity ?? "—"}</dd>
+              </div>
+              <div>
+                <dt>{t("card.printLang")}</dt>
+                <dd>
+                  {card.printLanguage === "zh-tw"
+                    ? t("card.printZhTw")
+                    : card.printLanguage === "ja"
+                      ? t("card.printJa")
+                      : t("card.printEn")}
+                </dd>
+              </div>
+              <div>
+                <dt>{t("card.market")}</dt>
+                <dd data-testid="card-price">
+                  {price
+                    ? t("catalog.price", { amount: price })
+                    : t("catalog.priceUnavailable")}
+                </dd>
+              </div>
             </dl>
-            <p
-              data-testid="card-updated"
-              style={{ fontSize: "0.85rem", color: "var(--ink-muted)" }}
-            >
+            <p className="card-panel-updated" data-testid="card-updated">
               {card.priceUpdatedAt
                 ? t("card.updated", {
                     time: new Date(card.priceUpdatedAt).toLocaleString(),
