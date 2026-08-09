@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
+import { stashCurrentBrowseUrl } from "@/lib/auth/last-list-url";
 import type { CardListItemDto } from "@/lib/tcgdex/types";
 import { formatCollectorNumber, formatUsd } from "@/lib/tcgdex/map";
 
@@ -11,6 +12,7 @@ type Props = {
 
 export function CardGrid({ items }: Props) {
   const t = useTranslations("catalog");
+  const pathname = usePathname();
 
   return (
     <div className="card-grid" data-testid="card-grid">
@@ -27,6 +29,7 @@ export function CardGrid({ items }: Props) {
             className="card-tile"
             data-testid="card-tile"
             data-card-id={card.id}
+            onClick={() => stashCurrentBrowseUrl(pathname)}
           >
             <div className="card-art">
               {card.imageUrl ? (

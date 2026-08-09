@@ -24,6 +24,7 @@ export default defineConfig({
         "src/lib/auth/display.ts",
         "src/lib/auth/last-list-url.ts",
         "src/lib/auth/constants.ts",
+        "src/lib/collection/**/*.ts",
       ],
       exclude: ["**/*.{test,spec}.{ts,tsx}"],
       thresholds: {

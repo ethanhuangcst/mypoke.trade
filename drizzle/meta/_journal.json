@@ -8,6 +8,13 @@
       "when": 1786265978265,
       "tag": "0000_condemned_daimon_hellstrom",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1786269612582,
+      "tag": "0001_fixed_skullbuster",
+      "breakpoints": true
     }
   ]
 }

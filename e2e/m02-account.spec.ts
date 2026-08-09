@@ -55,9 +55,16 @@ test.describe("M02 account and return flow", () => {
     await page.getByTestId("card-action-own").click();
     await expect(page).toHaveURL(/\/zh-CN\/login\?.*next=/, { timeout: 10_000 });
 
+    await expect(page.getByTestId("login-form")).toBeVisible();
     await page.getByTestId("login-email").fill(email);
     await page.getByTestId("login-password").fill(password);
-    await page.getByTestId("login-submit").click();
+    await Promise.all([
+      page.waitForResponse(
+        (res) =>
+          res.url().includes("/api/auth/login") && res.request().method() === "POST",
+      ),
+      page.getByTestId("login-submit").click(),
+    ]);
 
     await expect(page).toHaveURL(/\/zh-CN\/cards\/base1-4/, { timeout: 15_000 });
     await expect(page.getByTestId("official-card")).toBeVisible({

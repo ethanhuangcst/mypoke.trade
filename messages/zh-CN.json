@@ -71,8 +71,32 @@
       "own": "已有",
       "previous": "有过",
       "want": "想要",
-      "deferred": "保存到卡册将在后续版本提供。"
+      "deferred": "「有过」与「想要」将在后续版本提供。"
     }
+  },
+  "condition": {
+    "nm": "近未使用",
+    "nmHint": "几乎没有使用痕迹",
+    "lp": "轻微使用",
+    "lpHint": "边角或表面有轻微痕迹",
+    "mp": "中度使用",
+    "mpHint": "明显磨损，结构完整",
+    "hp": "重度使用",
+    "hpHint": "严重磨损，仍可辨认",
+    "dmg": "损伤",
+    "dmgHint": "结构损伤或严重瑕疵"
+  },
+  "own": {
+    "title": "加入已有 · {name}",
+    "officialBadge": "官方",
+    "conditionTitle": "品相",
+    "save": "保存到我的卡册",
+    "saving": "保存中…",
+    "cancel": "取消",
+    "successTitle": "已加入我的卡册！",
+    "successSub": "可在我的卡册里找到它。",
+    "successReturn": "返回卡片详情",
+    "successBinder": "去看看卡册"
   },
   "auth": {
     "loginTitle": "欢迎回来",
@@ -107,13 +131,21 @@
       "email_taken": "该邮箱已注册。",
       "weak_password": "密码至少 8 个字符。",
       "invalid_avatar": "头像须为 JPEG、PNG、WebP 或 GIF。",
-      "avatar_too_large": "头像不能超过 512 KB。"
+      "avatar_too_large": "头像不能超过 512 KB。",
+      "unauthorized": "请先登录。"
     }
   },
   "binder": {
     "title": "我的卡册",
+    "tabsLabel": "卡册分区",
+    "tabOwned": "已拥有",
+    "tabPrevious": "有过的卡",
+    "previousEmpty": "「有过的卡」将在后续版本提供。",
     "empty": "还没有已有卡片。去官方全集开始收藏吧。",
-    "back": "返回官方全集"
+    "filterEmpty": "没有符合筛选条件的已有卡片。",
+    "back": "返回官方全集",
+    "officialTotalLabel": "已拥有总价值（官方市价合计）",
+    "officialTotalHint": "无官方价的副本不计入合计（缺价 {missing} 张）。"
   },
   "want": {
     "title": "想要的卡",

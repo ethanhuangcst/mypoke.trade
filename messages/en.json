@@ -71,8 +71,32 @@
       "own": "Owned",
       "previous": "Previously owned",
       "want": "Want",
-      "deferred": "Saving to your binder arrives in a later release."
+      "deferred": "Previously owned and want list arrive in a later release."
     }
+  },
+  "condition": {
+    "nm": "Near Mint",
+    "nmHint": "Almost no wear",
+    "lp": "Lightly Played",
+    "lpHint": "Light edge or surface wear",
+    "mp": "Moderately Played",
+    "mpHint": "Clear wear; structure intact",
+    "hp": "Heavily Played",
+    "hpHint": "Heavy wear; still identifiable",
+    "dmg": "Damaged",
+    "dmgHint": "Structural damage or severe defects"
+  },
+  "own": {
+    "title": "Add to owned · {name}",
+    "officialBadge": "Official",
+    "conditionTitle": "Condition",
+    "save": "Save to binder",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "successTitle": "Added to your binder!",
+    "successSub": "You can find it in My binder.",
+    "successReturn": "Back to card",
+    "successBinder": "Go to binder"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -107,13 +131,21 @@
       "email_taken": "That email is already registered.",
       "weak_password": "Password must be at least 8 characters.",
       "invalid_avatar": "Avatar must be a JPEG, PNG, WebP, or GIF image.",
-      "avatar_too_large": "Avatar must be 512 KB or smaller."
+      "avatar_too_large": "Avatar must be 512 KB or smaller.",
+      "unauthorized": "Sign in to continue."
     }
   },
   "binder": {
     "title": "My binder",
+    "tabsLabel": "Binder sections",
+    "tabOwned": "Owned",
+    "tabPrevious": "Previously owned",
+    "previousEmpty": "Previously owned arrives in a later release.",
     "empty": "No owned cards yet. Browse the catalog to start collecting.",
-    "back": "Back to catalog"
+    "filterEmpty": "No owned cards match these filters.",
+    "back": "Back to catalog",
+    "officialTotalLabel": "Owned total (official market prices)",
+    "officialTotalHint": "Copies without an official price are omitted from the total ({missing} missing)."
   },
   "want": {
     "title": "Want list",

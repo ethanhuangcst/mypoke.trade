@@ -2,6 +2,8 @@
  * M02 smoke: register → me → binder gate → logout (real Postgres + Next server).
  * Prerequisites: `make db-up && npm run db:migrate` and a running Web (`make dev` / `make up`).
  */
+export {};
+
 const BASE = process.env.SMOKE_BASE_URL ?? "http://127.0.0.1:3000";
 
 function cookieFrom(res: Response): string {

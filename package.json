@@ -14,6 +14,7 @@
     "verify:apis": "tsx scripts/verify-apis.ts",
     "smoke:m01": "tsx scripts/smoke-m01.ts",
     "smoke:m02": "tsx scripts/smoke-m02.ts",
+    "smoke:m03": "tsx scripts/smoke-m03.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push"

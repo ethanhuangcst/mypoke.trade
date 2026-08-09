@@ -71,8 +71,32 @@
       "own": "所持",
       "previous": "以前所持",
       "want": "ほしい",
-      "deferred": "バインダーへの保存は今後のリリースで提供します。"
+      "deferred": "以前所持とほしいリストは今後のリリースで提供します。"
     }
+  },
+  "condition": {
+    "nm": "ほぼ新品",
+    "nmHint": "ほぼ傷なし",
+    "lp": "軽度使用",
+    "lpHint": "角や表面に軽い使用感",
+    "mp": "中度使用",
+    "mpHint": "明確な摩耗、構造は健全",
+    "hp": "重度使用",
+    "hpHint": "強い摩耗、識別可能",
+    "dmg": "損傷",
+    "dmgHint": "構造損傷または深刻な欠陥"
+  },
+  "own": {
+    "title": "所持に追加 · {name}",
+    "officialBadge": "公式",
+    "conditionTitle": "状態",
+    "save": "バインダーに保存",
+    "saving": "保存中…",
+    "cancel": "キャンセル",
+    "successTitle": "バインダーに追加しました！",
+    "successSub": "マイバインダーで確認できます。",
+    "successReturn": "カードに戻る",
+    "successBinder": "バインダーを見る"
   },
   "auth": {
     "loginTitle": "おかえりなさい",
@@ -107,13 +131,21 @@
       "email_taken": "このメールは既に登録されています。",
       "weak_password": "パスワードは8文字以上にしてください。",
       "invalid_avatar": "アバターは JPEG / PNG / WebP / GIF のみです。",
-      "avatar_too_large": "アバターは 512 KB 以下にしてください。"
+      "avatar_too_large": "アバターは 512 KB 以下にしてください。",
+      "unauthorized": "続行するにはログインしてください。"
     }
   },
   "binder": {
     "title": "マイバインダー",
+    "tabsLabel": "バインダー区分",
+    "tabOwned": "所持",
+    "tabPrevious": "以前所持",
+    "previousEmpty": "以前所持は今後のリリースで提供します。",
     "empty": "まだ所持カードがありません。カタログから集め始めましょう。",
-    "back": "カタログに戻る"
+    "filterEmpty": "条件に合う所持カードがありません。",
+    "back": "カタログに戻る",
+    "officialTotalLabel": "所持合計（公式相場）",
+    "officialTotalHint": "公式価格のないコピーは合計から除外（欠落 {missing}）。"
   },
   "want": {
     "title": "ほしいカード",

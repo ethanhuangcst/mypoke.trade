@@ -54,6 +54,7 @@ export function RegisterForm() {
     <form
       className="auth-form"
       data-testid="register-form"
+      method="post"
       onSubmit={onSubmit}
       encType="multipart/form-data"
     >

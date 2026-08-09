@@ -6,6 +6,7 @@ import { CardGrid } from "./CardGrid";
 import type { CardListItemDto } from "@/lib/tcgdex/types";
 
 vi.mock("@/i18n/navigation", () => ({
+  usePathname: () => "/catalog",
   Link: ({
     href,
     children,
@@ -16,6 +17,7 @@ vi.mock("@/i18n/navigation", () => ({
     className?: string;
     "data-testid"?: string;
     "data-card-id"?: string;
+    onClick?: () => void;
   }) => (
     <a href={href} {...rest}>
       {children}

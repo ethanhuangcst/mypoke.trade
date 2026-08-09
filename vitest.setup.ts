@@ -18,9 +18,8 @@ function loadEnvFile(filename: string) {
     ) {
       value = value.slice(1, -1);
     }
-    if (process.env[key] === undefined) {
-      process.env[key] = value;
-    }
+    // Later files win (Next.js: .env then .env.local).
+    process.env[key] = value;
   }
 }
 

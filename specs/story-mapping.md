@@ -16,7 +16,7 @@
 | --- | --- | --- | --- |
 | **M01** | 浏览查卡 | 访客真实 TCGdex 目录/搜索/官方卡片 | **Done** |
 | **M02** | 账户回流 | 注册登录与回流 | **Done** |
-| **M03** | 已有收藏 | 手选品相 → 卡册 | ToDo |
+| **M03** | 已有收藏 | 手选品相 → 卡册 | **Done** |
 | **M04** | 想要清单 | 想要加入与列表 | ToDo |
 | **M05** | 卡片翻译 | **真实** Agent `translate` | ToDo |
 | **M06** | 估价+RAG | **真实** valuate + RAG retrieve | ToDo |
@@ -50,20 +50,20 @@
 | 14 | WebApp | PRNT | APP-PRNT-001 | 官方卡片：官方图、描述+信息、价格摘要与来源时间、可关闭（无免责声明条） | [AC](./app/app-ac.md) | M01 | Done |
 | 15 | WebApp | PRNT | APP-PRNT-002 | 官方卡片操作入口：已有 / 有过 / 想要（与我的卡片分离） | [AC](./app/app-ac.md) | M02 | Done |
 | 15a | WebApp | PRNT | APP-PRNT-003 | 官方卡片：TCGdex 英文明文 + **真实** Agent 译为当前 locale；失败回退英文 | [AC](./app/app-ac.md) | M05 | ToDo |
-| 16 | WebApp | OWN | APP-OWN-001 | 点击已有：M03 手选品相+保存+烟花；自定义图在 M09 补齐 | [AC](./app/app-ac.md) | M03 | ToDo |
+| 16 | WebApp | OWN | APP-OWN-001 | 点击已有：M03 手选品相+保存+烟花；自定义图在 M09 补齐 | [AC](./app/app-ac.md) | M03 | Done |
 | 17 | WebApp | OWN | APP-OWN-002 | ~~还有一张~~（已取消：成功反馈改为返回卡片详情；再收同卡再次点官方「已有」） | — | — | Cancelled |
 | 18 | WebApp | OWN | APP-OWN-003 | 已有流程估价：**真实** Agent C2+C5+C3；展示结果/失败占位 | [AC](./app/app-ac.md) | M06 | ToDo |
 | 18a | WebApp | OWN | APP-OWN-004 | 上传照片后 Agent C4 建议品相（可改）；建议失败可手选 | [AC](./app/app-ac.md) | M09 | ToDo |
 | 19 | WebApp | PREV | APP-PREV-001 | 点击有过 / 不再拥有：进入 `16`；保存成功→有过烟花反馈（返回卡片详情） | [AC](./app/app-ac.md) | M07 | ToDo |
 | 20 | WebApp | WANT | APP-WANT-001 | 点击想要：创建想要副本；成功烟花（返回卡片详情 / 查看想要的卡）；已存在则提示；无自定义图 | [AC](./app/app-ac.md) | M04 | ToDo |
-| 21 | WebApp | BIND | APP-BIND-001 | 我的卡册-已拥有：M03 列表+官方价；M10 改为估值合计 | [AC](./app/app-ac.md) | M03 | ToDo |
+| 21 | WebApp | BIND | APP-BIND-001 | 我的卡册-已拥有：M03 列表+官方价；M10 改为估值合计 | [AC](./app/app-ac.md) | M03 | Done |
 | 22 | WebApp | BIND | APP-BIND-002 | 我的卡片（已有）：同 06 布局；保存更改；不再拥有→`16`；从我的卡册中移除 | [AC](./app/app-ac.md) | M07 | ToDo |
 | 22a | WebApp | PREV | APP-PREV-004 | 有过的卡片 `16`：同 10 壳；横向原因；05/09/10 三入口同一页 | [AC](./app/app-ac.md) | M07 | ToDo |
 | 23 | WebApp | PREV | APP-PREV-002 | 我的卡册-有过 Tab：卡片网格、官方价合计、有过的卡片详情 | [AC](./app/app-ac.md) | M07 | ToDo |
 | 24 | WebApp | PREV | APP-PREV-003 | 有过：重新拥有、再次想要、从我的卡册中移除 | [AC](./app/app-ac.md) | M07 | ToDo |
 | 25 | WebApp | WANT | APP-WANT-002 | 想要的卡列表：官方图、官方价总价值、分段加载 | [AC](./app/app-ac.md) | M04 | ToDo |
 | 26 | WebApp | WANT | APP-WANT-003 | 不再想要；已经拥有后到手即从想要移除 | [AC](./app/app-ac.md) | M07 | ToDo |
-| 27 | WebApp | COND | APP-COND-001 | 品相五档枚举 UI（稳定码存储；i18n 展示） | [AC](./app/app-ac.md) | M03 | ToDo |
+| 27 | WebApp | COND | APP-COND-001 | 品相五档枚举 UI（稳定码存储；i18n 展示） | [AC](./app/app-ac.md) | M03 | Done |
 | 28 | WebApp | VAL | APP-VAL-001 | 估值进行中软提示（约 10s）、失败错误、显式重试一次、可无估值保存 | [AC](./app/app-ac.md) | M06 | ToDo |
 | 28a | WebApp | PRICE | APP-PRICE-001 | TCGdex 无 USD 挂牌时异步 AI 市价补全；UI 标明 AI 提供；失败保持占位 | [AC](./app/app-ac.md) | M11 | ToDo |
 | 29 | WebApp | DQ | APP-DQ-001 | 价格/图鉴展示来源时间；缺数据占位；USD 默认；非官方免责文案；区分 tcgdex/ai 来源 | [AC](./app/app-ac.md) | M10 | ToDo |
@@ -256,6 +256,8 @@ MVP：M05（闭环须真实 Agent 翻译，禁止 stub）
 ### 模块 OWN（已有）
 
 #### APP-OWN-001 — 加入已有
+
+**Dismiss：** 关闭 / 取消 / Escape → 返回先前全集/搜索（保留筛选）；保存成功烟花主 CTA → 官方卡片（ADR-005），不得用 `history.back` 回到加入已有。
 
 **As a** 已登录收藏者  
 **I want to** 选择品相、可选上传自定义照片并保存为一条已有副本（加入已有·品相编辑弹层）  

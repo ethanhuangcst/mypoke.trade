@@ -52,7 +52,12 @@ export function LoginForm() {
   }
 
   return (
-    <form className="auth-form" data-testid="login-form" onSubmit={onSubmit}>
+    <form
+      className="auth-form"
+      data-testid="login-form"
+      method="post"
+      onSubmit={onSubmit}
+    >
       <div className="field">
         <label htmlFor="email">{t("auth.email")}</label>
         <input

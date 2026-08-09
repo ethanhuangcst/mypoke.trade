@@ -1,0 +1,25 @@
+import { z } from "zod";
+import { conditionCodeSchema } from "./conditions";
+
+export const copyStatusSchema = z.enum([
+  "owned",
+  "previously_owned",
+  "wanted",
+]);
+
+export const createOwnedCopySchema = z.object({
+  tcgdexCardId: z.string().trim().min(1).max(128),
+  status: z.literal("owned"),
+  conditionCode: conditionCodeSchema,
+});
+
+export type CreateOwnedCopyInput = z.infer<typeof createOwnedCopySchema>;
+
+export const listCopiesQuerySchema = z.object({
+  status: z.enum(["owned"]).default("owned"),
+  set: z.string().optional(),
+  rarity: z.string().optional(),
+  printLang: z.string().optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(48).default(24),
+});

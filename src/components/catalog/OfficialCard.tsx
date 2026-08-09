@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { resolveBrowseReturnPath } from "@/lib/auth/last-list-url";
 import { loginPathWithNext } from "@/lib/auth/return-url";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
 import { formatUsd } from "@/lib/tcgdex/map";
@@ -36,14 +37,31 @@ export function OfficialCard({ cardId }: Props) {
   const [actionNotice, setActionNotice] = useState(false);
   const closeLightbox = useCallback(() => setLightboxOpen(false), []);
 
-  function onCollectionAction() {
+  function requireLoginOr(run: () => void) {
     if (!user) {
       const next = `/${locale}${pathname}`;
       window.location.assign(`/${locale}${loginPathWithNext(next)}`);
       return;
     }
-    setActionNotice(true);
+    run();
   }
+
+  function onOwn() {
+    requireLoginOr(() => {
+      router.push(`/cards/${encodeURIComponent(cardId)}/own`);
+    });
+  }
+
+  function onDeferredCollectionAction() {
+    requireLoginOr(() => {
+      setActionNotice(true);
+    });
+  }
+
+  const dismissToBrowse = useCallback(() => {
+    router.push(resolveBrowseReturnPath("/catalog") as "/catalog");
+  }, [router]);
+
   const query = useQuery({
     queryKey: ["card", cardId],
     queryFn: () => fetchCard(cardId),
@@ -53,11 +71,11 @@ export function OfficialCard({ cardId }: Props) {
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
       if (lightboxOpen) return; // ImageLightbox handles Escape first (capture)
-      router.back();
+      dismissToBrowse();
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [router, lightboxOpen]);
+  }, [dismissToBrowse, lightboxOpen]);
 
   if (query.isLoading) {
     return (
@@ -74,7 +92,11 @@ export function OfficialCard({ cardId }: Props) {
     return (
       <div className="error-state" data-testid="card-error">
         <p>{t(key as "card.error")}</p>
-        <button type="button" className="btn btn-secondary" onClick={() => router.back()}>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={dismissToBrowse}
+        >
           {t("card.close")}
         </button>
       </div>
@@ -97,7 +119,7 @@ export function OfficialCard({ cardId }: Props) {
           type="button"
           className="btn btn-secondary"
           data-testid="card-close"
-          onClick={() => router.back()}
+          onClick={dismissToBrowse}
         >
           {t("card.close")}
         </button>
@@ -166,7 +188,7 @@ export function OfficialCard({ cardId }: Props) {
           type="button"
           className="btn btn-primary"
           data-testid="card-action-own"
-          onClick={onCollectionAction}
+          onClick={onOwn}
         >
           {t("card.action.own")}
         </button>
@@ -174,7 +196,7 @@ export function OfficialCard({ cardId }: Props) {
           type="button"
           className="btn btn-primary"
           data-testid="card-action-previous"
-          onClick={onCollectionAction}
+          onClick={onDeferredCollectionAction}
         >
           {t("card.action.previous")}
         </button>
@@ -182,7 +204,7 @@ export function OfficialCard({ cardId }: Props) {
           type="button"
           className="btn btn-primary"
           data-testid="card-action-want"
-          onClick={onCollectionAction}
+          onClick={onDeferredCollectionAction}
         >
           {t("card.action.want")}
         </button>

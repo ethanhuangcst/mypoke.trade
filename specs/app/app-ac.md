@@ -437,7 +437,13 @@ Scenario: Official card shows encyclopedia and market summary
   When the visitor opens the official card
   Then official art, description area, series, number, print language, and USD market summary are shown
   And price source or last-updated time is visible
-  And the surface can be closed via control, Escape, or outside click
+  And the surface can be closed via control or Escape
+
+Scenario: Closing official card returns to the prior browse list
+  Given the visitor opened an official card from catalog or search with filters
+  When the visitor activates close or presses Escape (lightbox closed)
+  Then they return to that catalog/search URL including prior query filters
+  And history.back is not used (so own-edit is never restored under the card)
 
 Scenario: Traditional Chinese printing opens via stable ref
   Given a search or catalog result with id "zh-tw.SVC-001"
@@ -544,6 +550,12 @@ Scenario: Save owned copy with condition
   Then a new owned copy is created in my binder
   And a success celebration is shown
   And the success screen offers return to the card detail and viewing the binder
+
+Scenario: Dismiss owned edit returns to browse list
+  Given the collector is on the owned edit surface (success overlay closed)
+  When the collector activates close or Cancel or presses Escape
+  Then they return to the prior catalog/search URL including filters
+  And they do not land back on owned edit via history
 
 Scenario: Owned edit uses stacked panel layout
   Given the collector is in the owned edit surface

@@ -1,8 +1,11 @@
+import { sql } from "drizzle-orm";
 import {
+  index,
   pgEnum,
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -10,6 +13,26 @@ export const experienceLevelEnum = pgEnum("experience_level", [
   "novice",
   "intermediate",
   "veteran",
+]);
+
+export const copyStatusEnum = pgEnum("copy_status", [
+  "owned",
+  "previously_owned",
+  "wanted",
+]);
+
+export const conditionCodeEnum = pgEnum("condition_code", [
+  "NM",
+  "LP",
+  "MP",
+  "HP",
+  "DMG",
+]);
+
+export const leaveReasonEnum = pgEnum("leave_reason_code", [
+  "sold",
+  "lost",
+  "other",
 ]);
 
 export const users = pgTable("users", {
@@ -40,5 +63,38 @@ export const sessions = pgTable("sessions", {
     .notNull(),
 });
 
+export const cardCopies = pgTable(
+  "card_copies",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tcgdexCardId: text("tcgdex_card_id").notNull(),
+    status: copyStatusEnum("status").notNull(),
+    conditionCode: conditionCodeEnum("condition_code"),
+    customImageUrl: text("custom_image_url"),
+    leaveReasonCode: leaveReasonEnum("leave_reason_code"),
+    leaveNote: text("leave_note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("card_copies_user_id_idx").on(t.userId),
+    index("card_copies_user_status_idx").on(t.userId, t.status),
+    uniqueIndex("card_copies_wanted_uniq")
+      .on(t.userId, t.tcgdexCardId)
+      .where(sql`${t.status} = 'wanted'`),
+    uniqueIndex("card_copies_previous_uniq")
+      .on(t.userId, t.tcgdexCardId)
+      .where(sql`${t.status} = 'previously_owned'`),
+  ],
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type SessionRow = typeof sessions.$inferSelect;
+export type CardCopyRow = typeof cardCopies.$inferSelect;
