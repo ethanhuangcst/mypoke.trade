@@ -3,7 +3,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashPassword } from "@/lib/auth/password";
 import { getDb } from "@/lib/db/client";
 import { cardCopies, users } from "@/lib/db/schema";
-import { createOwnedCopy, listOwnedCopies } from "./service";
+import {
+  createOwnedCopy,
+  createWantedCopy,
+  listCopiesByStatus,
+  listOwnedCopies,
+  WantAlreadyExistsError,
+} from "./service";
 
 const hasDb = Boolean(
   process.env.DATABASE_URL || process.env.DATABASE_URL_TEST,
@@ -63,5 +69,27 @@ describe.runIf(hasDb)("collection service (integration)", () => {
     expect(list.items.length).toBeGreaterThanOrEqual(1);
     expect(list.items.every((i) => i.status === "owned")).toBe(true);
     expect(typeof list.officialTotalUsd).toBe("number");
+  });
+
+  it("should_create_wanted_copy_and_reject_duplicate", async () => {
+    const copy = await createWantedCopy(userId, {
+      tcgdexCardId: "base1-58",
+      status: "wanted",
+    });
+    expect(copy.status).toBe("wanted");
+    expect(copy.conditionCode).toBeNull();
+
+    await expect(
+      createWantedCopy(userId, {
+        tcgdexCardId: "base1-58",
+        status: "wanted",
+      }),
+    ).rejects.toBeInstanceOf(WantAlreadyExistsError);
+
+    const list = await listCopiesByStatus(userId, "wanted", {
+      page: 1,
+      pageSize: 24,
+    });
+    expect(list.items.some((i) => i.id === copy.id)).toBe(true);
   });
 });

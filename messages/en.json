@@ -71,7 +71,7 @@
       "own": "Owned",
       "previous": "Previously owned",
       "want": "Want",
-      "deferred": "Previously owned and want list arrive in a later release."
+      "deferred": "Previously owned arrives in a later release."
     }
   },
   "condition": {
@@ -150,7 +150,18 @@
   "want": {
     "title": "Want list",
     "empty": "No wanted cards yet. Mark cards from the official catalog.",
-    "back": "Back to catalog"
+    "filterEmpty": "No wanted cards match these filters.",
+    "back": "Back to catalog",
+    "adding": "Adding…",
+    "officialTotalLabel": "Want list total (official market prices)",
+    "officialTotalHint": "Cards without an official price are omitted from the total ({missing} missing).",
+    "successTitle": "Added to Want list!",
+    "successSub": "You can find it in Want list.",
+    "successReturn": "Back to card",
+    "successList": "View Want list",
+    "error": {
+      "alreadyExists": "This printing is already on your Want list."
+    }
   },
   "account": {
     "title": "Account",

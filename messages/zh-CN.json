@@ -71,7 +71,7 @@
       "own": "已有",
       "previous": "有过",
       "want": "想要",
-      "deferred": "「有过」与「想要」将在后续版本提供。"
+      "deferred": "「有过」将在后续版本提供。"
     }
   },
   "condition": {
@@ -150,7 +150,18 @@
   "want": {
     "title": "想要的卡",
     "empty": "还没有想要的卡。可从官方卡片标记想要。",
-    "back": "返回官方全集"
+    "filterEmpty": "没有符合筛选条件的想要卡片。",
+    "back": "返回官方全集",
+    "adding": "添加中…",
+    "officialTotalLabel": "想要总价值（官方市价合计）",
+    "officialTotalHint": "无官方价的卡片不计入合计（缺价 {missing} 张）。",
+    "successTitle": "已加入「想要的卡」！",
+    "successSub": "可在想要的卡列表里找到它。",
+    "successReturn": "返回卡片详情",
+    "successList": "查看想要的卡",
+    "error": {
+      "alreadyExists": "这张印刷版已在想要清单中。"
+    }
   },
   "account": {
     "title": "用户管理",

@@ -1015,6 +1015,17 @@ img.avatar,
   font-size: 1.6rem;
 }
 
+.success-msg--wish {
+  border-color: #ff6b9d;
+  box-shadow:
+    var(--shadow-modal),
+    0 0 0 1px rgba(255, 107, 157, 0.22);
+}
+
+.success-msg--wish h3 {
+  color: #c2185b;
+}
+
 .success-actions {
   margin: 18px 0 0;
   display: flex;
@@ -1101,6 +1112,11 @@ img.avatar,
   border-radius: 16px;
   background: linear-gradient(180deg, #fff9e6 0%, #fff 100%);
   border: 2px solid rgba(255, 203, 5, 0.55);
+}
+
+.value-bar--wish {
+  background: linear-gradient(180deg, #ffe0ec 0%, #fff 100%);
+  border-color: rgba(255, 107, 157, 0.45);
 }
 
 .value-bar .label {

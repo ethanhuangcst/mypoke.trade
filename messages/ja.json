@@ -71,7 +71,7 @@
       "own": "所持",
       "previous": "以前所持",
       "want": "ほしい",
-      "deferred": "以前所持とほしいリストは今後のリリースで提供します。"
+      "deferred": "以前所持は今後のリリースで提供します。"
     }
   },
   "condition": {
@@ -150,7 +150,18 @@
   "want": {
     "title": "ほしいカード",
     "empty": "まだほしいカードがありません。公式カードから追加できます。",
-    "back": "カタログに戻る"
+    "filterEmpty": "条件に合うほしいカードがありません。",
+    "back": "カタログに戻る",
+    "adding": "追加中…",
+    "officialTotalLabel": "ほしい合計（公式相場）",
+    "officialTotalHint": "公式価格のないカードは合計から除外（欠落 {missing}）。",
+    "successTitle": "ほしいカードに追加しました！",
+    "successSub": "ほしいリストで確認できます。",
+    "successReturn": "カードに戻る",
+    "successList": "ほしいリストを見る",
+    "error": {
+      "alreadyExists": "この印刷はすでにほしいリストにあります。"
+    }
   },
   "account": {
     "title": "アカウント",

@@ -1,0 +1,252 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import { Link } from "@/i18n/navigation";
+import { sumOfficialUsd } from "@/lib/collection/total";
+import type { EnrichedCopyDto, ListCopiesResult } from "@/lib/collection/service";
+import { formatUsd } from "@/lib/tcgdex/map";
+import type { PrintLangFilter } from "@/lib/tcgdex/langs";
+
+async function fetchWanted(): Promise<ListCopiesResult> {
+  const params = new URLSearchParams({
+    status: "wanted",
+    page: "1",
+    pageSize: "48",
+  });
+  const res = await fetch(`/api/me/copies?${params.toString()}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as {
+      message_key?: string;
+    };
+    throw new Error(body.message_key ?? "error.generic");
+  }
+  return res.json();
+}
+
+function printLangLabel(
+  t: ReturnType<typeof useTranslations>,
+  lang: PrintLangFilter,
+): string {
+  if (lang === "all") return t("filter.all");
+  if (lang === "zh-tw") return t("filter.printZhTw");
+  if (lang === "ja") return t("filter.printJa");
+  return t("filter.printEn");
+}
+
+export function WantView() {
+  const t = useTranslations();
+  const [printLang, setPrintLang] = useState<PrintLangFilter>("all");
+  const [setFilter, setSetFilter] = useState("all");
+  const [rarity, setRarity] = useState("all");
+
+  const query = useQuery({
+    queryKey: ["me-copies", "wanted"],
+    queryFn: () => fetchWanted(),
+  });
+
+  const setOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of query.data?.items ?? []) {
+      if (item.card?.setId) {
+        map.set(item.card.setId, item.card.setName ?? item.card.setId);
+      }
+    }
+    return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  }, [query.data?.items]);
+
+  const rarityOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of query.data?.items ?? []) {
+      if (item.card?.rarity) set.add(item.card.rarity);
+    }
+    return [...set].sort();
+  }, [query.data?.items]);
+
+  const filteredItems = useMemo(() => {
+    const items = query.data?.items ?? [];
+    return items.filter((item) => {
+      if (setFilter !== "all" && (item.card?.setId ?? "") !== setFilter) {
+        return false;
+      }
+      if (rarity !== "all" && (item.card?.rarity ?? "") !== rarity) {
+        return false;
+      }
+      if (
+        printLang !== "all" &&
+        item.card?.printLanguage !== printLang
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [query.data?.items, setFilter, rarity, printLang]);
+
+  const totals = useMemo(
+    () => sumOfficialUsd(filteredItems.map((i) => i.card?.priceUsd)),
+    [filteredItems],
+  );
+  const totalFormatted = formatUsd(totals.total);
+
+  return (
+    <div className="binder-page want-page" data-testid="want-shell">
+      <h1 className="page-title">{t("want.title")}</h1>
+
+      <div className="value-bar value-bar--wish" data-testid="want-value-bar">
+        <div>
+          <div className="label">{t("want.officialTotalLabel")}</div>
+          <div className="amount" data-testid="want-total">
+            {query.isLoading
+              ? t("catalog.loading")
+              : totalFormatted
+                ? t("catalog.price", { amount: totalFormatted })
+                : t("catalog.priceUnavailable")}
+          </div>
+        </div>
+        <p className="disclaimer">
+          {t("want.officialTotalHint", { missing: totals.skipped })}
+        </p>
+      </div>
+
+      <div
+        className="filters"
+        role="group"
+        aria-label={t("catalog.filters")}
+        data-testid="want-filters"
+      >
+        <label className="chip chip--select">
+          <span>{t("filter.set")}</span>
+          <select
+            value={setFilter}
+            data-testid="want-filter-set"
+            onChange={(e) => setSetFilter(e.target.value)}
+          >
+            <option value="all">{t("filter.all")}</option>
+            {setOptions.map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="chip chip--select">
+          <span>{t("filter.rarity")}</span>
+          <select
+            value={rarity}
+            data-testid="want-filter-rarity"
+            onChange={(e) => setRarity(e.target.value)}
+          >
+            <option value="all">{t("filter.all")}</option>
+            {rarityOptions.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="chip chip--select">
+          <span>{t("filter.printLang")}</span>
+          <select
+            value={printLang}
+            data-testid="want-filter-print"
+            onChange={(e) => setPrintLang(e.target.value as PrintLangFilter)}
+          >
+            <option value="all">{printLangLabel(t, "all")}</option>
+            <option value="en">{printLangLabel(t, "en")}</option>
+            <option value="zh-tw">{printLangLabel(t, "zh-tw")}</option>
+            <option value="ja">{printLangLabel(t, "ja")}</option>
+          </select>
+        </label>
+      </div>
+
+      {query.isLoading ? (
+        <p className="loading-state" data-testid="want-loading">
+          {t("catalog.loading")}
+        </p>
+      ) : null}
+
+      {query.isError ? (
+        <div className="error-state" data-testid="want-error">
+          <p>{t("error.generic")}</p>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => void query.refetch()}
+          >
+            {t("common.retry")}
+          </button>
+        </div>
+      ) : null}
+
+      {!query.isLoading &&
+      !query.isError &&
+      (query.data?.items.length ?? 0) === 0 ? (
+        <div data-testid="want-empty">
+          <p>{t("want.empty")}</p>
+          <Link
+            href="/catalog"
+            className="btn btn-secondary"
+            data-testid="want-back"
+          >
+            {t("want.back")}
+          </Link>
+        </div>
+      ) : null}
+
+      {!query.isLoading &&
+      !query.isError &&
+      (query.data?.items.length ?? 0) > 0 &&
+      filteredItems.length === 0 ? (
+        <p data-testid="want-filter-empty">{t("want.filterEmpty")}</p>
+      ) : null}
+
+      {filteredItems.length > 0 ? (
+        <div className="card-grid" data-testid="want-grid">
+          {filteredItems.map((item) => (
+            <WantTile key={item.id} item={item} />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function WantTile({ item }: { item: EnrichedCopyDto }) {
+  const t = useTranslations();
+  const name = item.card?.name ?? item.tcgdexCardId;
+  const price = formatUsd(item.card?.priceUsd ?? null);
+  const href = `/cards/${encodeURIComponent(item.tcgdexCardId)}`;
+
+  return (
+    <Link
+      href={href}
+      className="card-tile"
+      data-testid="want-tile"
+      data-copy-id={item.id}
+    >
+      {item.card?.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="card-art" src={item.card.imageUrl} alt="" />
+      ) : (
+        <div className="card-art" />
+      )}
+      <p className="card-name">{name}</p>
+      {item.card?.setName ? (
+        <p className="card-set">
+          {t("catalog.setLine", { name: item.card.setName })}
+        </p>
+      ) : null}
+      {item.card?.localId ? (
+        <p className="card-number">
+          {t("catalog.numberLine", { number: item.card.localId })}
+        </p>
+      ) : null}
+      <p className="card-price">
+        {price
+          ? t("catalog.price", { amount: price })
+          : t("catalog.priceUnavailable")}
+      </p>
+    </Link>
+  );
+}

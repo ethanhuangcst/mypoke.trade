@@ -4,14 +4,19 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { Link } from "@/i18n/navigation";
 
+type Variant = "owned" | "want";
+
 type Props = {
   cardHref: string;
   open: boolean;
+  variant?: Variant;
+  /** Called when primary (return to card) is activated — clears overlay if already on card. */
+  onReturnToCard?: () => void;
 };
 
-function launchFireworks(container: HTMLElement) {
+function launchFireworks(container: HTMLElement, variant: Variant) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const colors = [
+  const base = [
     "#FFCB05",
     "#3D7DCA",
     "#EE1515",
@@ -19,6 +24,8 @@ function launchFireworks(container: HTMLElement) {
     "#3DDC84",
     "#FF6B9D",
   ];
+  const extras = variant === "want" ? ["#FF6B9D", "#FFE0EC"] : [];
+  const colors = base.concat(extras);
   for (let i = 0; i < 28; i++) {
     const el = document.createElement("span");
     el.className = "fw";
@@ -35,18 +42,26 @@ function launchFireworks(container: HTMLElement) {
   }
 }
 
-export function SuccessOverlay({ cardHref, open }: Props) {
+export function SuccessOverlay({
+  cardHref,
+  open,
+  variant = "owned",
+  onReturnToCard,
+}: Props) {
   const t = useTranslations();
   const rootRef = useRef<HTMLDivElement>(null);
+  const isWant = variant === "want";
+  const testId = isWant ? "want-success" : "own-success";
+  const titleId = isWant ? "want-success-title" : "own-success-title";
 
   useEffect(() => {
     if (!open || !rootRef.current) return;
     const node = rootRef.current;
-    launchFireworks(node);
+    launchFireworks(node, variant);
     return () => {
       node.querySelectorAll(".fw").forEach((el) => el.remove());
     };
-  }, [open]);
+  }, [open, variant]);
 
   if (!open) return null;
 
@@ -54,31 +69,37 @@ export function SuccessOverlay({ cardHref, open }: Props) {
     <div
       className="success-overlay"
       data-fireworks
-      data-testid="own-success"
+      data-testid={testId}
       ref={rootRef}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="own-success-title"
+      aria-labelledby={titleId}
     >
-      <div className="success-msg" style={{ pointerEvents: "auto" }}>
-        <h3 id="own-success-title">{t("own.successTitle")}</h3>
+      <div
+        className={`success-msg${isWant ? " success-msg--wish" : ""}`}
+        style={{ pointerEvents: "auto" }}
+      >
+        <h3 id={titleId}>
+          {isWant ? t("want.successTitle") : t("own.successTitle")}
+        </h3>
         <p className="page-sub" style={{ margin: "8px 0 0" }}>
-          {t("own.successSub")}
+          {isWant ? t("want.successSub") : t("own.successSub")}
         </p>
         <p className="success-actions">
           <Link
             href={cardHref}
             className="btn btn-primary"
-            data-testid="own-success-return"
+            data-testid={isWant ? "want-success-return" : "own-success-return"}
+            onClick={() => onReturnToCard?.()}
           >
-            {t("own.successReturn")}
+            {isWant ? t("want.successReturn") : t("own.successReturn")}
           </Link>
           <Link
-            href="/binder"
+            href={isWant ? "/want" : "/binder"}
             className="btn btn-secondary"
-            data-testid="own-success-binder"
+            data-testid={isWant ? "want-success-list" : "own-success-binder"}
           >
-            {t("own.successBinder")}
+            {isWant ? t("want.successList") : t("own.successBinder")}
           </Link>
         </p>
       </div>

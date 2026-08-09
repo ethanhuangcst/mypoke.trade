@@ -104,4 +104,34 @@ describe.runIf(hasDb)("POST /api/me/copies (integration)", () => {
     expect(res.status).toBe(401);
     sessionToken = prev;
   });
+
+  it("should_create_wanted_and_reject_duplicate", async () => {
+    const first = await POST(
+      new Request("http://localhost/api/me/copies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tcgdexCardId: "base1-25",
+          status: "wanted",
+        }),
+      }),
+    );
+    expect(first.status).toBe(201);
+    const body = (await first.json()) as { copy: { status: string } };
+    expect(body.copy.status).toBe("wanted");
+
+    const dup = await POST(
+      new Request("http://localhost/api/me/copies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tcgdexCardId: "base1-25",
+          status: "wanted",
+        }),
+      }),
+    );
+    expect(dup.status).toBe(409);
+    const err = (await dup.json()) as { message_key: string };
+    expect(err.message_key).toBe("want.error.alreadyExists");
+  });
 });

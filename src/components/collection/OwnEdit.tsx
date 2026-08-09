@@ -266,7 +266,11 @@ export function OwnEdit({ cardId }: Props) {
         </footer>
       </article>
 
-      <SuccessOverlay cardHref={cardHref} open={success} />
+      <SuccessOverlay
+        cardHref={cardHref}
+        open={success}
+        onReturnToCard={() => setSuccess(false)}
+      />
     </div>
   );
 }

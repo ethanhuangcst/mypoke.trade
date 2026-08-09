@@ -43,7 +43,7 @@
 | **M01** | 浏览查卡 | 访客查 TCGdex 目录并打开官方卡片 | TCGdex | **Done** |
 | **M02** | 账户回流 | 注册登录后回流到浏览/操作入口 | TCGdex · DB | **Done** |
 | **M03** | 已有收藏 | 手选品相收进已有并在卡册看见 | TCGdex · DB | **Done** |
-| **M04** | 想要清单 | 加入想要并在想要列表看见 | TCGdex · DB | ToDo |
+| **M04** | 想要清单 | 加入想要并在想要列表看见 | TCGdex · DB | **Done** |
 | **M05** | 卡片翻译 | 官方卡片经真实 Agent 译为 UI locale | TCGdex · Agent · LLM | ToDo |
 | **M06** | 估价与 RAG | 已有触发真实估价（MCP + LLM + RAG） | TCGdex · Agent · LLM · RAG · DB | ToDo |
 | **M07** | 有过生命周期 | 有过记录与状态机闭环 | TCGdex · DB | ToDo |
@@ -143,15 +143,29 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 ## M04 — 想要清单
 
+**状态：Done**（2026-08-09）
+
 **一句话：** 加入想要、烟花、想要列表与官方价合计。
 
 **演示：** `官方卡片 → 想要 → 烟花 → 想要的卡`
 
-| 故事 | 备注 |
-| --- | --- |
-| APP-WANT-001 · APP-WANT-002 | 加入 + 列表 |
+| 故事 | 备注 | 状态 |
+| --- | --- | --- |
+| APP-WANT-001 | 一键加入 + 粉边烟花（ADR-004）；重复 → i18n | Done |
+| APP-WANT-002 | 想要列表 + 官方价合计 + 筛选 | Done |
 
 **不做：** 到手移除想要（→ M07）；AI。
+
+**闭环 DoD（本期待勾）：**
+
+- [x] 演示路径依赖真实（Postgres `card_copies` wanted；TCGdex 列表 enrich）
+- [x] 对应 AC 可演示（一键想要、重复提示、粉边烟花、想要列表合计）
+- [x] 进程拓扑符合约定（web + Postgres）
+- [x] 产品负责人确认闭环可用（2026-08-09）
+
+**验收：** `npm run smoke:m04` · `e2e/m04-want.spec.ts`
+
+**ADR：** [`ADR-004`](./adr/ADR-004-want-success-feedback.md)（想要成功 CTA）
 
 ---
 

@@ -6,8 +6,18 @@ import { getDb } from "@/lib/db/client";
 import { cardCopies, type CardCopyRow } from "@/lib/db/schema";
 import type { ConditionCode } from "./conditions";
 import { filterEnrichedCopies } from "./filter-copies";
-import type { CreateOwnedCopyInput } from "./schemas";
+import type {
+  CreateOwnedCopyInput,
+  CreateWantedCopyInput,
+} from "./schemas";
 import { sumOfficialUsd } from "./total";
+
+export class WantAlreadyExistsError extends Error {
+  constructor() {
+    super("WANT_ALREADY_EXISTS");
+    this.name = "WantAlreadyExistsError";
+  }
+}
 
 export type CopyDto = {
   id: string;
@@ -52,6 +62,16 @@ function toCopyDto(row: CardCopyRow): CopyDto {
   };
 }
 
+function isUniqueViolation(err: unknown): boolean {
+  let current: unknown = err;
+  for (let i = 0; i < 4 && current; i++) {
+    const code = (current as { code?: string }).code;
+    if (code === "23505") return true;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return false;
+}
+
 export async function createOwnedCopy(
   userId: string,
   input: CreateOwnedCopyInput,
@@ -70,6 +90,33 @@ export async function createOwnedCopy(
     throw new Error("INSERT_COPY_FAILED");
   }
   return toCopyDto(row);
+}
+
+export async function createWantedCopy(
+  userId: string,
+  input: CreateWantedCopyInput,
+): Promise<CopyDto> {
+  const db = getDb();
+  try {
+    const [row] = await db
+      .insert(cardCopies)
+      .values({
+        userId,
+        tcgdexCardId: input.tcgdexCardId,
+        status: "wanted",
+        conditionCode: null,
+      })
+      .returning();
+    if (!row) {
+      throw new Error("INSERT_COPY_FAILED");
+    }
+    return toCopyDto(row);
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      throw new WantAlreadyExistsError();
+    }
+    throw err;
+  }
 }
 
 export type ListCopiesResult = {
@@ -105,8 +152,9 @@ async function enrichCopy(row: CardCopyRow): Promise<EnrichedCopyDto> {
   }
 }
 
-export async function listOwnedCopies(
+export async function listCopiesByStatus(
   userId: string,
+  status: "owned" | "wanted",
   opts: {
     set?: string;
     rarity?: string;
@@ -122,9 +170,7 @@ export async function listOwnedCopies(
   const rows = await db
     .select()
     .from(cardCopies)
-    .where(
-      and(eq(cardCopies.userId, userId), eq(cardCopies.status, "owned")),
-    )
+    .where(and(eq(cardCopies.userId, userId), eq(cardCopies.status, status)))
     .orderBy(desc(cardCopies.createdAt));
 
   const enriched = await Promise.all(rows.map((row) => enrichCopy(row)));
@@ -152,4 +198,18 @@ export async function listOwnedCopies(
     pricedCount: totals.counted,
     unpricedCount: totals.skipped,
   };
+}
+
+/** @deprecated Prefer listCopiesByStatus("owned", …) */
+export async function listOwnedCopies(
+  userId: string,
+  opts: {
+    set?: string;
+    rarity?: string;
+    printLang?: string;
+    page?: number;
+    pageSize?: number;
+  },
+): Promise<ListCopiesResult> {
+  return listCopiesByStatus(userId, "owned", opts);
 }

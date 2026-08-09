@@ -5,11 +5,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { SuccessOverlay } from "@/components/collection/SuccessOverlay";
 import { resolveBrowseReturnPath } from "@/lib/auth/last-list-url";
 import { loginPathWithNext } from "@/lib/auth/return-url";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
 import { formatUsd } from "@/lib/tcgdex/map";
 import { ImageLightbox } from "./ImageLightbox";
+
 async function fetchCard(id: string): Promise<CardDetailDto> {
   const res = await fetch(`/api/cards/${encodeURIComponent(id)}`);
   if (!res.ok) {
@@ -35,6 +37,9 @@ export function OfficialCard({ cardId }: Props) {
   const { user } = useAuth();
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [actionNotice, setActionNotice] = useState(false);
+  const [wantSuccess, setWantSuccess] = useState(false);
+  const [wantErrorKey, setWantErrorKey] = useState<string | null>(null);
+  const [wantPending, setWantPending] = useState(false);
   const closeLightbox = useCallback(() => setLightboxOpen(false), []);
 
   function requireLoginOr(run: () => void) {
@@ -52,15 +57,58 @@ export function OfficialCard({ cardId }: Props) {
     });
   }
 
-  function onDeferredCollectionAction() {
+  function onDeferredPrevious() {
     requireLoginOr(() => {
+      setWantErrorKey(null);
       setActionNotice(true);
     });
   }
 
+  async function onWant() {
+    requireLoginOr(() => {
+      void (async () => {
+        if (wantPending) return;
+        setWantPending(true);
+        setWantErrorKey(null);
+        setActionNotice(false);
+        try {
+          const res = await fetch("/api/me/copies", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              tcgdexCardId: cardId,
+              status: "wanted",
+            }),
+          });
+          if (res.status === 409) {
+            const body = (await res.json().catch(() => ({}))) as {
+              message_key?: string;
+            };
+            setWantSuccess(false);
+            setWantErrorKey(body.message_key ?? "want.error.alreadyExists");
+            return;
+          }
+          if (!res.ok) {
+            const body = (await res.json().catch(() => ({}))) as {
+              message_key?: string;
+            };
+            setWantErrorKey(body.message_key ?? "error.generic");
+            return;
+          }
+          setWantSuccess(true);
+        } catch {
+          setWantErrorKey("error.generic");
+        } finally {
+          setWantPending(false);
+        }
+      })();
+    });
+  }
+
   const dismissToBrowse = useCallback(() => {
+    if (wantSuccess) return;
     router.push(resolveBrowseReturnPath("/catalog") as "/catalog");
-  }, [router]);
+  }, [router, wantSuccess]);
 
   const query = useQuery({
     queryKey: ["card", cardId],
@@ -70,12 +118,13 @@ export function OfficialCard({ cardId }: Props) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
-      if (lightboxOpen) return; // ImageLightbox handles Escape first (capture)
+      if (lightboxOpen) return;
+      if (wantSuccess) return;
       dismissToBrowse();
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [dismissToBrowse, lightboxOpen]);
+  }, [dismissToBrowse, lightboxOpen, wantSuccess]);
 
   if (query.isLoading) {
     return (
@@ -105,6 +154,7 @@ export function OfficialCard({ cardId }: Props) {
 
   const card = query.data;
   const price = formatUsd(card.priceUsd);
+  const cardHref = `/cards/${encodeURIComponent(cardId)}`;
 
   return (
     <article
@@ -170,10 +220,15 @@ export function OfficialCard({ cardId }: Props) {
               </dd>
               <dt>{t("card.market")}</dt>
               <dd data-testid="card-price">
-                {price ? t("catalog.price", { amount: price }) : t("catalog.priceUnavailable")}
+                {price
+                  ? t("catalog.price", { amount: price })
+                  : t("catalog.priceUnavailable")}
               </dd>
             </dl>
-            <p data-testid="card-updated" style={{ fontSize: "0.85rem", color: "var(--ink-muted)" }}>
+            <p
+              data-testid="card-updated"
+              style={{ fontSize: "0.85rem", color: "var(--ink-muted)" }}
+            >
               {card.priceUpdatedAt
                 ? t("card.updated", {
                     time: new Date(card.priceUpdatedAt).toLocaleString(),
@@ -196,7 +251,7 @@ export function OfficialCard({ cardId }: Props) {
           type="button"
           className="btn btn-primary"
           data-testid="card-action-previous"
-          onClick={onDeferredCollectionAction}
+          onClick={onDeferredPrevious}
         >
           {t("card.action.previous")}
         </button>
@@ -204,14 +259,28 @@ export function OfficialCard({ cardId }: Props) {
           type="button"
           className="btn btn-primary"
           data-testid="card-action-want"
-          onClick={onDeferredCollectionAction}
+          disabled={wantPending}
+          onClick={() => void onWant()}
         >
-          {t("card.action.want")}
+          {wantPending ? t("want.adding") : t("card.action.want")}
         </button>
       </div>
       {actionNotice ? (
-        <p className="action-notice" data-testid="card-action-deferred" role="status">
+        <p
+          className="action-notice"
+          data-testid="card-action-deferred"
+          role="status"
+        >
           {t("card.action.deferred")}
+        </p>
+      ) : null}
+      {wantErrorKey ? (
+        <p
+          className="action-notice"
+          data-testid="card-want-error"
+          role="status"
+        >
+          {t(wantErrorKey as "want.error.alreadyExists")}
         </p>
       ) : null}
       {card.imageUrl ? (
@@ -222,6 +291,12 @@ export function OfficialCard({ cardId }: Props) {
           onClose={closeLightbox}
         />
       ) : null}
+      <SuccessOverlay
+        cardHref={cardHref}
+        open={wantSuccess}
+        variant="want"
+        onReturnToCard={() => setWantSuccess(false)}
+      />
     </article>
   );
 }

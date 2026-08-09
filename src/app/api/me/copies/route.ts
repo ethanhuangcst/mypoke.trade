@@ -3,10 +3,15 @@ import { ZodError } from "zod";
 import { apiError } from "@/lib/api/errors";
 import { getSessionUser } from "@/lib/auth/session";
 import {
-  createOwnedCopySchema,
+  createCopySchema,
   listCopiesQuerySchema,
 } from "@/lib/collection/schemas";
-import { createOwnedCopy, listOwnedCopies } from "@/lib/collection/service";
+import {
+  createOwnedCopy,
+  createWantedCopy,
+  listCopiesByStatus,
+  WantAlreadyExistsError,
+} from "@/lib/collection/service";
 
 export async function GET(request: Request) {
   const user = await getSessionUser();
@@ -25,11 +30,7 @@ export async function GET(request: Request) {
       pageSize: url.searchParams.get("pageSize") ?? undefined,
     });
 
-    if (query.status !== "owned") {
-      return apiError(400, "UNSUPPORTED_STATUS", "error.invalid_request");
-    }
-
-    const result = await listOwnedCopies(user.id, {
+    const result = await listCopiesByStatus(user.id, query.status, {
       set: query.set,
       rarity: query.rarity,
       printLang: query.printLang,
@@ -54,12 +55,18 @@ export async function POST(request: Request) {
 
   try {
     const json = (await request.json()) as unknown;
-    const body = createOwnedCopySchema.parse(json);
-    const copy = await createOwnedCopy(user.id, body);
+    const body = createCopySchema.parse(json);
+    const copy =
+      body.status === "owned"
+        ? await createOwnedCopy(user.id, body)
+        : await createWantedCopy(user.id, body);
     return NextResponse.json({ copy }, { status: 201 });
   } catch (err) {
     if (err instanceof ZodError) {
       return apiError(400, "INVALID_BODY", "error.invalid_request");
+    }
+    if (err instanceof WantAlreadyExistsError) {
+      return apiError(409, "WANT_EXISTS", "want.error.alreadyExists");
     }
     console.error("[me/copies POST]", err);
     return apiError(500, "CREATE_FAILED", "error.generic", true);

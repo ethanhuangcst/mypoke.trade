@@ -13,10 +13,22 @@ export const createOwnedCopySchema = z.object({
   conditionCode: conditionCodeSchema,
 });
 
+export const createWantedCopySchema = z.object({
+  tcgdexCardId: z.string().trim().min(1).max(128),
+  status: z.literal("wanted"),
+});
+
+export const createCopySchema = z.discriminatedUnion("status", [
+  createOwnedCopySchema,
+  createWantedCopySchema,
+]);
+
 export type CreateOwnedCopyInput = z.infer<typeof createOwnedCopySchema>;
+export type CreateWantedCopyInput = z.infer<typeof createWantedCopySchema>;
+export type CreateCopyInput = z.infer<typeof createCopySchema>;
 
 export const listCopiesQuerySchema = z.object({
-  status: z.enum(["owned"]).default("owned"),
+  status: z.enum(["owned", "wanted"]).default("owned"),
   set: z.string().optional(),
   rarity: z.string().optional(),
   printLang: z.string().optional(),
