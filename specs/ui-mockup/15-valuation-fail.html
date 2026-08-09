@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>15 · 估值失败 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+  </head>
+  <body>
+    <div class="proto-shell">
+      <aside class="proto-nav">
+        <h1>UI Mockup</h1>
+        <p class="meta"><a href="index.html">← 索引</a></p>
+        <div class="group">目录</div>
+        <a href="01-catalog.html">01 官方全集 · 登录</a>
+        <a href="02-catalog-guest.html">02 官方全集 · 访客</a>
+        <a href="03-search.html">03 搜索</a>
+        <a href="04-set.html">04 系列总览</a>
+        <div class="group">详情 / 收藏</div>
+        <a href="05-print-detail.html">05 官方卡片</a>
+        <a href="06-own-condition.html">06 已有 · 品相</a>
+        <a href="07-success.html">07 烟花成功</a>
+        <a href="08-binder.html">08 我的卡册</a>
+        <a href="09-binder-previous.html">09 有过的卡</a>
+        <a href="10-copy-detail.html">10 我的卡片</a>
+        <a href="11-want.html">11 想要的卡</a>
+        <a href="12-want-empty.html">12 想要空态</a>
+        <div class="group">账户</div>
+        <a href="13-login.html">13 登录</a>
+        <a href="14-register.html">14 注册</a>
+        <a href="15-valuation-fail.html" aria-current="page">15 估值失败</a>
+      </aside>
+
+      <div class="proto-stage">
+        <div class="screen-label">
+          <strong>估值失败 · 可重试一次</strong>
+          <span>禁止伪造成功 · 仍可无估值保存</span>
+          <div class="story-tags"><code>APP-VAL-001</code><code>AGT-VAL-003</code></div>
+        </div>
+
+        <div class="screen-frame">
+          <header class="app-header">
+            <div class="app-header-top">
+              <a class="brand" href="01-catalog.html"><img class="brand-logo" src="assets/pokemon-logo.svg" width="148" height="54" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></a>
+              <div class="user-chip"><span class="avatar">明</span></div>
+            </div>
+            <nav class="main-nav">
+              <a class="active" href="01-catalog.html">官方全集</a>
+              <a href="08-binder.html">我的卡册</a>
+              <a href="11-want.html">想要的卡</a>
+              <a href="14-register.html">用户管理</a>
+            </nav>
+          </header>
+
+          <div class="modal-backdrop">
+            <div class="modal" role="dialog" aria-modal="true">
+              <div class="modal-head">
+                <h3>加入已有 · 喷火龙</h3>
+                <button type="button" class="modal-close" onclick="location.href='05-print-detail.html'">×</button>
+              </div>
+              <div class="modal-body" style="grid-template-columns: 1fr">
+                <div>
+                  <p class="page-sub" style="margin-top: 0">品相已选：近未使用 (NM)</p>
+                  <div class="valuation-panel error">
+                    <strong>参考估值暂时不可用</strong>
+                    <p style="margin: 8px 0; color: var(--ink)">
+                      估算没成功。你可以再试一次，或先保存卡片（估值为空）。
+                    </p>
+                    <button type="button" class="btn btn-secondary">再试一次</button>
+                    <p class="disclaimer">不会自动循环重试。非官方估值服务。</p>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-actions">
+                <a class="btn btn-primary" href="07-success.html">仍然保存到卡册</a>
+                <button type="button" class="btn btn-secondary" onclick="location.href='05-print-detail.html'">取消</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

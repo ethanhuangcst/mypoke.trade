@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>10 · 我的卡片 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+    <link rel="stylesheet" href="assets/card-panel.css" />
+    <link rel="stylesheet" href="assets/own-edit.css" />
+  </head>
+  <body>
+    <div class="proto-shell">
+      <aside class="proto-nav">
+        <h1>UI Mockup</h1>
+        <p class="meta"><a href="index.html">← 索引</a></p>
+        <div class="group">目录</div>
+        <a href="01-catalog.html">01 官方全集 · 登录</a>
+        <a href="02-catalog-guest.html">02 官方全集 · 访客</a>
+        <a href="03-search.html">03 搜索</a>
+        <a href="04-set.html">04 系列总览</a>
+        <div class="group">详情 / 收藏</div>
+        <a href="05-print-detail.html">05 官方卡片</a>
+        <a href="06-own-condition.html">06 已有 · 品相</a>
+        <a href="07-success.html">07 烟花成功</a>
+        <a href="08-binder.html">08 我的卡册</a>
+        <a href="09-binder-previous.html">09 有过的卡</a>
+        <a href="10-copy-detail.html" aria-current="page">10 我的卡片</a>
+        <a href="11-want.html">11 想要的卡</a>
+        <a href="12-want-empty.html">12 想要空态</a>
+        <div class="group">账户</div>
+        <a href="13-login.html">13 登录</a>
+        <a href="14-register.html">14 注册</a>
+        <a href="15-valuation-fail.html">15 估值失败</a>
+      </aside>
+
+      <div class="proto-stage">
+        <div class="screen-label">
+          <strong>我的卡片（已有）</strong>
+          <span>同 06 布局 · 可改图与品相</span>
+          <div class="story-tags"><code>APP-BIND-002</code><code>APP-COND-001</code></div>
+        </div>
+
+        <div class="screen-frame">
+          <header class="app-header">
+            <div class="app-header-top">
+              <a class="brand" href="01-catalog.html"><img class="brand-logo" src="assets/pokemon-logo.svg" width="148" height="54" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></a>
+              <div class="user-chip"><span class="avatar">明</span></div>
+            </div>
+            <nav class="main-nav">
+              <a href="01-catalog.html">官方全集</a>
+              <a class="active" href="08-binder.html">我的卡册</a>
+              <a href="11-want.html">想要的卡</a>
+              <a href="14-register.html">用户管理</a>
+            </nav>
+          </header>
+
+          <div class="modal-backdrop modal-backdrop-center">
+            <div class="card-panel card-panel--edit" role="dialog" aria-modal="true" aria-labelledby="copy-title">
+              <header class="card-panel-head">
+                <h3 id="copy-title">我的卡片 · 喷火龙</h3>
+              </header>
+              <button type="button" class="modal-close" aria-label="关闭" onclick="location.href='08-binder.html'">×</button>
+
+              <div class="card-panel-body">
+                <div class="card-panel-info-row">
+                  <aside class="card-panel-left">
+                    <figure class="card-panel-photo" data-photo-state="custom">
+                      <img
+                        data-role="preview-img"
+                        src="https://assets.tcgdex.net/en/base/base1/4/high.webp"
+                        alt="自定义卡片照片"
+                      />
+                      <span class="card-panel-badge card-panel-badge--official">官方</span>
+                      <span class="card-panel-badge card-panel-badge--custom">我的</span>
+                    </figure>
+                    <div class="card-panel-links">
+                      <label>
+                        上传卡片照片
+                        <input id="input-photo" type="file" accept="image/*" hidden />
+                      </label>
+                      <button type="button" id="btn-reset">恢复官方图鉴</button>
+                    </div>
+                  </aside>
+
+                  <section class="card-panel-info" aria-label="卡片信息">
+                    <p class="card-panel-flavor">
+                      Spits fire that is hot enough to melt boulders. Known to unintentionally cause forest fires.
+                    </p>
+                    <ul class="card-panel-facts">
+                      <li><span class="k">系列</span> <a href="04-set.html">Base Set</a></li>
+                      <li><span class="k">编号</span> <span class="v">004/102</span></li>
+                      <li><span class="k">语言</span> <span>EN</span></li>
+                      <li><span class="k">类型</span> <span>Fire · HP 120 · Stage2</span></li>
+                      <li><span class="k">市价</span> <span class="v">USD 412.00</span></li>
+                      <li><span class="k">趋势</span> <span>avg7 ↑ · avg30 平稳</span></li>
+                      <li><span class="k">更新</span> <span>2026-08-07 · TCGdex / TCGPlayer</span></li>
+                    </ul>
+                  </section>
+                </div>
+
+                <hr class="card-panel-split" />
+
+                <div class="card-panel-edit-row">
+                  <p class="card-panel-valuation is-done" role="status">
+                    <strong>参考估值 USD 390.00</strong> · AI 估价，非官方鉴定
+                  </p>
+                  <section class="card-panel-conditions" aria-labelledby="cond-title">
+                    <h4 id="cond-title">品相</h4>
+                    <div role="radiogroup" aria-label="品相">
+                      <button type="button" class="own-cond-row" data-selected="true">
+                        <span class="code">NM</span><span class="sep">-</span>近未使用<span class="detail"> · 几乎没有使用痕迹</span>
+                      </button>
+                      <button type="button" class="own-cond-row">
+                        <span class="code">LP</span><span class="sep">-</span>轻微使用<span class="detail"> · 边角或表面有轻微痕迹</span>
+                      </button>
+                      <button type="button" class="own-cond-row">
+                        <span class="code">MP</span><span class="sep">-</span>中度使用<span class="detail"> · 明显磨损，结构完整</span>
+                      </button>
+                      <button type="button" class="own-cond-row">
+                        <span class="code">HP</span><span class="sep">-</span>重度使用<span class="detail"> · 严重磨损，仍可辨认</span>
+                      </button>
+                      <button type="button" class="own-cond-row">
+                        <span class="code">DMG</span><span class="sep">-</span>损伤<span class="detail"> · 结构损伤或严重瑕疵</span>
+                      </button>
+                    </div>
+                  </section>
+                </div>
+              </div>
+
+              <footer class="card-panel-actions">
+                <button type="button" class="btn btn-primary">保存更改</button>
+                <button type="button" class="btn btn-history" onclick="location.href='16-previous-detail.html?mode=create'">不再拥有</button>
+                <button type="button" class="btn btn-danger">从我的卡册中移除</button>
+                <button type="button" class="btn btn-secondary" onclick="location.href='08-binder.html'">关闭</button>
+              </footer>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/own-edit.js"></script>
+  </body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>08 · 我的卡册 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+  </head>
+  <body>
+    <div class="proto-shell">
+      <aside class="proto-nav">
+        <h1>UI Mockup</h1>
+        <p class="meta"><a href="index.html">← 索引</a></p>
+        <div class="group">目录</div>
+        <a href="01-catalog.html">01 官方全集 · 登录</a>
+        <a href="02-catalog-guest.html">02 官方全集 · 访客</a>
+        <a href="03-search.html">03 搜索</a>
+        <a href="04-set.html">04 系列总览</a>
+        <div class="group">详情 / 收藏</div>
+        <a href="05-print-detail.html">05 官方卡片</a>
+        <a href="06-own-condition.html">06 已有 · 品相</a>
+        <a href="07-success.html">07 烟花成功</a>
+        <a href="08-binder.html" aria-current="page">08 我的卡册</a>
+        <a href="09-binder-previous.html">09 有过的卡</a>
+        <a href="10-copy-detail.html">10 我的卡片</a>
+        <a href="11-want.html">11 想要的卡</a>
+        <a href="12-want-empty.html">12 想要空态</a>
+        <div class="group">账户</div>
+        <a href="13-login.html">13 登录</a>
+        <a href="14-register.html">14 注册</a>
+        <a href="15-valuation-fail.html">15 估值失败</a>
+      </aside>
+
+      <div class="proto-stage">
+        <div class="screen-label">
+          <strong>我的卡册 · 已拥有</strong>
+          <span>副本网格 · 自定义图优先 · 估值合计</span>
+          <div class="story-tags"><code>APP-BIND-001</code><code>APP-NAV-001</code></div>
+        </div>
+
+        <div class="screen-frame">
+          <header class="app-header">
+            <div class="app-header-top">
+              <a class="brand" href="01-catalog.html"><img class="brand-logo" src="assets/pokemon-logo.svg" width="148" height="54" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></a>
+              <div class="user-chip">
+              <span>你好，小明</span>
+              <span class="avatar">明</span>
+              <button type="button" class="btn-logout">退出</button>
+            </div>
+            </div>
+            <nav class="main-nav">
+              <a href="01-catalog.html">官方全集</a>
+              <a class="active" href="08-binder.html">我的卡册</a>
+              <a href="11-want.html">想要的卡</a>
+              <a href="14-register.html">用户管理</a>
+            </nav>
+          </header>
+
+          <main class="app-main">
+            <h2 class="page-title">我的卡册</h2>
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab" aria-selected="true">已拥有</button>
+              <a class="tab history" href="09-binder-previous.html" style="display: inline-flex; align-items: center; text-decoration: none" aria-selected="false">有过的卡</a>
+            </div>
+
+            <div class="value-bar">
+              <div>
+                <div class="label">已拥有总价值（副本估值合计）</div>
+                <div class="amount">USD 448.90<small>USD</small></div>
+              </div>
+              <p class="disclaimer" style="margin: 0; max-width: 28ch">缺估值的副本不计入合计，条目仍显示「估值不可用」。</p>
+            </div>
+
+            <div class="filters">
+              <button type="button" class="chip" aria-pressed="true">全部系列</button>
+              <button type="button" class="chip">稀有度</button>
+              <button type="button" class="chip">语言</button>
+            </div>
+
+            <div class="card-grid">
+              <button type="button" class="card-tile" onclick="location.href='10-copy-detail.html'">
+                <div class="card-art variant-red"><span class="num">自定义</span>我的喷火龙照片</div>
+                <p class="card-name">喷火龙</p>
+                <p class="card-meta">Base Set · 004/102 · NM</p>
+                <p class="card-price">官方 USD 412.00</p>
+                <p class="card-price">估值 <strong>USD 390.00</strong></p>
+              </button>
+              <button type="button" class="card-tile">
+                <div class="card-art variant-red"><span class="num">自定义</span>第二份副本</div>
+                <p class="card-name">喷火龙</p>
+                <p class="card-meta">Base Set · 004/102 · LP</p>
+                <p class="card-price">官方 USD 412.00</p>
+                <p class="card-price">估值 <strong>USD 310.00</strong></p>
+              </button>
+              <button type="button" class="card-tile">
+                <div class="card-art variant-elec"><span class="num">官方图</span>Pikachu</div>
+                <p class="card-name">皮卡丘</p>
+                <p class="card-meta">Base Set · 025/102 · NM</p>
+                <p class="card-price">官方 USD 18.50</p>
+                <p class="card-price">估值 <strong>USD 16.00</strong></p>
+              </button>
+              <button type="button" class="card-tile">
+                <div class="card-art variant-water"><span class="num">官方图</span>Lapras</div>
+                <p class="card-name">拉普拉斯</p>
+                <p class="card-meta">Sword &amp; Shield · 033/202 · MP</p>
+                <p class="card-price">官方 USD 2.10</p>
+                <p class="card-price"><span class="muted">估值不可用</span></p>
+              </button>
+            </div>
+          </main>
+
+          <nav class="mobile-nav">
+            <a href="01-catalog.html">全集</a>
+            <a class="active" href="08-binder.html">卡册</a>
+            <a href="11-want.html">想要</a>
+            <a href="14-register.html">账户</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

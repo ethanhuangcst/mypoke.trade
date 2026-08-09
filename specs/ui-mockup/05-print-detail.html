@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>05 · 官方卡片 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+    <link rel="stylesheet" href="assets/card-panel.css" />
+  </head>
+  <body>
+    <div class="proto-shell">
+      <aside class="proto-nav">
+        <h1>UI Mockup</h1>
+        <p class="meta"><a href="index.html">← 索引</a></p>
+        <div class="group">目录</div>
+        <a href="01-catalog.html">01 官方全集 · 登录</a>
+        <a href="02-catalog-guest.html">02 官方全集 · 访客</a>
+        <a href="03-search.html">03 搜索</a>
+        <a href="04-set.html">04 系列总览</a>
+        <div class="group">详情 / 收藏</div>
+        <a href="05-print-detail.html" aria-current="page">05 官方卡片</a>
+        <a href="06-own-condition.html">06 已有 · 品相</a>
+        <a href="07-success.html">07 烟花成功</a>
+        <a href="08-binder.html">08 我的卡册</a>
+        <a href="09-binder-previous.html">09 有过的卡</a>
+        <a href="10-copy-detail.html">10 我的卡片</a>
+        <a href="11-want.html">11 想要的卡</a>
+        <a href="12-want-empty.html">12 想要空态</a>
+        <div class="group">账户</div>
+        <a href="13-login.html">13 登录</a>
+        <a href="14-register.html">14 注册</a>
+        <a href="15-valuation-fail.html">15 估值失败</a>
+      </aside>
+
+      <div class="proto-stage">
+        <div class="screen-label">
+          <strong>官方卡片 · TCGdex EN → AI 翻译</strong>
+          <span>最右语言三钮常显 · 无译文角标 / 无原文展开</span>
+          <div class="story-tags">
+            <code>APP-PRNT-001</code>
+            <code>APP-PRNT-003</code>
+            <code>AGT-TR-001</code>
+            <code>APP-I18N-001</code>
+          </div>
+        </div>
+
+        <div class="screen-frame">
+          <header class="app-header">
+            <div class="app-header-top">
+              <a class="brand" href="01-catalog.html"><img class="brand-logo" src="assets/pokemon-logo.svg" width="148" height="54" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></a>
+              <div class="header-tools">
+                <div class="user-chip"><span class="avatar">明</span></div>
+                <div class="locale-switch" data-locale-switch role="group" aria-label="界面语言">
+                  <button type="button" data-locale="zh-CN" aria-pressed="true">中</button>
+                  <button type="button" data-locale="ja" aria-pressed="false">日</button>
+                  <button type="button" data-locale="en" aria-pressed="false">EN</button>
+                </div>
+              </div>
+            </div>
+            <nav class="main-nav">
+              <a class="active" href="01-catalog.html" data-i18n="navCatalog">官方全集</a>
+              <a href="08-binder.html" data-i18n="navBinder">我的卡册</a>
+              <a href="11-want.html" data-i18n="navWant">想要的卡</a>
+              <a href="14-register.html" data-i18n="navAccount">用户管理</a>
+            </nav>
+          </header>
+
+          <main class="app-main" style="filter: blur(1px); opacity: 0.55; pointer-events: none" aria-hidden="true">
+            <section class="hero">
+              <img class="hero-logo" src="assets/pokemon-logo.svg" width="240" height="88" alt="Pokémon" />
+              <span class="brand-product-hero">MyPoke.Trade</span>
+            </section>
+            <div class="card-grid">
+              <div class="card-tile"><div class="card-art variant-red">Charizard</div></div>
+              <div class="card-tile"><div class="card-art variant-elec">Pikachu</div></div>
+              <div class="card-tile"><div class="card-art variant-water">Blastoise</div></div>
+              <div class="card-tile"><div class="card-art variant-green">Venusaur</div></div>
+            </div>
+          </main>
+
+          <div class="modal-backdrop modal-backdrop-center" role="presentation">
+            <div class="card-panel" role="dialog" aria-modal="true" aria-labelledby="print-title" data-print-translate>
+              <header class="card-panel-head">
+                <h3 id="print-title">官方卡片 · 喷火龙</h3>
+              </header>
+              <button type="button" class="modal-close" aria-label="关闭" onclick="location.href='01-catalog.html'">×</button>
+
+              <div class="card-panel-main">
+                <aside class="card-panel-left">
+                  <figure class="card-panel-photo" data-photo-state="official">
+                    <img
+                      src="https://assets.tcgdex.net/en/base/base1/4/high.webp"
+                      alt="Charizard official art"
+                    />
+                    <span class="card-panel-badge card-panel-badge--official">官方</span>
+                  </figure>
+                </aside>
+
+                <div class="card-panel-right">
+                  <section class="card-panel-info" aria-label="卡片信息">
+                    <p class="card-panel-flavor" data-card-flavor>
+                      喷出的火焰足以熔化岩石。据说偶尔会不小心引发森林火灾。
+                    </p>
+                    <ul class="card-panel-facts">
+                      <li><span class="k" data-print-i18n="kSet">系列</span> <a href="04-set.html" data-card-set>基础系列</a></li>
+                      <li><span class="k" data-print-i18n="kNo">编号</span> <span class="v">004/102</span></li>
+                      <li>
+                        <span class="k" data-print-i18n="kLang">语言</span>
+                        <span title="印刷语言，不是界面语言">EN</span>
+                      </li>
+                      <li><span class="k" data-print-i18n="kType">类型</span> <span>Fire · HP 120 · Stage2</span></li>
+                      <li><span class="k" data-print-i18n="kPrice">市价</span> <span class="v">USD 412.00</span></li>
+                      <li><span class="k" data-print-i18n="kTrend">趋势</span> <span>avg7 ↑ · avg30 平稳</span></li>
+                      <li><span class="k" data-print-i18n="kUpdated">更新</span> <span>2026-08-07 · TCGdex / TCGPlayer</span></li>
+                    </ul>
+                  </section>
+                </div>
+              </div>
+
+              <footer class="card-panel-actions card-panel-actions--collect">
+                <a class="btn btn-owned" href="06-own-condition.html" data-print-i18n="owned">已有</a>
+                <a class="btn btn-history" href="16-previous-detail.html?mode=create" data-print-i18n="history">有过</a>
+                <button type="button" class="btn btn-wish" data-print-i18n="wish">想要</button>
+              </footer>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="assets/locale-demo.js"></script>
+    <script src="assets/print-translate-demo.js"></script>
+  </body>
+</html>

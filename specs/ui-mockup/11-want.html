@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>11 · 想要的卡 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+  </head>
+  <body>
+    <div class="proto-shell">
+      <aside class="proto-nav">
+        <h1>UI Mockup</h1>
+        <p class="meta"><a href="index.html">← 索引</a></p>
+        <div class="group">目录</div>
+        <a href="01-catalog.html">01 官方全集 · 登录</a>
+        <a href="02-catalog-guest.html">02 官方全集 · 访客</a>
+        <a href="03-search.html">03 搜索</a>
+        <a href="04-set.html">04 系列总览</a>
+        <div class="group">详情 / 收藏</div>
+        <a href="05-print-detail.html">05 官方卡片</a>
+        <a href="06-own-condition.html">06 已有 · 品相</a>
+        <a href="07-success.html">07 烟花成功</a>
+        <a href="08-binder.html">08 我的卡册</a>
+        <a href="09-binder-previous.html">09 有过的卡</a>
+        <a href="10-copy-detail.html">10 我的卡片</a>
+        <a href="11-want.html" aria-current="page">11 想要的卡</a>
+        <a href="12-want-empty.html">12 想要空态</a>
+        <div class="group">账户</div>
+        <a href="13-login.html">13 登录</a>
+        <a href="14-register.html">14 注册</a>
+        <a href="15-valuation-fail.html">15 估值失败</a>
+      </aside>
+
+      <div class="proto-stage">
+        <div class="screen-label">
+          <strong>想要的卡</strong>
+          <span>官方图 · 官方价合计 · 到手即移除</span>
+          <div class="story-tags"><code>APP-WANT-002</code><code>APP-WANT-003</code></div>
+        </div>
+
+        <div class="screen-frame">
+          <header class="app-header">
+            <div class="app-header-top">
+              <a class="brand" href="01-catalog.html"><img class="brand-logo" src="assets/pokemon-logo.svg" width="148" height="54" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></a>
+              <div class="user-chip">
+              <span>你好，小明</span>
+              <span class="avatar">明</span>
+            </div>
+            </div>
+            <nav class="main-nav">
+              <a href="01-catalog.html">官方全集</a>
+              <a href="08-binder.html">我的卡册</a>
+              <a class="active" href="11-want.html">想要的卡</a>
+              <a href="14-register.html">用户管理</a>
+            </nav>
+          </header>
+
+          <main class="app-main">
+            <h2 class="page-title">想要的卡</h2>
+            <p class="page-sub">点卡片查看官方卡片（官方图）。</p>
+
+            <div class="value-bar" style="background: var(--wish-soft); border-color: rgba(255, 107, 157, 0.35)">
+              <div>
+                <div class="label">愿望单合计（官方价 USD）</div>
+                <div class="amount">USD 484.25<small>USD</small></div>
+              </div>
+            </div>
+
+            <div class="card-grid">
+              <article class="card-tile" style="cursor: default">
+                <a href="05-print-detail.html" style="color: inherit; text-decoration: none; display: block">
+                  <div class="card-art variant-red"><span class="num">官方图</span>Charizard</div>
+                  <p class="card-name">喷火龙</p>
+                  <p class="card-meta">Base Set · 004/102</p>
+                  <p class="card-price">USD 412.00</p>
+                </a>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
+                  <a class="btn btn-owned" href="06-own-condition.html" style="min-height: 40px; font-size: 0.85rem; text-decoration: none">已经拥有</a>
+                  <button type="button" class="btn btn-danger" style="min-height: 40px; font-size: 0.85rem">不再想要</button>
+                </div>
+              </article>
+              <article class="card-tile" style="cursor: default">
+                <div class="card-art variant-green"><span class="num">官方图</span>Venusaur</div>
+                <p class="card-name">妙蛙花</p>
+                <p class="card-meta">Base Set · 015/102</p>
+                <p class="card-price">USD 72.25</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
+                  <button type="button" class="btn btn-owned" style="min-height: 40px; font-size: 0.85rem">已经拥有</button>
+                  <button type="button" class="btn btn-danger" style="min-height: 40px; font-size: 0.85rem">不再想要</button>
+                </div>
+              </article>
+            </div>
+          </main>
+
+          <nav class="mobile-nav">
+            <a href="01-catalog.html">全集</a>
+            <a href="08-binder.html">卡册</a>
+            <a class="active" href="11-want.html">想要</a>
+            <a href="14-register.html">账户</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

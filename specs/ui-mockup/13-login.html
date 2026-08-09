@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>13 · 登录 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+  </head>
+  <body>
+    <div class="proto-shell">
+      <aside class="proto-nav">
+        <h1>UI Mockup</h1>
+        <p class="meta"><a href="index.html">← 索引</a></p>
+        <div class="group">目录</div>
+        <a href="01-catalog.html">01 官方全集 · 登录</a>
+        <a href="02-catalog-guest.html">02 官方全集 · 访客</a>
+        <a href="03-search.html">03 搜索</a>
+        <a href="04-set.html">04 系列总览</a>
+        <div class="group">详情 / 收藏</div>
+        <a href="05-print-detail.html">05 官方卡片</a>
+        <a href="06-own-condition.html">06 已有 · 品相</a>
+        <a href="07-success.html">07 烟花成功</a>
+        <a href="08-binder.html">08 我的卡册</a>
+        <a href="09-binder-previous.html">09 有过的卡</a>
+        <a href="10-copy-detail.html">10 我的卡片</a>
+        <a href="11-want.html">11 想要的卡</a>
+        <a href="12-want-empty.html">12 想要空态</a>
+        <div class="group">账户</div>
+        <a href="13-login.html" aria-current="page">13 登录</a>
+        <a href="14-register.html">14 注册</a>
+        <a href="15-valuation-fail.html">15 估值失败</a>
+      </aside>
+
+      <div class="proto-stage">
+        <div class="screen-label">
+          <strong>登录（鉴权回流）</strong>
+          <span>成功后回到原目标并尽量保留搜索条件</span>
+          <div class="story-tags">
+            <code>APP-ACCT-002</code>
+            <code>APP-NAV-003</code>
+            <code>APP-NAV-004</code>
+          </div>
+        </div>
+
+        <div class="screen-frame">
+          <div class="auth-wrap">
+            <div class="auth-card">
+              <div class="brand brand-stacked" style="margin-bottom: 12px"><img class="brand-logo" src="assets/pokemon-logo.svg" width="180" height="66" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></div>
+              <h2>欢迎回来</h2>
+              <p class="sub">登录后继续刚才的操作（例如打开「我的卡册」）。</p>
+              <form action="08-binder.html">
+                <div class="field">
+                  <label for="email">邮箱</label>
+                  <input id="email" type="email" autocomplete="username" placeholder="you@example.com" />
+                </div>
+                <div class="field">
+                  <label for="password">密码</label>
+                  <input id="password" type="password" autocomplete="current-password" />
+                  <p class="field-error" hidden>邮箱或密码不对，再试一次。</p>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%">登录</button>
+              </form>
+              <div class="auth-links">
+                <a href="#">忘记密码？</a>
+                ·
+                <a href="14-register.html">注册新账户</a>
+                ·
+                <a href="02-catalog-guest.html">先逛逛</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

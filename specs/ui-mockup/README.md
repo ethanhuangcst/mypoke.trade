@@ -1,0 +1,95 @@
+# MyPoke.trade — UI 静态原型
+
+路径：`specs/ui-mockup/`
+
+依据：
+
+- [`../requirement.md`](../requirement.md)
+- [`../story-mapping.md`](../story-mapping.md)
+- [`../ui-guideline.md`](../ui-guideline.md)
+
+## 如何查看
+
+用浏览器直接打开：
+
+```bash
+open specs/ui-mockup/index.html
+```
+
+或任意静态服务器（可选）：
+
+```bash
+npx serve specs/ui-mockup
+```
+
+## 屏幕清单与故事映射
+
+| 文件 | 屏幕 | 主要故事 |
+| --- | --- | --- |
+| `01-catalog.html` | 官方全集 · 导航第二行居中；语言三钮常显；控件 navy+pill | APP-I18N-001, APP-NAV-001, APP-CAT-001 |
+| `02-catalog-guest.html` | 官方全集（访客） | APP-NAV-002/003 |
+| `03-search.html` | 搜索 / 以图搜卡 | APP-SRCH-001/002 |
+| `04-set.html` | 系列总览 | APP-SET-001 |
+| `05-print-detail.html` | 官方卡片 · AI 译无角标/无原文按钮 | APP-PRNT-001/003, AGT-TR-001, APP-I18N-001 |
+| `06-own-condition.html` | 加入已有 · 品相编辑；上传成功后 AI 品相甄别提示（`?demo=upload`） | APP-OWN-001/004, AGT-COND-001, APP-COND-001 |
+| `07-success.html` | 烟花成功：已有（还有一张）/ 有过（`?flow=previous` · 返回卡片详情） | APP-OWN-001/002, APP-PREV-001 |
+| `08-binder.html` | 我的卡册 · 已拥有 | APP-BIND-001 |
+| `09-binder-previous.html` | 有过的卡 Tab（卡片网格 · 无列表内按钮） | APP-PREV-002 |
+| `16-previous-detail.html` | 有过的卡片 / 加入有过 / 不再拥有（同 10 壳 · 横向原因 · 三入口同一页） | APP-PREV-001/004, APP-BIND-002 |
+| `10-copy-detail.html` | 我的卡片（已有 · 同 06 布局） | APP-BIND-002, APP-COND-001 |
+| `11-want.html` | 想要的卡 | APP-WANT-002/003 |
+| `12-want-empty.html` | 想要空态 | APP-WANT-002 |
+| `13-login.html` | 登录回流 | APP-ACCT-002, APP-NAV-003/004 |
+| `14-register.html` | 注册 | APP-ACCT-001 |
+| `15-valuation-fail.html` | 估值失败可重试 | APP-VAL-001, AGT-VAL-003 |
+
+## 设计说明
+
+### 弹层布局（06 / 10 共用）
+
+```
+┌────────────────────────────┐
+│ 标题（加入已有 / 我的卡片）   │
+├────────────┬───────────────┤
+│  大图+链接  │ 描述 + 卡片信息 │
+├────────────┴───────────────┤
+│ 估值条 + 品相列表（纵向行）   │
+├────────────────────────────┤
+│        保存 / 取消 / 移除…   │
+└────────────────────────────┘
+```
+
+### 弹层布局（16 有过的卡片 · 同 10 壳层）
+
+```
+┌────────────────────────────┐
+│ 加入有过 / 有过的卡片 · 标题  │
+├────────────┬───────────────┤
+│  大图+链接  │ 描述 + 卡片信息 │
+├────────────┴───────────────┤
+│ 不再拥有的原因              │
+│ [卖出][遗失][其他] [说明…]  │
+├────────────────────────────┤
+│  保存/取消 或 重新拥有/移除… │
+└────────────────────────────┘
+```
+
+**官方卡片（05）** 为单行布局（左图 · 右信息 · 底三按钮，约 488px）。
+
+- **气质：** 对齐 [pokemon.com/us](https://www.pokemon.com/us) 的白顶栏 + 官方黄蓝字标；儿童向圆角卡、状态圆标、烟花成功
+- **Logo：** `assets/pokemon-logo.svg`（International Pokémon wordmark）；PNG 备用 `pokemon-logo.png`
+- **字体：** Fredoka / Nunito / JetBrains Mono（Google Fonts）
+- **页头工具：** `.avatar` = 黄底圆盘训练家徽章；`.locale-switch` = 白底 pill 框内始终展示横向 中/日/EN（当前项黄底）
+- **控件描边/圆角：** `.btn` / `.chip` / 搜索 / 表单 / `.locale-switch` 共用 `--control-border`（navy 2px）+ `--radius-control`（pill）
+- **阴影：** `--shadow-control` / `--shadow-card` 浅蓝短影；无厚底块影
+- **样式：** 共享 token 与按钮见 `assets/mockup.css`；弹层 `card-panel.css`；编辑 `own-edit.css`；有过原因区 `previous-detail.css` + `previous-edit.js`
+- **卡面：** 几何渐变占位（非角色立绘）
+- **文案：** 中文示意；实现时全部改为 i18n key（见 ui-guideline / requirement）
+- **非交互产品：** 静态 HTML，按钮多为页面跳转示意
+- **商标：** 字标用于视觉原型对齐官网；上线授权需自行确认
+- **语言演示：** `01` / `05` 含 `locale-demo.js`；`05` 另含 `print-translate-demo.js`
+
+## 未单独出屏（可后续补）
+
+- 重置密码邮件流（APP-ACCT-003）
+- 「从我的卡册中移除」二次确认弹层

@@ -9,8 +9,8 @@
 | 类别 | 技术 | 版本 |
 | --- | --- | --- |
 | 框架 | Next.js（App Router） | 16.2.11 |
-| UI / 语言 | React · TypeScript | 19.2.4 · 5.9.3 |
-| 样式 | Tailwind CSS | 4.3.1 |
+| UI / 语言 | React · TypeScript；i18n locales `zh-CN`（默认）/ `ja` / `en`；页头始终展示横向语言三钮 | 19.2.4 · 5.9.3 |
+| 样式 | Tailwind CSS；控件视觉 token 对齐 [`ui-guideline.md`](./ui-guideline.md)（`--control-border` navy 2px、`--radius-control` pill、`--shadow-control`） | 4.3.1 |
 | 状态 / 表单 | React Query · Zustand · RHF + Zod + `@hookform/resolvers` | 5.101.1 · 5.0.14 · 7.80.0 + 4.4.3 + latest |
 | 存储 | PostgreSQL（应用数据） | 17+ |
 | ORM / 客户端 | 按项目选型（优先 `pg` / Drizzle；避免引入第二套 ORM） | — |

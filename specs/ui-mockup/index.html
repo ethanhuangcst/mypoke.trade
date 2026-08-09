@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MyPoke.trade — UI 静态原型索引</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+    <style>
+      .gallery {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+        position: relative;
+        z-index: 1;
+      }
+      .gallery h1 {
+        font-family: var(--font-display);
+        font-size: clamp(2.2rem, 5vw, 3rem);
+        color: var(--poke-navy);
+        margin: 0 0 8px;
+        text-shadow: 0 2px 0 rgba(255, 203, 5, 0.45);
+      }
+      .gallery .lead {
+        color: var(--ink-muted);
+        max-width: 48ch;
+        margin: 0 0 28px;
+      }
+      .screen-list {
+        display: grid;
+        gap: 12px;
+      }
+      .screen-list a {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 14px;
+        align-items: center;
+        background: var(--poke-white);
+        border: 3px solid rgba(0, 58, 112, 0.1);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: 16px 18px;
+        color: inherit;
+        transition: transform 0.15s ease;
+      }
+      .screen-list a:hover {
+        transform: translateY(-3px);
+      }
+      .screen-list .n {
+        font-family: var(--font-display);
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: var(--cta-shine);
+        display: grid;
+        place-items: center;
+        color: var(--poke-navy);
+        font-weight: 700;
+        border: 2px solid rgba(0, 58, 112, 0.15);
+      }
+      .screen-list h2 {
+        margin: 0;
+        font-size: 1.1rem;
+        color: var(--poke-navy);
+      }
+      .screen-list p {
+        margin: 4px 0 0;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+      }
+      .screen-list .go {
+        font-weight: 800;
+        color: var(--poke-blue);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="gallery">
+      <div class="brand brand-stacked" style="margin-bottom: 18px"><img class="brand-logo" src="assets/pokemon-logo.svg" width="200" height="74" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></div>
+      <h1>UI 静态原型</h1>
+      <p class="lead">
+        依据 requirement / story-mapping / ui-guideline。界面气质对齐
+        <a href="https://www.pokemon.com/us" target="_blank" rel="noopener">pokemon.com</a>
+        · 使用同款 Pokémon 官方字标 · 儿童向动画风。
+        文案为视觉示意（生产环境走 i18n key）。页头支持 中 / 日 / EN；官方卡片演示 TCGdex EN → AI 翻译。
+      </p>
+      <div class="screen-list">
+        <a href="01-catalog.html">
+          <span class="n">01</span>
+          <span>
+            <h2>官方全集（已登录）</h2>
+            <p>导航第二行居中 · 语言三钮常显 · 控件 navy+pill</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="02-catalog-guest.html">
+          <span class="n">02</span>
+          <span>
+            <h2>官方全集（未登录）</h2>
+            <p>可浏览目录；无个人角标</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="03-search.html">
+          <span class="n">03</span>
+          <span>
+            <h2>搜索结果 / 以图搜卡</h2>
+            <p>文字搜索与上传找卡候选</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="04-set.html">
+          <span class="n">04</span>
+          <span>
+            <h2>系列总览</h2>
+            <p>系列内网格与筛选</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="05-print-detail.html">
+          <span class="n">05</span>
+          <span>
+            <h2>官方卡片 · AI 翻译</h2>
+            <p>TCGdex EN → 中/日译文 · 无角标/无原文按钮</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="06-own-condition.html?demo=upload">
+          <span class="n">06</span>
+          <span>
+            <h2>已有 · 品相编辑与 AI 甄别</h2>
+            <p>上传成功提示 · AI 建议品相可改 · 五档品相</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="07-success.html">
+          <span class="n">07</span>
+          <span>
+            <h2>保存成功 · 烟花</h2>
+            <p>已有：还有一张 · 有过：返回卡片详情</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="08-binder.html">
+          <span class="n">08</span>
+          <span>
+            <h2>我的卡册 · 已拥有</h2>
+            <p>总价值 · Tab · 副本网格</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="09-binder-previous.html">
+          <span class="n">09</span>
+          <span>
+            <h2>我的卡册 · 有过的卡</h2>
+            <p>卡片网格 · 官方价合计 · 点卡打开 16</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="10-copy-detail.html">
+          <span class="n">10</span>
+          <span>
+            <h2>我的卡片</h2>
+            <p>同 06 · 上传 · 改品相 · 移除 / 不再拥有</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="16-previous-detail.html">
+          <span class="n">16</span>
+          <span>
+            <h2>有过的卡片</h2>
+            <p>同 10 布局 · 横向原因 · 加入/查看同一页</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="11-want.html">
+          <span class="n">11</span>
+          <span>
+            <h2>想要的卡</h2>
+            <p>官方价合计 · 不再想要 / 已经拥有</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="12-want-empty.html">
+          <span class="n">12</span>
+          <span>
+            <h2>想要的卡 · 空态</h2>
+            <p>引导去官方全集</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="13-login.html">
+          <span class="n">13</span>
+          <span>
+            <h2>登录（回流）</h2>
+            <p>未登录点卡册 / 想要 / 详情操作</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="14-register.html">
+          <span class="n">14</span>
+          <span>
+            <h2>注册</h2>
+            <p>姓名 · 邮箱 · 经验等级 · 密码</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="15-valuation-fail.html">
+          <span class="n">15</span>
+          <span>
+            <h2>估值失败 · 可重试</h2>
+            <p>诚实错误 · 仍可无估值保存</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+      </div>
+    </div>
+  </body>
+</html>

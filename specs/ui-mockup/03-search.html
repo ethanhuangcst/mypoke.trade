@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>03 · 搜索 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+  </head>
+  <body>
+    <div class="proto-shell">
+      <aside class="proto-nav">
+        <h1>UI Mockup</h1>
+        <p class="meta"><a href="index.html">← 索引</a></p>
+        <div class="group">目录</div>
+        <a href="01-catalog.html">01 官方全集 · 登录</a>
+        <a href="02-catalog-guest.html">02 官方全集 · 访客</a>
+        <a href="03-search.html" aria-current="page">03 搜索</a>
+        <a href="04-set.html">04 系列总览</a>
+        <div class="group">详情 / 收藏</div>
+        <a href="05-print-detail.html">05 官方卡片</a>
+        <a href="06-own-condition.html">06 已有 · 品相</a>
+        <a href="07-success.html">07 烟花成功</a>
+        <a href="08-binder.html">08 我的卡册</a>
+        <a href="09-binder-previous.html">09 有过的卡</a>
+        <a href="10-copy-detail.html">10 我的卡片</a>
+        <a href="11-want.html">11 想要的卡</a>
+        <a href="12-want-empty.html">12 想要空态</a>
+        <div class="group">账户</div>
+        <a href="13-login.html">13 登录</a>
+        <a href="14-register.html">14 注册</a>
+        <a href="15-valuation-fail.html">15 估值失败</a>
+      </aside>
+
+      <div class="proto-stage">
+        <div class="screen-label">
+          <strong>搜索结果 / 以图搜卡</strong>
+          <span>多印刷版分别展示 · A–Z</span>
+          <div class="story-tags">
+            <code>APP-SRCH-001</code>
+            <code>APP-SRCH-002</code>
+          </div>
+        </div>
+
+        <div class="screen-frame">
+          <header class="app-header">
+            <div class="app-header-top">
+              <a class="brand" href="01-catalog.html"><img class="brand-logo" src="assets/pokemon-logo.svg" width="148" height="54" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></a>
+              <div class="user-chip">
+              <span>你好，小明</span>
+              <span class="avatar">明</span>
+            </div>
+            </div>
+            <nav class="main-nav">
+              <a class="active" href="01-catalog.html">官方全集</a>
+              <a href="08-binder.html">我的卡册</a>
+              <a href="11-want.html">想要的卡</a>
+              <a href="14-register.html">用户管理</a>
+            </nav>
+          </header>
+
+          <main class="app-main">
+            <h2 class="page-title">搜索「皮卡丘」</h2>
+            <p class="page-sub">找到 3 个印刷版 · 按名称 A–Z · 未登录也可用</p>
+            <div class="search-row" style="margin-bottom: 16px">
+              <input type="search" value="皮卡丘" />
+              <button type="button" class="btn btn-primary">搜索</button>
+              <button type="button" class="btn btn-secondary">换一张照片</button>
+            </div>
+
+            <div class="upload-box" style="margin-bottom: 20px">
+              已上传照片预览区（示意）· 以图搜卡候选如下。识别失败时可改文字搜索。
+            </div>
+
+            <div class="card-grid">
+              <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">
+                <div class="card-art variant-elec"><span class="num">025/102</span>Pikachu</div>
+                <p class="card-name">皮卡丘</p>
+                <p class="card-meta">Base Set · EN · 025/102</p>
+                <p class="card-price">USD 18.50</p>
+                <div class="status-dots">
+                  <span class="dot on-owned">✓</span>
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                </div>
+              </button>
+              <button type="button" class="card-tile">
+                <div class="card-art variant-elec"><span class="num">043/172</span>Pikachu</div>
+                <p class="card-name">皮卡丘</p>
+                <p class="card-meta">Brilliant Stars · EN · 043/172</p>
+                <p class="card-price">USD 1.20</p>
+                <div class="status-dots">
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                </div>
+              </button>
+              <button type="button" class="card-tile">
+                <div class="card-art variant-elec"><span class="num">160/165</span>Pikachu</div>
+                <p class="card-name">皮卡丘</p>
+                <p class="card-meta">151 · EN · 160/165 · Illust.</p>
+                <p class="card-price">USD 24.00</p>
+                <div class="status-dots">
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                  <span class="dot on-wish">★</span>
+                </div>
+              </button>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
