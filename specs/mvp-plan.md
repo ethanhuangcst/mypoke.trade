@@ -1,260 +1,301 @@
-# MyPoke.trade — 三期 MVP 实现规划
+# MyPoke.trade — 十期 MVP 实现规划
 
-**状态：** 2026-08-09 重规划  
-**依据：** [`ADR-006`](./adr/ADR-006-three-independent-services.md)（WebApp · Agent · RAG 三独立服务）· [`architecture.md`](./architecture.md) · [`story-mapping.md`](./story-mapping.md) · [`test-strategy.md`](./test-strategy.md)
+**状态：** 2026-08-09（十期细粒度）  
+**依据：** [`ADR-006`](./adr/ADR-006-three-independent-services.md) · [`architecture.md`](./architecture.md) · [`story-mapping.md`](./story-mapping.md) · [`test-strategy.md`](./test-strategy.md)
 
-本文件定义 **三期各交付什么、各服务在该期的形态、明确不做**。故事级清单与 AC 仍以 story-mapping / `*-ac.md` 为准；批次列与本文冲突时 **以本文为准并回写 story-mapping**。
-
----
-
-## 0. 规划原则
-
-1. **每期可演示闭环** — 结束时有真实用户路径，不依赖「下期才补的壳」。
-2. **三服务边界从 M1 起成立** — 即使 Agent/RAG 仅 health + 契约 stub，也不得把 harness/检索写进 Next 永久同进程。
-3. **先 Web 收藏，再 Agent 辅助，再 RAG 增智** — 降低并行风险；M2 估价允许 `rag.unavailable` 降级。
-4. **真实 TCGdex + App PostgreSQL** — 全期；不造假牌价当 AI 估值。
-5. **CI 默认 fixture** — Live LLM/Embedding 为 opt-in（test-strategy）。
-
-```text
-M1  Web 收藏闭环          Agent/RAG = 进程壳 + 健康检查（调用方降级）
-M2  生命周期 + Agent 接通  Agent = 真实 task；RAG = 空检索降级即可
-M3  RAG 知识层 + 估价增智  RAG = 语料/索引/retrieve/prefetch；估价注入 C3
-```
+本文件定义 **十期各交付什么、闭环演示、真实依赖、明确不做**。故事批次以本文为准；与 story-mapping 冲突时回写后者。
 
 ---
 
-## 1. MVP-1 — Web 收藏闭环
+## 0. MVP 功能闭环定义（硬性）
 
-### 1.1 一句话
+### 0.1 什么叫「功能闭环完成」
 
-访客能查卡；登录后能把印刷版收进 **已有 / 想要**，并在卡册里看到清单（官方价合计）。
+一期被标记为 **功能闭环完成**，当且仅当：
 
-### 1.2 闭环演示
+1. **端到端用户路径**在真实环境跑通（`make up` 或等价），不是「页面壳 + 假数据」。
+2. **该期演示路径上实际用到的依赖全部真实**——禁止用 mock / stub / 录制回放 / 写死假结果冒充完成。
+3. 路径涉及下列能力时，对应项 **必须真实**（未纳入该期路径的可不演示，但不得用假实现占坑冒充「已接通」）：
 
-```text
-官方全集 / 文字搜索 → 官方卡片 → 登录回流
-  → 已有（手选品相 · 保存 · 烟花 · 返回详情）
-  → 想要（烟花 · 查看想要的卡）
-  → 我的卡册 / 想要列表
-```
-
-### 1.3 各服务交付
-
-| 服务 | M1 形态 | 完成定义 |
-| --- | --- | --- |
-| **mypoke-web** | 完整产品面 | 下表 Web 故事可用；真实 TCGdex；App DB |
-| **poketrade-agent** | 独立进程骨架 | `GET /health`；Task API 可返回 **501/503 或明确 stub**；Web 客户端超时降级，不拖垮浏览 |
-| **poke-rag** | 独立进程骨架 | `GET /health`；`retrieve` 可固定空结果；Web prefetch 失败静默 |
-
-`make up`：Postgres + **三进程**（Agent/RAG 可为最小 HTTP）。
-
-### 1.4 范围内故事（Web）
-
-| ID | 摘要 |
+| 依赖 | 何时必须真实 |
 | --- | --- |
-| APP-I18N-001 | 三语 UI 壳；页头语言三钮（卡片正文可仍为英文） |
-| APP-NAV-001…004 | 导航、访客浏览、登录回流 |
-| APP-ACCT-001/002 | 注册、登录/登出 |
-| APP-CAT-001 | 全集网格、筛选芯片、分段加载、USD |
-| APP-SRCH-001 | 文字搜索 + 筛选 |
-| APP-PRNT-001/002 | 官方卡片信息与已有/有过/想要入口（有过可进占位或简页，完整流 M2） |
-| APP-OWN-001 | 加入已有：**手选品相**、保存、烟花（主返回详情 / 次去卡册）；**自定义图上传可延期 M2** |
-| APP-COND-001 | 品相五档 UI |
-| APP-WANT-001/002 | 想要加入 + 列表（官方价合计） |
-| APP-BIND-001 | 已拥有列表；总价值 = **官方价合计或「暂无估值」**，禁止伪 AI 估值 |
+| **TCGdex API / MCP** | 凡目录、文字搜、官方卡片、市价锚点 |
+| **App PostgreSQL** | 凡账户、副本、会话 |
+| **DashScope LLM**（Chat / Vision） | 凡 Agent task 在路径内 |
+| **poketrade-agent** | 凡翻译 / 估价 / 以图搜 / 建议品相 |
+| **poke-rag**（语料 + embedding + 索引 + retrieve） | 凡估价 C3 / prefetch 在路径内 |
+| **Resend**（或约定邮件提供方） | 凡密码重置邮件在路径内 |
 
-### 1.5 明确不做（M1）
+4. 浏览器仍只访问 Web；「真实」指 **服务端出站真实**。
 
-- 真实 LLM / Embedding / 以图搜卡 / AI 建议品相 / AI 估价 / Agent 翻译
-- 有过完整原因流、角标、系列页、密码重置（→ M2）
-- RAG 语料与建索引（→ M3）
+### 0.2 禁止 / 允许
 
-### 1.6 工程里程碑（建议顺序）
+| 禁止 | 允许 |
+| --- | --- |
+| 用 stub 宣称该期能力已闭环 | **CI** 契约/单元用 fixture（CI 绿 ≠ 闭环完成） |
+| health-only / 501 骨架冒充 Agent·RAG | **运行时真实降级**（曾真实调用后超时/空结果） |
+| 伪造牌价、估值、译文 | 范围裁剪：未列入该期的故事可不做 |
 
-1. Monorepo：`apps/web` · `apps/agent` · `apps/rag` 目录与健康检查  
-2. App DB schema + Auth + TCGdex 目录/搜索/官方卡片  
-3. 已有 / 想要 / 卡册 + 烟花三流（已有/想要）  
-4. i18n 壳 + 筛选芯片  
-5. Web→Agent/RAG 客户端 + 降级路径单测  
+### 0.3 十期总览
+
+| 期 | 名称 | 闭环一句话 | 该期必真依赖 |
+| --- | --- | --- | --- |
+| **M01** | 浏览查卡 | 访客查 TCGdex 目录并打开官方卡片 | TCGdex |
+| **M02** | 账户回流 | 注册登录后回流到浏览/操作入口 | TCGdex · DB |
+| **M03** | 已有收藏 | 手选品相收进已有并在卡册看见 | TCGdex · DB |
+| **M04** | 想要清单 | 加入想要并在想要列表看见 | TCGdex · DB |
+| **M05** | 卡片翻译 | 官方卡片经真实 Agent 译为 UI locale | TCGdex · Agent · LLM |
+| **M06** | 估价与 RAG | 已有触发真实估价（MCP + LLM + RAG） | TCGdex · Agent · LLM · RAG · DB |
+| **M07** | 有过生命周期 | 有过记录与状态机闭环 | TCGdex · DB |
+| **M08** | 以图搜卡 | 上传照片 → 真实认卡候选 → 官方卡片 | TCGdex · Agent · LLM(VL) |
+| **M09** | 建议品相 | 自定义图 → 真实建议品相 → 有图估价 | TCGdex · Agent · LLM(VL) · RAG · DB |
+| **M10** | 增智与体验 | prefetch、估值合计、系列/角标/重置/DQ·PERF | 上表按路径；RAG prefetch 必真 |
+
+```text
+M01 浏览 → M02 账户 → M03 已有 → M04 想要
+  → M05 翻译 → M06 估价+RAG → M07 有过
+  → M08 以图搜 → M09 品相建议 → M10 增智体验
+```
+
+进程约定：M01–M04 至少 **web + Postgres**（TCGdex 出站）；**M05 起** `make up` 含 **agent**；**M06 起** 含 **rag**（此后不得撤掉真实 RAG）。
 
 ---
 
-## 2. MVP-2 — 副本生命周期 + Agent 服务接通
+## M01 — 浏览查卡
 
-### 2.1 一句话
+**一句话：** 未登录访客能浏览官方全集、文字搜索、打开官方卡片（真实 TCGdex）。
 
-补齐 **有过** 与卡册细节；**独立 Agent 服务** 承担以图搜卡、建议品相、估价（市价锚点）、卡片翻译；RAG 仍可空降级。
+**演示：** `全集/搜索 → 官方卡片（英文图鉴 + USD）→ 筛选芯片可用`
 
-### 2.2 闭环演示
-
-```text
-A. 想要 → 已有（到手移除想要）→ 不再拥有 → 有过 Tab → 重新拥有 / 再次想要
-B. 上传卡图 → Agent image_search → 消歧 → 官方卡片
-C. 已有上传照片 → Agent 建议品相（可改）→ Agent 估价（可无 RAG）→ 可失败重试 / 无估值保存
-D. 切换 ja/zh-CN → 官方卡片正文经 Agent translate（失败回退英文）
-```
-
-### 2.3 各服务交付
-
-| 服务 | M2 形态 | 完成定义 |
-| --- | --- | --- |
-| **mypoke-web** | 生命周期 + Agent/RAG 客户端实装 | 下表 Web 故事；调用真实 Agent HTTP；RAG 调用允许空/失败 |
-| **poketrade-agent** | 生产向 harness | `image_search` · `suggest_condition` · `valuate` · `translate`；DashScope + TCGdex MCP；C3 调 RAG 得空也须合法降级 |
-| **poke-rag** | 契约完备的空检索 | `retrieve` / `prefetch` 稳定返回空 top-k + `corpus_version`；满足降级 AC（RAG-RET-002 行为） |
-
-### 2.4 范围内故事
-
-**Web**
-
-| ID | 摘要 |
+| 故事 | 备注 |
 | --- | --- |
-| APP-ACCT-003 | 密码重置 |
+| APP-I18N-001 | 三语壳 + 语言三钮 |
+| APP-NAV-001 · APP-NAV-002 | 导航；访客可浏览 |
+| APP-CAT-001 | 全集分段 + 筛选 |
+| APP-SRCH-001 | 文字搜索 |
+| APP-PRNT-001 | 官方卡片详情（无登录操作也可看） |
+
+**不做：** 登录、收藏、Agent、RAG。
+
+---
+
+## M02 — 账户与登录回流
+
+**一句话：** 用户可注册/登录/登出；受保护动作与详情操作登录后正确回流。
+
+**演示：** `点已有/卡册 → 登录 → 回到原卡片或原列表（筛选保留）`
+
+| 故事 | 备注 |
+| --- | --- |
+| APP-ACCT-001 · APP-ACCT-002 | 注册、登录/登出 |
+| APP-NAV-003 · APP-NAV-004 | 卡册/想要与详情操作回流 |
+| APP-PRNT-002 | 入口按钮可见；未登录走回流（完整保存在 M03/M04） |
+
+**不做：** 密码重置（→ M10）；副本写入。
+
+---
+
+## M03 — 已有收藏
+
+**一句话：** 登录后手选品相保存已有副本，烟花反馈，卡册已拥有列表可见。
+
+**演示：** `官方卡片 → 已有 → 品相 → 保存 → 烟花 → 我的卡册`
+
+| 故事 | 备注 |
+| --- | --- |
+| APP-OWN-001 | 手选品相 + 保存 + 烟花；**无**自定义图 |
+| APP-COND-001 | 五档 UI |
+| APP-BIND-001 | 已拥有列表；总价值 = 官方价或「暂无估值」 |
+
+**不做：** AI 估价、自定义图、有过。
+
+---
+
+## M04 — 想要清单
+
+**一句话：** 加入想要、烟花、想要列表与官方价合计。
+
+**演示：** `官方卡片 → 想要 → 烟花 → 想要的卡`
+
+| 故事 | 备注 |
+| --- | --- |
+| APP-WANT-001 · APP-WANT-002 | 加入 + 列表 |
+
+**不做：** 到手移除想要（→ M07）；AI。
+
+---
+
+## M05 — 官方卡片翻译
+
+**一句话：** `zh-CN` / `ja` 下官方卡片正文经 **真实 Agent `translate`**；失败回退英文。
+
+**演示：** `切换 locale → 打开官方卡片 → 见真实译文或真实失败提示`
+
+| 故事 | 备注 |
+| --- | --- |
+| APP-PRNT-003 | Web 译展示 |
+| AGT-TR-001 | C6 |
+| AGT-PRMPT-001 | 版本化 prompts（本起基线） |
+
+**必真：** Agent · DashScope Chat · TCGdex `en` 事实。  
+**不做：** 估价、RAG 注入（RAG 进程可尚未接入产品路径）。
+
+---
+
+## M06 — 无图估价与 RAG 基线
+
+**一句话：** 已有流程触发 **真实估价**（用户品相 + TCGdex + **真实 RAG retrieve** + LLM）；可失败重试/无估值保存。
+
+**演示：** `已有保存品相 → 估价进行中/结果或失败 → 仍可保存副本`
+
+| 故事 | 备注 |
+| --- | --- |
+| APP-OWN-003 · APP-VAL-001 | Web 估价 UX |
+| AGT-VAL-001 · AGT-VAL-003 · AGT-VAL-004 | 无图估价、错误、免责 |
+| AGT-MCP-001 · AGT-RAG-001 | C2 · C3 |
+| RAG-CORP-001 · RAG-IDX-001 · RAG-RET-001 · RAG-RET-002 | 最小语料、真实 embedding、retrieve、降级 |
+
+**必真：** Agent · LLM · RAG（语料+索引+retrieve）· TCGdex · DB。  
+**不做：** 有图估价、prefetch、估值合计规则。
+
+---
+
+## M07 — 有过生命周期
+
+**一句话：** 有过加入/列表/详情/再操作；到手移除想要；我的卡片编辑。
+
+**演示：** `想要→已有→不再拥有→有过 Tab→重新拥有/再次想要`
+
+| 故事 | 备注 |
+| --- | --- |
+| APP-PREV-001 … APP-PREV-004 | 有过全流 |
+| APP-BIND-002 | 我的卡片 |
+| APP-WANT-003 | 不再想要；到手移除 |
 | APP-CAT-002 | 已有/有过/想要角标 |
-| APP-SRCH-002 | 以图搜卡 UI + 消歧 |
-| APP-SET-001 | 系列总览 |
-| APP-PREV-001…004 | 有过加入/列表/详情/再操作 |
-| APP-BIND-002 | 我的卡片编辑 |
-| APP-WANT-003 | 不再想要；到手移除想要 |
+
+**必真：** TCGdex · DB（Agent/RAG 保持 M05–M06 已接通，本路径可不调用）。  
+**不做：** 以图搜、建议品相。
+
+---
+
+## M08 — 以图搜卡
+
+**一句话：** 上传卡图 → **真实** `image_search`（VL + MCP）→ 候选消歧 → 官方卡片。
+
+**演示：** `搜索页上传 → 候选网格 → 点选 → 官方卡片`
+
+| 故事 | 备注 |
+| --- | --- |
+| APP-SRCH-002 | UI + 消歧 |
+| AGT-VISION-001 | C1 |
+| （复用）AGT-MCP-001 | C2 |
+
+**必真：** Agent · DashScope Vision · TCGdex。  
+**不做：** 建议品相。
+
+---
+
+## M09 — 自定义图与建议品相
+
+**一句话：** 已有可上传自定义图；**真实**建议品相（可改）；**真实**有图估价。
+
+**演示：** `上传照片 → AI 建议品相（可改）→ 有图估价 → 保存`
+
+| 故事 | 备注 |
+| --- | --- |
 | APP-OWN-001（补） | 自定义图上传/替换/恢复官方图 |
-| APP-OWN-003/004 | 估价展示；上传后 AI 建议品相 |
-| APP-VAL-001 | 软等待 / 失败重试 / 无估值保存 |
-| APP-PRNT-003 | TCGdex en → Agent 译 UI locale |
+| APP-OWN-004 | 建议品相 UX |
+| AGT-COND-001 | C4 |
+| AGT-VAL-002 | 有图 C5 |
+
+**必真：** Agent · VL · RAG（估价）· TCGdex · DB。
+
+---
+
+## M10 — 增智与体验打磨
+
+**一句话：** 系列页、密码重置、DQ/PERF；**真实 prefetch**；卡册总价值改为估值合计；语料可扩展。
+
+**演示：**  
+`A. 打开官方卡片 → prefetch 不阻塞详情`  
+`B. 卡册总价值 = 估值之和`  
+`C. 系列浏览 / 重置密码 / 来源时间与分段体验`
+
+| 故事 | 备注 |
+| --- | --- |
+| APP-SET-001 | 系列总览 |
+| APP-ACCT-003 | 密码重置（真实邮件） |
 | APP-DQ-001 · APP-PERF-001 | 数据质量与性能体验 |
-
-**Agent**
-
-| ID | 摘要 |
-| --- | --- |
-| AGT-PRMPT-001 | 版本化 prompts |
-| AGT-VISION-001 · AGT-MCP-001 | C1 + C2（搜卡与估价锚点） |
-| AGT-COND-001 | C4 建议品相 |
-| AGT-VAL-001/002/003/004 | C5 估价（允许 `rag.unavailable`）与合规 |
-| AGT-TR-001 | C6 翻译 |
-
-**RAG**
-
-| ID | 摘要 |
-| --- | --- |
-| RAG-RET-002（行为） | 空检索 / 超时不拖垮 Agent 与 Web 详情 |
-
-### 2.5 明确不做（M2）
-
-- 生产级语料库、embedding 建索引、prefetch 热缓存（→ M3）
-- 卡册总价值强制改为「AI 估值合计」（M2 可继续官方价或「有估值则加总、否则占位」；**完整估值合计 → M3**）
-- Agent 异步队列（仅当 P95 证据不足时不做）
-
-### 2.6 工程里程碑（建议顺序）
-
-1. Agent：Task API + harness + prompts + stub LLM 契约测  
-2. `image_search` 端到端（Live opt-in + CI stub）  
-3. `suggest_condition` / `valuate`（MCP 锚；RAG 空）+ Web UX  
-4. `translate` + 官方卡片  
-5. 有过 / 角标 / 系列 / 密码重置 / DQ·PERF  
-
----
-
-## 3. MVP-3 — RAG 知识层 + 估价增智
-
-### 3.1 一句话
-
-**独立 RAG 服务** 上线语料与索引；浏览可 prefetch；估价/品相语境注入真实 C3；卡册总价值以估值为准（缺项不计）。
-
-### 3.2 闭环演示
-
-```text
-维护语料 → build-index → Agent valuate 引用 source_id 片段
-打开官方卡片 → Web 异步 prefetch（不阻塞）
-已有估价 → sources.mcp + sources.rag + llm 可区分
-卡册总价值 = 各副本估值之和（无估值不计）
-```
-
-### 3.3 各服务交付
-
-| 服务 | M3 形态 | 完成定义 |
-| --- | --- | --- |
-| **mypoke-web** | prefetch 客户端 + 估值合计 | BIND-001 总价值规则切换；详情 prefetch 火忘 |
-| **poketrade-agent** | C3 实装 | AGT-RAG-001；估价/可选品相语境带片段；假引用禁止 |
-| **poke-rag** | 完整知识服务 | CORP · IDX · RET-001 · RET-002；RAG DB；build-index |
-
-### 3.4 范围内故事
-
-| ID | 摘要 |
-| --- | --- |
-| RAG-CORP-001 | 版本化语料与元数据 |
-| RAG-IDX-001 | 切块、嵌入、索引构建 |
-| RAG-RET-001 | top-k + `source_id` |
-| RAG-RET-002 | 巩固空/超时降级 |
-| AGT-RAG-001 | Agent HTTP 注入片段 |
 | APP-BIND-001（规则升级） | 总价值 = 估值合计 USD |
+| RAG 扩展 + prefetch | 语料主题扩充；Web 异步真实 prefetch |
 
-### 3.5 明确不做（M3）
-
-- 自训模型、Feature Store、完整 Model Registry  
-- 实时全网爬虫 ingest  
-- 用户可见「知识库浏览器」  
-- 交易/支付  
-
-### 3.6 工程里程碑（建议顺序）
-
-1. 金标 fixture 语料 + corpus lint CI  
-2. build-index + retrieve 集成测（embedding stub → opt-in live）  
-3. Agent C3 接合 + 估价来源标注  
-4. Web prefetch  
-5. 估值合计 + Live eval 烟测（opt-in）  
+**不做（产品外）：** 自训模型、Feature Store、全网爬虫、交易/支付、知识库浏览器。
 
 ---
 
-## 4. 跨期依赖（简图）
+## 1. 依赖关系
 
 ```mermaid
 flowchart LR
-  M1[M1 Web 收藏]
-  M2[M2 生命周期 + Agent]
-  M3[M3 RAG 增智]
-  M1 --> M2
-  M2 --> M3
-  subgraph always [全程]
-    TCG[TCGdex]
-    DB[(App PostgreSQL)]
-    TOPO[三进程拓扑]
-  end
-  M1 --- TOPO
-  M2 --- AgentSvc[Agent 真实 task]
-  M3 --- RagSvc[RAG 真实索引]
+  M01[M01 浏览] --> M02[M02 账户]
+  M02 --> M03[M03 已有]
+  M02 --> M04[M04 想要]
+  M03 --> M05[M05 翻译]
+  M03 --> M06[M06 估价+RAG]
+  M04 --> M07[M07 有过]
+  M03 --> M07
+  M06 --> M07
+  M05 --> M08[M08 以图搜]
+  M06 --> M09[M09 建议品相]
+  M08 --> M09
+  M07 --> M10[M10 增智]
+  M09 --> M10
 ```
 
-| 依赖 | 说明 |
+| 规则 | 说明 |
 | --- | --- |
-| M2 → M1 | 需稳定官方卡片、已有编辑壳、登录回流 |
-| M3 → M2 | 需 Agent `valuate` / 错误码与 Web 估价 UX 已通 |
-| Agent → RAG | M2 允许空；M3 要求 RET-001 可用 |
+| 串行主链 | M01→M02→M03 建议严格顺序 |
+| M04 | 可与 M03 并行（皆依赖 M02） |
+| M05 / M06 | 皆依赖 M03；建议 M05 先于或并行 M06（Agent 基线） |
+| M07 | 依赖 M03+M04；估价展示非必须但建议 M06 已完成 |
+| M08 / M09 | 依赖 Agent；M09 依赖 M06 RAG |
+| M10 | 收尾；依赖收藏与估价基线 |
 
 ---
 
-## 5. 测试与 DoD（按期）
+## 2. 测试 vs 闭环验收
 
-| 期 | 测试重点（见 test-strategy） |
-| --- | --- |
-| M1 | Web 单测/集成/E2E 收藏闭环；Agent/RAG health 契约；客户端降级 |
-| M2 | Agent harness stub 测 + opt-in Live；Web E2E 以图/品相/估价（stub Agent 亦可） |
-| M3 | RAG corpus lint、索引 fixture、retrieve；Agent C3 接合；opt-in 召回 |
+| 活动 | stub/fixture | 宣称闭环完成 |
+| --- | --- | --- |
+| PR CI | 允许 | **否** |
+| **该期 MVP 闭环验收** | **禁止**冒充该期路径依赖 | 仅当 §0 + 该期演示通过 |
 
-每期结束前：对应 `*-ac.md` 场景可演示；`make up` 三服务齐；无浏览器直连 Agent/RAG。
+每期 DoD：
 
----
+- [ ] 该期演示路径依赖全部真实  
+- [ ] 对应 AC 可演示  
+- [ ] 进程拓扑符合该期约定  
+- [ ] 产品负责人确认：「该期功能闭环可用？」
 
-## 6. 与旧批次对照
-
-| 旧约定 | 新约定 |
-| --- | --- |
-| M1 收藏 / M2 生命周期无 Agent / M3 全 AI+RAG | **M1 同为收藏**，但强制三服务壳 |
-| M2「仍不接真实 Agent」 | **M2 接通 Agent**（以图、品相、估价、翻译） |
-| M3 一次上 Agent+RAG | **M3 专注 RAG + 估价增智**；Agent 主干已在 M2 |
+详见 [`test-strategy.md`](./test-strategy.md) §0。
 
 ---
 
-## 7. 修订记录
+## 3. 与旧三期对照
+
+| 旧三期 | 十期映射 |
+| --- | --- |
+| 旧 M1（收藏+译+估+RAG） | **M01–M06** |
+| 旧 M2（生命周期+Vision） | **M07–M09** |
+| 旧 M3（prefetch+合计） | **M10**（及 RAG 扩展） |
+
+闭环原则不变：**路径上用到的 LLM/API/Agent/RAG 必须真实**；粒度变细后，早期期次可不演示尚未排入的 AI/RAG。
+
+---
+
+## 4. 修订记录
 
 | 日期 | 说明 |
 | --- | --- |
-| 2026-08-09 | 按 ADR-006 重规划三期：M1 Web+壳 · M2 Agent · M3 RAG |
+| 2026-08-09 | 三期初版 → 闭环须真实依赖 |
+| 2026-08-09 | **改为十期** M01–M10；闭环按「路径所用依赖必真」缩放 |

@@ -3,9 +3,27 @@
 **状态：** 草案（2026-08-09）  
 **基线：** 本文件 **扩展** Cursor 规则 `common-test-strategy`（公共测试金字塔、质量清单、CI 默认 fixture-only）。冲突时取 **更严** 解释。  
 **架构：** WebApp · Agent · RAG 为 **三个独立服务**（[`ADR-006`](./adr/ADR-006-three-independent-services.md)）；测试按服务拆分包与契约。  
-**相关：** [`requirement.md`](./requirement.md) · [`architecture.md`](./architecture.md) · [`tech-spec.md`](./tech-spec.md) · [`ui-guideline.md`](./ui-guideline.md) · [`agent/agent-design.md`](./agent/agent-design.md) · [`rag/rag-design.md`](./rag/rag-design.md)
+**相关：** [`requirement.md`](./requirement.md) · [`architecture.md`](./architecture.md) · [`tech-spec.md`](./tech-spec.md) · [`mvp-plan.md`](./mvp-plan.md) · [`ui-guideline.md`](./ui-guideline.md) · [`agent/agent-design.md`](./agent/agent-design.md) · [`rag/rag-design.md`](./rag/rag-design.md)
 
 验收规格（Gherkin）：[`app/app-ac.md`](./app/app-ac.md) · [`agent/agent-ac.md`](./agent/agent-ac.md) · [`rag/rag-ac.md`](./rag/rag-ac.md)
+
+---
+
+## 0. MVP 功能闭环验收 vs CI（硬性分离）
+
+依据 [`mvp-plan.md`](./mvp-plan.md) §0（**十期** M01–M10）：
+
+| 活动 | stub / fixture / mock | 该期演示路径上的真实依赖 |
+| --- | --- | --- |
+| **PR / 日常 CI**（契约、单元、部分 E2E） | **允许**（确定性、控成本） | 不要求 |
+| **该期 MVP 功能闭环验收** | **禁止**冒充该期路径依赖 | **必须**（按该期：可能含 TCGdex / DB / LLM / Agent / RAG） |
+
+规则：
+
+1. **CI 绿 ≠ 闭环完成。**
+2. **闭环验收**只强制该期演示实际用到的依赖为真实（例：M01 仅 TCGdex；M05+ Agent/LLM；M06+ RAG）。不得用 stub 冒充已声明接通的能力。
+3. **运行时真实降级**允许；「从未接入」不允许。
+4. 建议按期 checklist / opt-in Live job，与默认 PR 门禁分开。
 
 ---
 
@@ -15,16 +33,16 @@
 | --- | --- |
 | 是否扩展 `common-test-strategy` | **是** |
 | 是否削弱金字塔 / 质量清单 | **否** |
-| 更严增量 | 见 §1.1 |
+| 更严增量 | 见 §1.1；**闭环验收严于**公共「CI fixture-only」 |
 
 ### 1.1 更严增量（相对公共基线）
 
-1. **AI 路径默认不打真实 LLM / 付费 API**：CI 主线用 fixture / 录制契约；Live 仅 opt-in job（§5、§7、§8）。
+1. **CI 主线**可用 fixture / 录制契约；**该期闭环验收**须对该期路径依赖 Live（§0）。
 2. **Agent 输出必须 schema 校验测试**：每个 task 的成功/失败 JSON 有契约测（Zod 或等价）。
 3. **RAG 检索必须可溯源断言**：返回含 `source_id` + `corpus_version`；禁止「编造知识库引用」的假成功。
 4. **i18n**：UI 断言优先 `role` / `data-testid` / message key；禁止把单一语言硬文案当唯一契约（locale 目录测除外）。
-5. **静态原型**：`specs/ui-mockup/` 可用 Playwright `file://` 或静态 server 做视觉/链路烟测；**不**替代 App 集成测试。
-6. **三服务隔离测**：Web / Agent / RAG 各有可独立运行的测试包；跨服务默认用 **HTTP stub / contract fixture**，禁止在单元测中「require 对方源码当库」掩盖进程边界。
+5. **静态原型**：`specs/ui-mockup/` 可用 Playwright `file://` 或静态 server 做视觉/链路烟测；**不**替代 App 集成测试，**更不**替代闭环验收。
+6. **三服务隔离测**：Web / Agent / RAG 各有可独立运行的测试包；跨服务 CI 可用 HTTP stub；闭环验收对路径内服务打真实对端。
 
 ---
 
@@ -290,7 +308,8 @@ RAG 测试目标是 **索引正确、检索可复现、失败可降级**——�
 | Agent finish schema / 错误映射 | 契约测全覆盖 |
 | RAG retriever 降级分支 | 必测 |
 
-功能 DoD 另见项目 `dod` 规则与 `common-test-strategy` 质量清单；AI 功能须同时满足 §6–§8 相关勾选。
+功能 DoD 另见项目 `dod` 规则与 `common-test-strategy` 质量清单；AI 功能须同时满足 §6–§8 相关勾选。  
+**MVP 期终：** 另满足 [`mvp-plan.md`](./mvp-plan.md) §0——真实 LLM/API/Agent/RAG 闭环验收；CI fixture 通过 **不能** 单独作为闭环完成证据。
 
 ---
 
@@ -298,8 +317,9 @@ RAG 测试目标是 **索引正确、检索可复现、失败可降级**——�
 
 | 反模式 | 正确做法 |
 | --- | --- |
-| PR 必打真实 LLM，模型一漂就红 | CI stub；Live 独立 |
-| 只写 E2E 覆盖估价 | 契约 + harness 单测为主 |
+| 用 stub/mock 宣称 MVP 功能闭环完成 | 闭环验收打真实 LLM/API/Agent/RAG（§0） |
+| PR 必打真实 LLM，模型一漂就红 | CI stub；闭环/Live 独立 job |
+| 只写 E2E 覆盖估价 | 契约 + harness 单测为主；闭环另跑 Live |
 | Mock 掉 schema 校验「永远成功」 | 校验逻辑真实执行 |
 | 用生产语料/用户图打 CI | fixture 包 |
 | 断言英文硬编码 UI 为唯一真相 | role / testid / i18n key |
@@ -318,5 +338,7 @@ RAG 测试目标是 **索引正确、检索可复现、失败可降级**——�
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-09 | §0 对齐十期 MVP：闭环按路径依赖必真 |
+| 2026-08-09 | 增加 §0：MVP 功能闭环验收与 CI fixture 硬性分离 |
 | 2026-08-09 | 对齐 ADR-006：三服务分测包与 HTTP stub 契约 |
 | 2026-08-09 | 初版：扩展 common-test-strategy；WebApp 金字塔；独立 Agent / RAG 自动化策略；CI fixture-only + opt-in Live |

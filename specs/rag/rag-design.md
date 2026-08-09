@@ -29,6 +29,7 @@
 - **与 TCGdex 分工** — 结构化卡数据与 USD 走 Web/Agent 的 MCP；RAG 只存 **语境知识**
 - **可追溯** — 每条 chunk 绑定 `source_id`；调用方不得将片段表述为官方事实
 - **可降级** — 失败/超时/空结果不阻断 Web 详情与副本保存
+- **闭环须真实** — MVP 期终验收禁止用固定空响应 / mock embedding 冒充 RAG 已接通（[`mvp-plan.md`](../mvp-plan.md) §0）；CI 契约测除外
 
 ---
 

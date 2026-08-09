@@ -17,8 +17,9 @@
 | 故障可降级 | Web / Agent / RAG / TCGdex / LLM 任一失败不得拖垮整站可浏览面 |
 | 时延可预期 | 软提示约 10s；组件就绪目标 ≤20s（见 tech-spec） |
 | 服务可独立演进 | 三服务独立进程、独立发布与扩缩（ADR-006） |
+| MVP 闭环须真实 | 十期交付；**该期路径所用** TCGdex / LLM / Agent / RAG 须真实，禁止 mock/stub 冒充（[`mvp-plan.md`](./mvp-plan.md) §0） |
 
-**明确不做（MVP 反模式规避）：** 自训视觉模型、完整 Model Registry / Feature Store 平台、分布式训练、实时全网爬虫 RAG、把 Agent/RAG 永久并回 Next 同进程。
+**明确不做（MVP 反模式规避）：** 自训视觉模型、完整 Model Registry / Feature Store 平台、分布式训练、实时全网爬虫 RAG、把 Agent/RAG 永久并回 Next 同进程、**用 stub/假数据宣称功能闭环完成**。
 
 ---
 
@@ -418,7 +419,8 @@ knowledge/corpus/       # RAG 语料（由 rag 服务 ingest）
 specs/                  # requirement / architecture / agent / rag / test-strategy
 ```
 
-本地：`make up` 应启动 **web + agent + rag**（+ Postgres）。单跑 Web 时 Agent/RAG 调用须明确失败降级，不得静默当成「已内嵌」。
+本地：`make up` 应启动 **web + agent + rag**（+ Postgres）。单跑 Web 时 Agent/RAG 调用须明确失败降级，不得静默当成「已内嵌」。  
+**MVP 功能闭环验收**须三服务均为真实实现（真实 LLM / TCGdex / embedding），见 [`mvp-plan.md`](./mvp-plan.md) §0。
 
 ---
 
@@ -440,7 +442,7 @@ specs/                  # requirement / architecture / agent / rag / test-strate
 ## 13. 相关文档
 
 - [`adr/ADR-006-three-independent-services.md`](./adr/ADR-006-three-independent-services.md) — 三服务决策
-- [`mvp-plan.md`](./mvp-plan.md) — 三期 MVP 实现规划
+- [`mvp-plan.md`](./mvp-plan.md) — 十期 MVP 实现规划
 - [`app/app-design.md`](./app/app-design.md) — WebApp 技术设计
 - [`agent/agent-design.md`](./agent/agent-design.md) · [`rag/rag-design.md`](./rag/rag-design.md)
 - [`test-strategy.md`](./test-strategy.md) — 分服务测试

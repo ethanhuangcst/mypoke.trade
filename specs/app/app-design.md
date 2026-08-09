@@ -373,9 +373,10 @@ condition.lp
 
 | 期 | Web 重点（见 mvp-plan） |
 | --- | --- |
-| **M1** | Auth、MCP 目录/搜/详情、已有/想要、i18n 壳、Agent/RAG **客户端 + 降级**、L0 性能预算 |
-| **M2** | 生命周期、真实 Agent 四 task、估值 UX、translate 接好 |
-| **M3** | prefetch 实装、卡册总价值改估值合计 |
+| **M01–M04** | 浏览、账户、已有、想要（真实 TCGdex/DB；L0 性能） |
+| **M05–M06** | **真实** `translate`；**真实** `valuate` + RAG |
+| **M07–M09** | 有过；**真实**以图搜；自定义图 + 建议品相 |
+| **M10** | prefetch、估值合计、系列/重置/DQ·PERF |
 
 ---
 
@@ -387,7 +388,7 @@ condition.lp
 - 官方卡片：Phase A 不依赖 Agent；translate 失败回退
 - i18n：key parity；默认 `zh-CN`；切换不丢 query
 - 性能：fixture 下 L0 选择器 ≤10s（E2E 预算可略放宽 CI 机器，但产品口径不变）
-- 契约：Agent/RAG HTTP stub；密钥不进响应
+- 契约 CI：Agent/RAG HTTP stub 可；**MVP 闭环验收**须真实对端（mvp-plan §0）；密钥不进响应
 
 ---
 

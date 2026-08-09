@@ -280,7 +280,7 @@ MyPoke.trade 是一款 AI 辅助的宝可梦卡（Pokémon TCG）收藏助手。
 
 ## poketrade-agent
 
-`poketrade-agent` 是 MyPoke.trade 的 **独立 Agent 服务**（与 WebApp、Poke-RAG 分进程部署，见 [`ADR-006`](./adr/ADR-006-three-independent-services.md)）：由模型借助工具完成读卡、目录定位、知识检索、品相建议、估价与翻译。WebApp 经 HTTP 调用；技术设计见 [`agent/agent-design.md`](./agent/agent-design.md)；架构见 [`architecture.md`](./architecture.md) §4.4；故事见 [`story-mapping.md`](./story-mapping.md) Agent 部分；**交付批次见 [`mvp-plan.md`](./mvp-plan.md)**（Agent 主干在 M2，C3/RAG 增智在 M3）。
+`poketrade-agent` 是 MyPoke.trade 的 **独立 Agent 服务**（与 WebApp、Poke-RAG 分进程部署，见 [`ADR-006`](./adr/ADR-006-three-independent-services.md)）：由模型借助工具完成读卡、目录定位、知识检索、品相建议、估价与翻译。WebApp 经 HTTP 调用；技术设计见 [`agent/agent-design.md`](./agent/agent-design.md)；架构见 [`architecture.md`](./architecture.md) §4.4；故事见 [`story-mapping.md`](./story-mapping.md) Agent 部分；**交付批次与闭环定义见 [`mvp-plan.md`](./mvp-plan.md)**（十期 M01–M10；**该期路径所用依赖必须真实**，禁止 mock/stub 冒充；翻译 M05、估价+RAG M06）。
 
 ### 目标
 
@@ -357,7 +357,7 @@ MyPoke.trade 是一款 AI 辅助的宝可梦卡（Pokémon TCG）收藏助手。
 
 ## Poke-RAG
 
-Poke-RAG（`poke-rag`）是 MyPoke.trade 自研的 **独立 RAG 服务**（与 WebApp、Agent 分进程，见 [`ADR-006`](./adr/ADR-006-three-independent-services.md)），提供版本化知识检索供智能体 **C3** 使用；主要支撑 **C5 估价**，并为 **C4** / **C6** 提供语境片段。WebApp 可异步 prefetch。技术设计见 [`rag/rag-design.md`](./rag/rag-design.md)。
+Poke-RAG（`poke-rag`）是 MyPoke.trade 自研的 **独立 RAG 服务**（与 WebApp、Agent 分进程，见 [`ADR-006`](./adr/ADR-006-three-independent-services.md)），提供版本化知识检索供智能体 **C3** 使用；主要支撑 **C5 估价**，并为 **C4** / **C6** 提供语境片段。WebApp 可异步 prefetch。技术设计见 [`rag/rag-design.md`](./rag/rag-design.md)。**MVP 功能闭环验收须接入真实 embedding/索引/retrieve**，禁止用空壳 stub 冒充已具备 RAG 能力（见 [`mvp-plan.md`](./mvp-plan.md) §0）。
 
 ### 目标
 

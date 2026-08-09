@@ -208,7 +208,8 @@ function run_agent(task, input, tools, limits):
 | TCGdex 结构化事实与 USD | **`tcgdex_*`（C2）**；不以 RAG 替代牌价 |
 | 翻译术语习惯 | Task prompt + 少量 glossary；不整本塞入 |
 
-原则：**可用、非强制**。RAG 空结果或超时 → 估价可降级为 MCP 锚 + LLM，并标记 `rag: unavailable`。
+原则：**可用、非强制**。RAG 空结果或超时 → 估价可降级为 MCP 锚 + LLM，并标记 `rag: unavailable`。  
+**MVP 闭环：** 须真实调用 poke-rag；禁止用 stub 检索冒充 C3 已接通（[`mvp-plan.md`](../mvp-plan.md) §0）。运行时真实空/超时降级仍合法。
 
 ---
 
@@ -313,7 +314,7 @@ sources: {
 - 长期会话自治 Agent、多 Agent 编排平台（除非日后上下文污染被迫拆分）
 - 将 Agent **重新嵌入** Next.js 同进程作为永久架构（违背 ADR-006）
 - 用 TCGdex `ja` 卡池替代 C6 翻译以规避 ID 问题
-- 在本文中规定 M1/M2/M3 或「先做哪条能力」（优先级属交付计划，不属本设计）
+- 在本文中规定 M01–M10 或「先做哪条能力」（优先级属 [`mvp-plan.md`](../mvp-plan.md)，不属本设计）
 
 ---
 
