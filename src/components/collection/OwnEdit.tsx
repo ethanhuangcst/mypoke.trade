@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CONDITION_CODES,
   CONDITION_LABEL_KEYS,
@@ -29,15 +29,33 @@ async function fetchCard(id: string): Promise<CardDetailDto> {
   return res.json();
 }
 
+type ValuationOk = {
+  ok: true;
+  value_usd: number;
+  currency: string;
+  summary: string;
+  sources: unknown;
+  disclaimer_key: string;
+};
+
 type Props = { cardId: string };
+
+const SOFT_WAIT_MS = 10_000;
 
 export function OwnEdit({ cardId }: Props) {
   const t = useTranslations();
+  const locale = useLocale();
   const router = useRouter();
   const [condition, setCondition] = useState<ConditionCode | null>(null);
   const [saving, setSaving] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [valuation, setValuation] = useState<ValuationOk | null>(null);
+  const [valuating, setValuating] = useState(false);
+  const [softWait, setSoftWait] = useState(false);
+  const [valuateErrorKey, setValuateErrorKey] = useState<string | null>(null);
+  const [retryUsed, setRetryUsed] = useState(false);
+  const requestSeq = useRef(0);
 
   const query = useQuery({
     queryKey: ["card", cardId],
@@ -58,6 +76,64 @@ export function OwnEdit({ cardId }: Props) {
     return () => document.removeEventListener("keydown", onKey);
   }, [dismissToBrowse, success]);
 
+  const runValuate = useCallback(
+    async (code: ConditionCode) => {
+      const seq = ++requestSeq.current;
+      setValuating(true);
+      setSoftWait(false);
+      setValuateErrorKey(null);
+      setValuation(null);
+      const softTimer = window.setTimeout(() => {
+        if (requestSeq.current === seq) setSoftWait(true);
+      }, SOFT_WAIT_MS);
+      try {
+        const res = await fetch("/api/agent/valuate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tcgdexCardId: cardId,
+            conditionCode: code,
+            locale,
+          }),
+        });
+        if (requestSeq.current !== seq) return;
+        if (!res.ok) {
+          const body = (await res.json().catch(() => ({}))) as {
+            message_key?: string;
+          };
+          setValuateErrorKey(
+            body.message_key ?? "error.agent.valuate_failed",
+          );
+          return;
+        }
+        const body = (await res.json()) as ValuationOk;
+        setValuation(body);
+      } catch {
+        if (requestSeq.current !== seq) return;
+        setValuateErrorKey("error.agent.valuate_failed");
+      } finally {
+        window.clearTimeout(softTimer);
+        if (requestSeq.current === seq) {
+          setValuating(false);
+          setSoftWait(false);
+        }
+      }
+    },
+    [cardId, locale],
+  );
+
+  function onSelectCondition(code: ConditionCode) {
+    setCondition(code);
+    setRetryUsed(false);
+    void runValuate(code);
+  }
+
+  function onRetryValuate() {
+    if (!condition || retryUsed || valuating) return;
+    setRetryUsed(true);
+    void runValuate(condition);
+  }
+
   async function onSave() {
     if (!condition || saving) return;
     setSaving(true);
@@ -70,6 +146,16 @@ export function OwnEdit({ cardId }: Props) {
           tcgdexCardId: cardId,
           status: "owned",
           conditionCode: condition,
+          ...(valuation
+            ? {
+                valuation: {
+                  valueUsd: valuation.value_usd,
+                  summary: valuation.summary,
+                  sources: valuation.sources,
+                  disclaimerKey: "agent.disclaimer.valuation" as const,
+                },
+              }
+            : {}),
         }),
       });
       if (!res.ok) {
@@ -116,6 +202,8 @@ export function OwnEdit({ cardId }: Props) {
   const card = query.data;
   const price = formatUsd(card.priceUsd);
   const cardHref = `/cards/${encodeURIComponent(cardId)}`;
+  const valueDisplay =
+    valuation != null ? formatUsd(valuation.value_usd) : null;
 
   return (
     <div className="own-edit-root" data-testid="own-edit">
@@ -225,7 +313,7 @@ export function OwnEdit({ cardId }: Props) {
                       data-code={code}
                       data-selected={selected ? "true" : "false"}
                       data-testid={`own-cond-${code}`}
-                      onClick={() => setCondition(code)}
+                      onClick={() => onSelectCondition(code)}
                     >
                       <span className="code">{code}</span>
                       <span className="sep">-</span>
@@ -236,6 +324,72 @@ export function OwnEdit({ cardId }: Props) {
                 })}
               </div>
             </section>
+
+            <div
+              className="card-panel-valuation"
+              role="status"
+              id="valuation-status"
+              data-testid="own-valuation-status"
+              aria-busy={valuating}
+            >
+              <p className="card-panel-valuation-text">
+                {!condition ? (
+                  <strong>{t("own.valuation.prompt")}</strong>
+                ) : valuating ? (
+                  <>
+                    <strong>
+                      {softWait
+                        ? t("own.valuation.stillWorking")
+                        : t("own.valuation.working")}
+                    </strong>
+                    <span> · {t("agent.disclaimer.valuation")}</span>
+                  </>
+                ) : valuation && valueDisplay ? (
+                  <>
+                    <strong data-testid="own-valuation-value">
+                      {t("own.valuation.result", { amount: valueDisplay })}
+                    </strong>
+                    <span> · {t("agent.disclaimer.valuation")}</span>
+                    {valuation.summary ? (
+                      <span className="card-panel-valuation-summary">
+                        {valuation.summary}
+                      </span>
+                    ) : null}
+                  </>
+                ) : valuateErrorKey ? (
+                  <>
+                    <strong>{t("own.valuation.failed")}</strong>
+                    <span>
+                      {" "}
+                      · {t(valuateErrorKey as "error.agent.valuate_failed")}
+                    </span>
+                    <span> · {t("own.valuation.saveWithout")}</span>
+                  </>
+                ) : (
+                  <strong>{t("own.valuation.prompt")}</strong>
+                )}
+              </p>
+              {valuating ? (
+                <div
+                  className="card-panel-valuation-progress"
+                  data-testid="own-valuation-progress"
+                  aria-hidden="true"
+                >
+                  <div className="card-panel-valuation-progress-bar" />
+                </div>
+              ) : null}
+            </div>
+            {valuateErrorKey && condition && !valuating ? (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                data-testid="own-valuate-retry"
+                disabled={retryUsed}
+                onClick={onRetryValuate}
+              >
+                {t("own.valuation.retry")}
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -250,7 +404,7 @@ export function OwnEdit({ cardId }: Props) {
             type="button"
             className="btn btn-primary"
             data-testid="own-save"
-            disabled={!condition || saving}
+            disabled={!condition || saving || valuating}
             onClick={() => void onSave()}
           >
             {saving ? t("own.saving") : t("own.save")}

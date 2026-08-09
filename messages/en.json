@@ -97,7 +97,22 @@
     "successTitle": "Added to your binder!",
     "successSub": "You can find it in My binder.",
     "successReturn": "Back to card",
-    "successBinder": "Go to binder"
+    "successBinder": "Go to binder",
+    "valuation": {
+      "prompt": "Choose a condition to start the estimate",
+      "working": "Estimating reference value…",
+      "stillWorking": "Still estimating — you can keep waiting or save without a value",
+      "result": "Reference · USD {amount}",
+      "failed": "Estimate unavailable",
+      "retry": "Retry estimate",
+      "saveWithout": "You can still save without a value"
+    }
+  },
+  "agent": {
+    "disclaimer": {
+      "valuation": "Non-official reference estimate",
+      "translation": "Non-official AI translation"
+    }
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -179,7 +194,8 @@
     "tcgdex_failed": "Card data is temporarily unavailable.",
     "invalid_request": "Invalid request.",
     "agent": {
-      "translate_failed": "Could not update the display language. English text is still shown."
+      "translate_failed": "Could not update the display language. English text is still shown.",
+      "valuate_failed": "Could not produce a reference estimate. You can retry once or save without a value."
     }
   },
   "common": {

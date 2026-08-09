@@ -149,7 +149,7 @@ Agent / RAG 错误映射为稳定 `error_code` + `message_key` + `retryable`；*
 
 | 模块 | 职责 | 主数据源 |
 | --- | --- | --- |
-| **Auth** | 注册/登录/会话/密码重置（Resend）；`returnUrl` 白名单 | App DB |
+| **Auth** | 注册/登录/会话/密码重置（Resend）；`returnUrl` 白名单；可选头像 ingest | App DB |
 | **Catalog** | 分段列表、筛选芯片、系列、官方卡片 Phase A | TCGdex MCP + 缓存 |
 | **Search** | 文字搜 → MCP；以图搜 → Agent | MCP / Agent |
 | **Collection** | 副本状态机、品相、自定义图、写 `valuations` | App DB；估价结果来自 Agent |
@@ -158,6 +158,17 @@ Agent / RAG 错误映射为稳定 `error_code` + `message_key` + `retryable`；*
 | **I18n** | locale negotiation；message catalog；错误 key | 本地 messages |
 
 状态机与数据模型见 [`architecture.md`](../architecture.md) §5–§6；本文不重复。
+
+### 4.1 注册头像（Auth）
+
+| 步骤 | 行为 |
+| --- | --- |
+| 校验 | 允许 `image/jpeg` · `image/png` · `image/webp` · `image/gif`；原始上传 ≤ **2 MiB** |
+| 处理 | `sharp`：EXIF 旋转 → 正方形 **cover 192×192** → **WebP**（q=80, effort=4）；动图只取首帧 |
+| 持久化 | `users.avatar_data`（`bytea`）+ `users.avatar_content_type`（`image/webp`）；`avatar_url` = `/api/auth/avatar/{userId}` |
+| 读取 | `GET /api/auth/avatar/{userId}` 仅从 App DB 返回字节；无本地头像目录 |
+
+见 [ADR-009](../adr/ADR-009-avatar-db-blob.md)。
 
 ---
 
@@ -168,7 +179,7 @@ Agent / RAG 错误映射为稳定 `error_code` + `message_key` + `retryable`；*
 | 层级 | 预算 | 含义 |
 | --- | --- | --- |
 | **L0 首响（硬目标）** | **≤ 10s** | 单次页面刷新 / 导航后，用户获得 **可用响应**：壳 + 该页关键数据块至少一块可交互（非空白转圈到超时） |
-| **L1 软提示** | ≈ 10s | 仍在等待的 **增强块**（翻译、估价、以图搜）展示「还需要更多时间」；请求继续 |
+| **L1 软提示** | ≈ 10s | 仍在等待的 **增强块**（翻译、估价、以图搜）展示「还需要更多时间」；请求继续；**估价进行中**：不定进度条 + 主保存禁用 |
 | **L2 就绪** | ≤ 20s | 该增强组件最终成功或明确失败；出站 HTTP 超时约 25s |
 | **禁止** | — | 另做一套 10s **硬掐断**导致 UI 仍显示进度却已失败；约 10s 静默降级却假装仍在实时生成 |
 

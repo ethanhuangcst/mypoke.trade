@@ -966,6 +966,73 @@ img.avatar,
   color: var(--ink);
 }
 
+.card-panel-valuation {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f6f8fb;
+  border: 1px solid rgba(0, 58, 112, 0.12);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.card-panel-valuation-text {
+  margin: 0;
+}
+
+.card-panel-valuation strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.card-panel-valuation-summary {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.card-panel-valuation-progress {
+  margin-top: 8px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(0, 58, 112, 0.12);
+  overflow: hidden;
+}
+
+.card-panel-valuation-progress-bar {
+  height: 100%;
+  width: 40%;
+  border-radius: 999px;
+  background: var(--poke-navy);
+  animation: valuation-progress-indeterminate 1.1s ease-in-out infinite;
+}
+
+@keyframes valuation-progress-indeterminate {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-panel-valuation-progress-bar {
+    animation: none;
+    width: 100%;
+    opacity: 0.45;
+  }
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.3);
+  cursor: not-allowed;
+}
+
 .card-panel-conditions [role="radiogroup"] {
   display: flex;
   flex-direction: column;

@@ -97,7 +97,22 @@
     "successTitle": "已加入我的卡册！",
     "successSub": "可在我的卡册里找到它。",
     "successReturn": "返回卡片详情",
-    "successBinder": "去看看卡册"
+    "successBinder": "去看看卡册",
+    "valuation": {
+      "prompt": "选择品相后开始估算",
+      "working": "正在估算参考价…",
+      "stillWorking": "仍在估算——可继续等待，或先无估值保存",
+      "result": "参考价 · USD {amount}",
+      "failed": "暂无法估价",
+      "retry": "重试估价",
+      "saveWithout": "仍可无估值保存"
+    }
+  },
+  "agent": {
+    "disclaimer": {
+      "valuation": "非官方参考估价",
+      "translation": "非官方 AI 译文"
+    }
   },
   "auth": {
     "loginTitle": "欢迎回来",
@@ -179,7 +194,8 @@
     "tcgdex_failed": "卡牌数据暂时不可用。",
     "invalid_request": "请求无效。",
     "agent": {
-      "translate_failed": "暂时无法更新显示语言，仍显示英文原文。"
+      "translate_failed": "暂时无法更新显示语言，仍显示英文原文。",
+      "valuate_failed": "暂时无法给出参考估价。可重试一次，或先无估值保存。"
     }
   },
   "common": {

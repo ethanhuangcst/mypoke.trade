@@ -192,6 +192,20 @@ Scenario: Successful registration
   Then an account is created
   And the visitor is signed in or prompted to sign in per product flow
 
+Scenario: Optional avatar is stored as processed bytes in App DB
+  Given the visitor is on the registration screen
+  When the visitor registers with a valid optional image upload
+  Then the server resizes the image to the avatar pixel budget (192×192 cover)
+  And encodes it as WebP before persistence
+  And the avatar bytes are stored on the user row in App Postgres (not on local disk)
+  And the account exposes a stable avatar URL that serves those bytes with content-type image/webp
+
+Scenario: Registration rejects invalid or oversized avatar
+  Given the visitor is on the registration screen
+  When the visitor submits an unsupported image type or an upload over the raw size limit
+  Then registration does not complete
+  And a visible validation message is shown via i18n key
+
 Scenario: Registration rejects invalid email
   Given the visitor is on the registration screen
   When the visitor submits an invalid email format
@@ -199,7 +213,8 @@ Scenario: Registration rejects invalid email
   And a visible validation message is shown via i18n key
 ```
 
-**原型：** `14-register.html`
+**原型：** `14-register.html`  
+**存储：** ADR-009（App DB `bytea` + WebP pipeline）
 
 ---
 
@@ -575,15 +590,23 @@ Scenario: Valuation appears after condition is set
   When valuation completes successfully
   Then a USD reference value and summary are shown
   And the value is labeled as non-official via i18n
+  And the summary text is in the active UI locale (not stuck in English when locale is zh-CN or ja)
+
+Scenario: Valuation in progress shows progress and disables save
+  Given the collector selected a condition and valuation is running
+  Then a visible progress indicator is shown in the valuation status area
+  And the primary "save to binder" control is disabled (grayed out)
+  And Cancel remains available
 
 Scenario: Valuation failure allows save without value
   Given valuation fails or times out
   When the collector saves the owned copy
   Then the copy is stored without a valuation
   And the UI shows retry guidance without blocking save
+  And the primary save control is enabled again
 ```
 
-**依赖：** Agent `valuate` · **原型：** `15-valuation-fail.html`
+**依赖：** Agent `valuate` · **原型：** `06-own-condition.html` · `15-valuation-fail.html`
 
 ---
 
@@ -818,19 +841,28 @@ Scenario: Selected grade is visually distinct
 ## APP-VAL-001 — 估值 UX
 
 ```gherkin
+Scenario: In-progress valuation shows indeterminate progress bar
+  Given valuation is in progress after condition selection
+  Then an indeterminate progress bar is visible in the valuation status area
+  And status copy uses i18n (e.g. own.valuation.working)
+  And the message does not use the word "Timeout"
+  And the primary save control stays disabled until valuation settles (success or failure)
+
 Scenario: Soft wait message during slow valuation
   Given valuation is in progress beyond the soft threshold
   Then a non-blocking i18n message indicates more time is needed
+  And the progress indicator remains visible
   And the message does not use the word "Timeout"
 
 Scenario: Explicit retry once after failure
   Given valuation failed with a retryable error
   When the collector chooses retry
   Then valuation runs once more explicitly
+  And during that retry the progress bar is shown and save is disabled again
   And the collector can still save without valuation afterward
 ```
 
-**原型：** `15-valuation-fail.html`
+**原型：** `06-own-condition.html` · `15-valuation-fail.html`
 
 ---
 

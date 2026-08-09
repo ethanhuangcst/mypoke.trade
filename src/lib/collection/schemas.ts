@@ -7,10 +7,18 @@ export const copyStatusSchema = z.enum([
   "wanted",
 ]);
 
+export const ownedValuationSchema = z.object({
+  valueUsd: z.number().nonnegative(),
+  summary: z.string().min(1),
+  sources: z.unknown(),
+  disclaimerKey: z.literal("agent.disclaimer.valuation").optional(),
+});
+
 export const createOwnedCopySchema = z.object({
   tcgdexCardId: z.string().trim().min(1).max(128),
   status: z.literal("owned"),
   conditionCode: conditionCodeSchema,
+  valuation: ownedValuationSchema.optional(),
 });
 
 export const createWantedCopySchema = z.object({

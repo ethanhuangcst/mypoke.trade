@@ -4,6 +4,8 @@ AI-assisted Pokémon TCG collection helper (no trading or payments).
 
 Product specs live under [`specs/`](./specs/) — start with [`requirement.md`](./specs/requirement.md), [`mvp-plan.md`](./specs/mvp-plan.md) (ten MVPs; closed-loop = real deps on that slice’s path; no mock/stub for acceptance), [`ui-guideline.md`](./specs/ui-guideline.md), Poke-RAG design [`specs/rag/rag-design.md`](./specs/rag/rag-design.md), and static mockups in [`specs/ui-mockup/`](./specs/ui-mockup/).
 
+Real-photo fixtures for image-search / condition Live checks: [`test-cards/`](./test-cards/) (14 JPEGs; see that folder’s README and [`specs/test-strategy.md`](./specs/test-strategy.md) §7.5.1). Not used by default CI.
+
 ### M01 (guest browse)
 
 **Status: Done** (2026-08-09). Guest browse against real TCGdex; print pools `en` / `zh-tw` / `ja` / `all`.

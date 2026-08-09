@@ -19,6 +19,9 @@ Product requirements live under `specs/requirement.md`. Architecture decisions l
 | [ui/control-chrome-locale.md](./ui/control-chrome-locale.md) | 语言三钮常显、控件 navy+pill、短影与原因区字阶 | 2026-08-09 |
 | [ops/local-db-env-precedence.md](./ops/local-db-env-precedence.md) | `.env` vs `.env.local` 与 Compose/远程库迁移对齐 | 2026-08-09 |
 | [ops/agent-local-translate.md](./ops/agent-local-translate.md) | M05：本地 agent 进程、env 拆分、translate 短路径与 smoke | 2026-08-09 |
+| [ops/rag-local-valuate.md](./ops/rag-local-valuate.md) | M06：RAG Postgres、corpus index、valuate 短路径与 smoke | 2026-08-09 |
+| [ops/avatar-db-blob.md](./ops/avatar-db-blob.md) | 头像：sharp 192 WebP → App DB bytea；无 `.data/avatars` | 2026-08-09 |
+| [testing/test-cards-pack.md](./testing/test-cards-pack.md) | `test-cards/` 14 张实拍：Live/手工；非默认 CI | 2026-08-09 |
 | [domain/condition-codes.md](./domain/condition-codes.md) | 品相稳定码 `NM|LP|MP|HP|DMG` vs i18n 长文案 | 2026-08-09 |
 | [ui/dismiss-to-browse-list.md](./ui/dismiss-to-browse-list.md) | 详情/加入已有关闭用 stash 列表 URL，禁用 history.back | 2026-08-09 |
 | [ui/want-one-click-add.md](./ui/want-one-click-add.md) | 想要一键加入、唯一约束与粉边成功流 | 2026-08-09 |

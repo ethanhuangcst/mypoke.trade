@@ -18,7 +18,7 @@ Produce a **non-official reference valuation in USD** for an **owned copy**, usi
 | `tcgdex_card_id` | yes | Printing ID (e.g. `base1-4`) |
 | `condition_code` | yes | User-final grade: `NM`, `LP`, `MP`, `HP`, or `DMG` |
 | `image_ref` | no | Custom copy photo |
-| `locale` | no | UI locale for summary tone (not for changing USD currency) |
+| `locale` | no | UI locale for **summary language** (`zh-CN` / `ja` / `en`). Currency stays USD. |
 | `corpus_version` | no | Poke-RAG index version hint |
 
 **Treat `condition_code` as a constant.** Your output must not instruct the UI to change it.
@@ -81,7 +81,7 @@ If step 2 returns no chunks or times out, continue with MCP + LLM and set `sourc
 | --- | --- | --- |
 | `value_usd` | yes | Non-negative number; USD only |
 | `currency` | yes | Always `"USD"` |
-| `summary` | yes | Brief, non-official explanation; no shop/platform official wording |
+| `summary` | yes | Brief, non-official explanation **in the UI `locale` language** (`zh-CN` → 简体中文, `ja` → 日本語, `en` → English); no shop/platform official wording; keep codes `NM`/`LP`/… and USD figures as-is |
 | `sources.mcp` | yes | Card id and anchor price metadata from `tcgdex_get_card` |
 | `sources.rag` | yes | List real `source_id`s from retrieval, or `{ "source_ids": [], "unavailable": true }` |
 | `sources.llm` | no | Short notes on adjustments |
@@ -95,6 +95,7 @@ If step 2 returns no chunks or times out, continue with MCP + LLM and set `sourc
 - Do **not** present the value as Pokémon Company, TCGplayer, or store official appraisal.
 - MCP price is an anchor for a reference grade (often NM/market baseline); explain condition adjustment in `summary` / `sources.llm`.
 - Blog or shop coefficient excerpts in RAG are **non-binding** context only.
+- **`summary` (and optional `sources.llm.notes`) MUST be in the request `locale` language.** Do not leave English prose when `locale` is `zh-CN` or `ja`.
 
 ### Degradation
 

@@ -8,10 +8,43 @@
   var badge = document.getElementById("ai-suggest-badge");
   var loading = document.getElementById("cond-loading");
   var valuation = document.getElementById("valuation-status");
+  var valuationText = valuation
+    ? valuation.querySelector(".card-panel-valuation-text")
+    : null;
+  var valuationProgress = document.getElementById("valuation-progress");
+  var ownSave = document.getElementById("own-save");
   var officialSrc = "https://assets.tcgdex.net/en/base/base1/4/high.webp";
   var objectUrl = null;
   var suggestTimer = null;
+  var valuateTimer = null;
   if (!photo || !img) return;
+
+  function setSaveDisabled(disabled) {
+    if (!ownSave) return;
+    if (disabled) {
+      ownSave.setAttribute("aria-disabled", "true");
+      ownSave.classList.add("is-disabled");
+    } else {
+      ownSave.setAttribute("aria-disabled", "false");
+      ownSave.classList.remove("is-disabled");
+    }
+  }
+
+  function setValuationProgress(on) {
+    if (!valuationProgress) return;
+    if (on) {
+      valuationProgress.removeAttribute("hidden");
+      valuationProgress.setAttribute("aria-hidden", "false");
+    } else {
+      valuationProgress.setAttribute("hidden", "");
+      valuationProgress.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function setValuationHtml(html) {
+    if (valuationText) valuationText.innerHTML = html;
+    else if (valuation) valuation.innerHTML = html;
+  }
 
   function selectCondition(code, fromAi) {
     document.querySelectorAll(".own-cond-row").forEach(function (b) {
@@ -39,27 +72,37 @@
     if (loading) loading.setAttribute("hidden", "");
   }
 
+  function runValuateDemo() {
+    if (valuateTimer) clearTimeout(valuateTimer);
+    setValuationHtml("<strong>正在估算参考价…</strong> · 非官方参考估价");
+    setValuationProgress(true);
+    setSaveDisabled(true);
+    valuateTimer = setTimeout(function () {
+      setValuationProgress(false);
+      setSaveDisabled(false);
+      setValuationHtml(
+        "<strong>参考估值约 USD 340.00</strong> · 基于你确认的品相 · 非官方估价"
+      );
+    }, 1400);
+  }
+
   function runAiSuggestDemo() {
     if (suggestTimer) clearTimeout(suggestTimer);
     if (loading) loading.removeAttribute("hidden");
     if (badge) badge.setAttribute("hidden", "");
-    if (valuation) {
-      valuation.innerHTML =
-        "<strong>正在甄别品相…</strong> 随后估算参考价值 · 非官方";
-    }
+    setValuationHtml("<strong>正在甄别品相…</strong> 随后估算参考价值 · 非官方");
+    setValuationProgress(true);
+    setSaveDisabled(true);
     suggestTimer = setTimeout(function () {
       if (loading) loading.setAttribute("hidden", "");
-      // Demo: suggest LP after “upload”
       selectCondition("lightly_played", true);
-      if (valuation) {
-        valuation.innerHTML =
-          "<strong>参考估值约 USD 340.00</strong> · 基于你确认的品相 · 非官方估价";
-      }
+      runValuateDemo();
     }, 900);
   }
 
   function setOfficial() {
     if (suggestTimer) clearTimeout(suggestTimer);
+    if (valuateTimer) clearTimeout(valuateTimer);
     if (objectUrl) {
       URL.revokeObjectURL(objectUrl);
       objectUrl = null;
@@ -73,9 +116,9 @@
     document.querySelectorAll(".own-cond-row").forEach(function (b) {
       b.removeAttribute("data-selected");
     });
-    if (valuation) {
-      valuation.innerHTML = "<strong>选择品相后开始估算</strong> · 非官方估价";
-    }
+    setValuationProgress(false);
+    setSaveDisabled(true);
+    setValuationHtml("<strong>选择品相后开始估算</strong> · 非官方估价");
   }
 
   function setCustomFromFile(file) {
@@ -96,7 +139,6 @@
       objectUrl = null;
     }
     photo.setAttribute("data-photo-state", "custom");
-    // Solid placeholder so demo works offline
     img.src =
       "data:image/svg+xml," +
       encodeURIComponent(
@@ -129,12 +171,20 @@
   document.querySelectorAll(".own-cond-row").forEach(function (btn) {
     btn.addEventListener("click", function () {
       selectCondition(btn.getAttribute("data-code"), false);
-      if (valuation && photo.getAttribute("data-photo-state") === "custom") {
-        valuation.innerHTML =
-          "<strong>参考估值将按你修改后的品相更新</strong> · 非官方估价";
-      }
+      runValuateDemo();
     });
   });
+
+  if (ownSave) {
+    ownSave.addEventListener("click", function (e) {
+      if (ownSave.getAttribute("aria-disabled") === "true") {
+        e.preventDefault();
+      }
+    });
+  }
+
+  // Initial: no condition → save disabled
+  setSaveDisabled(true);
 
   // Deep-link: 06-own-condition.html?demo=upload
   if (/[?&]demo=upload\b/.test(location.search)) {

@@ -15,6 +15,20 @@
       "when": 1786269612582,
       "tag": "0001_fixed_skullbuster",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1786276028776,
+      "tag": "0002_amusing_bedlam",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1786277600259,
+      "tag": "0003_avatar_db_blob",
+      "breakpoints": true
     }
   ]
 }

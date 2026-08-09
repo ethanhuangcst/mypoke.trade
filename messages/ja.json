@@ -97,7 +97,22 @@
     "successTitle": "バインダーに追加しました！",
     "successSub": "マイバインダーで確認できます。",
     "successReturn": "カードに戻る",
-    "successBinder": "バインダーを見る"
+    "successBinder": "バインダーを見る",
+    "valuation": {
+      "prompt": "状態を選ぶと見積もりを開始します",
+      "working": "参考価格を推定中…",
+      "stillWorking": "推定継続中——待つことも、見積もりなしで保存もできます",
+      "result": "参考 · USD {amount}",
+      "failed": "見積もり不可",
+      "retry": "見積もりを再試行",
+      "saveWithout": "見積もりなしでも保存できます"
+    }
+  },
+  "agent": {
+    "disclaimer": {
+      "valuation": "非公式の参考見積もり",
+      "translation": "非公式 AI 翻訳"
+    }
   },
   "auth": {
     "loginTitle": "おかえりなさい",
@@ -179,7 +194,8 @@
     "tcgdex_failed": "カードデータは一時的に利用できません。",
     "invalid_request": "無効なリクエストです。",
     "agent": {
-      "translate_failed": "表示言語を更新できませんでした。英語の原文を表示しています。"
+      "translate_failed": "表示言語を更新できませんでした。英語の原文を表示しています。",
+      "valuate_failed": "参考見積もりを作成できませんでした。再試行するか、見積もりなしで保存できます。"
     }
   },
   "common": {

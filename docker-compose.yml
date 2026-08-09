@@ -17,5 +17,26 @@ services:
       timeout: 5s
       retries: 10
 
+  # Poke-RAG vector DB (ADR-006) — separate from App Postgres
+  postgres-rag:
+    image: pgvector/pgvector:pg16
+    container_name: mypoke-postgres-rag
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: mypoke
+      POSTGRES_PASSWORD: mypoke
+      POSTGRES_DB: mypoke_rag
+    volumes:
+      - mypoke_rag_pg_data:/var/lib/postgresql/data
+      - ./apps/rag/sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mypoke -d mypoke_rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   mypoke_pg_data:
+  mypoke_rag_pg_data:

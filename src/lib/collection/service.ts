@@ -3,7 +3,7 @@ import { getCard } from "@/lib/tcgdex/client";
 import { parsePrintLangFilter } from "@/lib/tcgdex/langs";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
 import { getDb } from "@/lib/db/client";
-import { cardCopies, type CardCopyRow } from "@/lib/db/schema";
+import { cardCopies, valuations, type CardCopyRow } from "@/lib/db/schema";
 import type { ConditionCode } from "./conditions";
 import { filterEnrichedCopies } from "./filter-copies";
 import type {
@@ -88,6 +88,21 @@ export async function createOwnedCopy(
     .returning();
   if (!row) {
     throw new Error("INSERT_COPY_FAILED");
+  }
+  if (input.valuation) {
+    try {
+      await db.insert(valuations).values({
+        copyId: row.id,
+        amountUsd: input.valuation.valueUsd,
+        currency: "USD",
+        summary: input.valuation.summary,
+        sourcesJson: input.valuation.sources as object,
+        status: "ok",
+      });
+    } catch (err) {
+      // Copy is already saved; valuation persistence must not block owned create.
+      console.error("[collection] valuation insert failed", err);
+    }
   }
   return toCopyDto(row);
 }

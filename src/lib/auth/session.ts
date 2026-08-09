@@ -9,7 +9,12 @@ import type { PublicUser } from "./types";
 
 export type { PublicUser } from "./types";
 
-export function toPublicUser(user: UserRow): PublicUser {
+export type PublicUserSource = Pick<
+  UserRow,
+  "id" | "email" | "displayName" | "avatarUrl" | "experienceLevel"
+>;
+
+export function toPublicUser(user: PublicUserSource): PublicUser {
   return {
     id: user.id,
     email: user.email,
@@ -84,13 +89,19 @@ export async function resolveSessionUser(
   const tokenHash = hashSessionToken(token);
   const now = new Date();
   const rows = await db
-    .select({ user: users })
+    .select({
+      id: users.id,
+      email: users.email,
+      displayName: users.displayName,
+      avatarUrl: users.avatarUrl,
+      experienceLevel: users.experienceLevel,
+    })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))
     .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, now)))
     .limit(1);
   const row = rows[0];
-  return row ? toPublicUser(row.user) : null;
+  return row ? toPublicUser(row) : null;
 }
 
 export async function getSessionUser(): Promise<PublicUser | null> {

@@ -86,9 +86,19 @@
                 </div>
 
                 <div class="card-panel-edit-row">
-                  <p class="card-panel-valuation" role="status" id="valuation-status">
-                    <strong>选择品相后开始估算</strong> · 非官方估价
-                  </p>
+                  <div class="card-panel-valuation" role="status" id="valuation-status">
+                    <p class="card-panel-valuation-text">
+                      <strong>选择品相后开始估算</strong> · 非官方估价
+                    </p>
+                    <div
+                      class="card-panel-valuation-progress"
+                      id="valuation-progress"
+                      hidden
+                      aria-hidden="true"
+                    >
+                      <div class="card-panel-valuation-progress-bar" aria-hidden="true"></div>
+                    </div>
+                  </div>
                   <section class="card-panel-conditions" aria-labelledby="cond-title">
                     <div class="own-cond-head">
                       <h4 id="cond-title">品相</h4>
@@ -117,7 +127,13 @@
               </div>
 
               <footer class="card-panel-actions">
-                <a class="btn btn-primary" href="07-success.html?return=05-print-detail.html">保存到我的卡册</a>
+                <a
+                  class="btn btn-primary"
+                  id="own-save"
+                  href="07-success.html?return=05-print-detail.html"
+                  aria-disabled="false"
+                  >保存到我的卡册</a
+                >
                 <button type="button" class="btn btn-secondary" onclick="location.href='01-catalog.html'">取消</button>
               </footer>
             </div>

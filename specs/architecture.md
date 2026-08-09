@@ -305,7 +305,11 @@ stateDiagram-v2
 
 ```text
 users
-  id, email, password_hash, display_name, avatar_url, experience_level, locales...
+  id, email, password_hash, display_name
+  avatar_url          -- stable serve path `/api/auth/avatar/{id}` when blob present; else null
+  avatar_data         -- bytea; processed WebP bytes (ADR-009); null if no photo
+  avatar_content_type -- e.g. image/webp when avatar_data set
+  experience_level, preferred_locale, ...
 
 sessions / password_reset_tokens
   ...

@@ -17,7 +17,10 @@
     "smoke:m03": "tsx scripts/smoke-m03.ts",
     "smoke:m04": "tsx scripts/smoke-m04.ts",
     "smoke:m05": "tsx scripts/smoke-m05.ts",
+    "smoke:m06": "tsx scripts/smoke-m06.ts",
     "agent": "tsx apps/agent/src/server.ts",
+    "rag": "tsx apps/rag/src/server.ts",
+    "rag:index": "tsx scripts/rag/build-index.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push"
@@ -35,6 +38,7 @@
     "react-dom": "19.2.4",
     "react-hook-form": "7.80.0",
     "resend": "^6.0.2",
+    "sharp": "^0.35.3",
     "zod": "4.4.3",
     "zustand": "5.0.14"
   },

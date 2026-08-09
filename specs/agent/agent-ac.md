@@ -144,6 +144,13 @@ Scenario: Agent does not change user condition in output
   Given user-final condition_code "MP"
   When valuate completes
   Then the result does not instruct the UI to change condition to another grade
+
+Scenario: Valuation summary matches UI locale
+  Given locale "zh-CN" (or "ja") on the valuate request
+  When finish_valuation succeeds
+  Then summary is written in that UI locale (Simplified Chinese / Japanese)
+  And condition codes (NM|LP|MP|HP|DMG) and USD amounts remain untranslated tokens
+  And locale "en" keeps an English summary
 ```
 
 ---

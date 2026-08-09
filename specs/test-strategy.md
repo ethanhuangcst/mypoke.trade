@@ -206,12 +206,22 @@ Agent 测试目标是 **契约正确、边界不破、可降级**——不是在
 - UI 只断言：加载态、成功壳 CTA、失败可重试、无假价格。
 - Live 认卡/估价质量进 **eval 集**（§7.6），不进默认 E2E。
 
+### 7.5.1 真实卡图测试包（`test-cards/`）
+
+仓库根目录 [`test-cards/`](../test-cards/) 含 **14** 张实拍宝可梦卡照片（`IMG_4420.JPG`–`IMG_4433.JPG`，iPhone JPEG，约 3–4 MiB / 张）。清单与用法见 [`test-cards/README.md`](../test-cards/README.md)。
+
+| 用途 | 是否默认 CI |
+| --- | --- |
+| 手工：以图搜 / 自定义图品相与有图估价 | 否 |
+| Opt-in Live / Vision·Condition smoke（§7.6） | 否（单独 job 或本机） |
+| Vitest / 默认 Playwright 契约 | **否**（继续 stub `image_ref`） |
+
 ### 7.6 Opt-in Eval（质量，非 PR 默认）
 
 | 套件 | 输入 | 指标（示例） |
 | --- | --- | --- |
-| Vision smoke | 金标卡图 N 张 | 线索含期望 name/number 比例 |
-| Condition smoke | 金标品相图 | 建议档与标签一致率（允许邻档策略另定） |
+| Vision smoke | [`test-cards/`](../test-cards/) 实拍（及后续金标标注） | 线索含期望 name/number 比例 |
+| Condition smoke | 同上或金标品相图 | 建议档与标签一致率（允许邻档策略另定） |
 | Valuation smoke | 固定 card_id + condition | schema 合法；相对 MCP 锚的合理区间（宽边界） |
 | Latency | 各 task | P95 对照 tech-spec ≤20s 就绪目标 |
 
@@ -340,6 +350,7 @@ RAG 测试目标是 **索引正确、检索可复现、失败可降级**——�
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-09 | §7.5.1：登记 `test-cards/` 14 张实拍卡图（Live/手工；非默认 CI） |
 | 2026-08-09 | §0 对齐十期 MVP：闭环按路径依赖必真 |
 | 2026-08-09 | 增加 §0：MVP 功能闭环验收与 CI fixture 硬性分离 |
 | 2026-08-09 | 对齐 ADR-006：三服务分测包与 HTTP stub 契约 |

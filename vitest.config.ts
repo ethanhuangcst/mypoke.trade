@@ -10,6 +10,7 @@ export default defineConfig({
     include: [
       "src/**/*.{test,spec}.{ts,tsx}",
       "apps/agent/**/*.{test,spec}.{ts,tsx}",
+      "apps/rag/**/*.{test,spec}.{ts,tsx}",
     ],
     coverage: {
       provider: "v8",

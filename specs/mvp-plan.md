@@ -45,12 +45,14 @@
 | **M03** | 已有收藏 | 手选品相收进已有并在卡册看见 | TCGdex · DB | **Done** |
 | **M04** | 想要清单 | 加入想要并在想要列表看见 | TCGdex · DB | **Done** |
 | **M05** | 卡片翻译 | 官方卡片经真实 Agent 译为 UI locale | TCGdex · Agent · LLM | **Done** |
-| **M06** | 估价与 RAG | 已有触发真实估价（MCP + LLM + RAG） | TCGdex · Agent · LLM · RAG · DB | ToDo |
+| **M06** | 估价与 RAG | 已有触发真实估价（MCP + LLM + RAG） | TCGdex · Agent · LLM · RAG · DB | **Done** |
 | **M07** | 有过生命周期 | 有过记录与状态机闭环 | TCGdex · DB | ToDo |
 | **M08** | 以图搜卡 | 上传照片 → 真实认卡候选 → 官方卡片 | TCGdex · Agent · LLM(VL) | ToDo |
 | **M09** | 建议品相 | 自定义图 → 真实建议品相 → 有图估价 | TCGdex · Agent · LLM(VL) · RAG · DB | ToDo |
 | **M10** | 增智与体验 | prefetch、估值合计、系列/角标/重置/DQ·PERF | 上表按路径；RAG prefetch 必真 | ToDo |
 | **M11** | AI 市价补全（未来） | TCGdex 无 USD 挂牌时，Agent+RAG 给出参考市价并标明 AI | TCGdex · Agent · LLM · RAG | Future |
+
+† Ready = 实现与验收脚本已绿，待产品负责人确认闭环后改 Done。
 
 ```text
 M01 浏览 → M02 账户 → M03 已有 → M04 想要
@@ -201,19 +203,32 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 ## M06 — 无图估价与 RAG 基线
 
+**状态：Done**（2026-08-09）
+
 **一句话：** 已有流程触发 **真实估价**（用户品相 + TCGdex + **真实 RAG retrieve** + LLM）；可失败重试/无估值保存。
 
-**演示：** `已有保存品相 → 估价进行中/结果或失败 → 仍可保存副本`
+**演示：** `已有 → 选手选品相 → 估价进行中/结果或失败 → 仍可保存副本`
 
-| 故事 | 备注 |
-| --- | --- |
-| APP-OWN-003 · APP-VAL-001 | Web 估价 UX |
-| AGT-VAL-001 · AGT-VAL-003 · AGT-VAL-004 | 无图估价、错误、免责 |
-| AGT-MCP-001 · AGT-RAG-001 | C2 · C3 |
-| RAG-CORP-001 · RAG-IDX-001 · RAG-RET-001 · RAG-RET-002 | 最小语料、真实 embedding、retrieve、降级 |
+| 故事 | 备注 | 状态 |
+| --- | --- | --- |
+| APP-OWN-003 · APP-VAL-001 | OwnEdit 估价 UX | Done |
+| AGT-VAL-001 · AGT-VAL-003 · AGT-VAL-004 | Agent `valuate` 短路径 | Done |
+| AGT-MCP-001 · AGT-RAG-001 | TCGdex HTTP + poke-rag | Done |
+| RAG-CORP-001 · RAG-IDX-001 · RAG-RET-001 · RAG-RET-002 | corpus + embed + retrieve | Done |
 
 **必真：** Agent · LLM · RAG（语料+索引+retrieve）· TCGdex · DB。  
 **不做：** 有图估价、prefetch、估值合计规则。
+
+**闭环 DoD（本期待勾）：**
+
+- [x] 演示路径依赖真实（Agent + DashScope Chat/Embed + RAG pgvector + TCGdex + App DB）
+- [x] 对应 AC 可演示（估价结果/失败重试/无估值保存/免责；summary 跟 UI locale）
+- [x] 进程拓扑符合约定（`make up` = App Postgres + RAG Postgres + Web + Agent + RAG）
+- [x] 产品负责人确认闭环可用
+
+**验收：** `npm run smoke:m06` · `e2e/m06-valuate.spec.ts`
+
+**知识：** [`ops/rag-local-valuate.md`](./knowledge/ops/rag-local-valuate.md)
 
 ---
 
@@ -391,6 +406,8 @@ flowchart LR
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-09 | **M06 标记 Done**；产品负责人确认闭环；summary locale + translate 兜底 |
+| 2026-08-09 | **M06 Ready†**：poke-rag + valuate + OwnEdit；待产品确认闭环 |
 | 2026-08-09 | **M05 标记 Done**；产品负责人确认闭环；knowledge `ops/agent-local-translate` |
 | 2026-08-09 | **M02 标记 Done**；产品负责人确认闭环；ADR-008 |
 | 2026-08-09 | **M01 标记 Done**；总览加状态列；ADR-007 |
