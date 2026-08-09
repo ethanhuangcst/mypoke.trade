@@ -8,43 +8,7 @@
     <link rel="stylesheet" href="assets/card-panel.css" />
   </head>
   <body>
-    <div class="proto-shell">
-      <aside class="proto-nav">
-        <h1>UI Mockup</h1>
-        <p class="meta"><a href="index.html">← 索引</a></p>
-        <div class="group">目录</div>
-        <a href="01-catalog.html">01 官方全集 · 登录</a>
-        <a href="02-catalog-guest.html">02 官方全集 · 访客</a>
-        <a href="03-search.html">03 搜索</a>
-        <a href="04-set.html">04 系列总览</a>
-        <div class="group">详情 / 收藏</div>
-        <a href="05-print-detail.html" aria-current="page">05 官方卡片</a>
-        <a href="06-own-condition.html">06 已有 · 品相</a>
-        <a href="07-success.html">07 烟花成功</a>
-        <a href="08-binder.html">08 我的卡册</a>
-        <a href="09-binder-previous.html">09 有过的卡</a>
-        <a href="10-copy-detail.html">10 我的卡片</a>
-        <a href="11-want.html">11 想要的卡</a>
-        <a href="12-want-empty.html">12 想要空态</a>
-        <div class="group">账户</div>
-        <a href="13-login.html">13 登录</a>
-        <a href="14-register.html">14 注册</a>
-        <a href="15-valuation-fail.html">15 估值失败</a>
-      </aside>
-
-      <div class="proto-stage">
-        <div class="screen-label">
-          <strong>官方卡片 · TCGdex EN → AI 翻译</strong>
-          <span>最右语言三钮常显 · 无译文角标 / 无原文展开</span>
-          <div class="story-tags">
-            <code>APP-PRNT-001</code>
-            <code>APP-PRNT-003</code>
-            <code>AGT-TR-001</code>
-            <code>APP-I18N-001</code>
-          </div>
-        </div>
-
-        <div class="screen-frame">
+    <div class="screen-frame">
           <header class="app-header">
             <div class="app-header-top">
               <a class="brand" href="01-catalog.html"><img class="brand-logo" src="assets/pokemon-logo.svg" width="148" height="54" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></a>
@@ -118,16 +82,13 @@
               </div>
 
               <footer class="card-panel-actions card-panel-actions--collect">
-                <a class="btn btn-owned" href="06-own-condition.html" data-print-i18n="owned">已有</a>
-                <a class="btn btn-history" href="16-previous-detail.html?mode=create" data-print-i18n="history">有过</a>
-                <button type="button" class="btn btn-wish" data-print-i18n="wish">想要</button>
+                <a class="btn btn-owned" href="06-own-condition.html">已有</a>
+                <a class="btn btn-history" href="16-previous-detail.html?mode=create">有过</a>
+                <a class="btn btn-wish" href="07-success.html?flow=want&amp;return=05-print-detail.html">想要</a>
               </footer>
             </div>
           </div>
         </div>
-      </div>
-    </div>
     <script src="assets/locale-demo.js"></script>
-    <script src="assets/print-translate-demo.js"></script>
   </body>
 </html>

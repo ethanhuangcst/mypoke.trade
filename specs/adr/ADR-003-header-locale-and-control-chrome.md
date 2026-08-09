@@ -24,7 +24,7 @@ Accepted
    - `--shadow-control`：浅蓝短影（禁止 6–8px 厚底块影）
 4. 卡牌瓦片保留 `--radius-lg` 与 `--shadow-card`，**不**强制 pill（控件与内容卡分层）。
 
-细则与 DoD 自检见 `ui-guideline.md` §2.3 / §4.3 / §4.4；验收见 `acceptance/APP-I18N-001.md`。
+细则与 DoD 自检见 `ui-guideline.md` §2.3 / §4.3 / §4.4；验收见 [`app/app-ac.md`](../app/app-ac.md) · APP-I18N-001。
 
 ## Rationale
 

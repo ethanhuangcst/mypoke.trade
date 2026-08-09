@@ -9,49 +9,7 @@
     <link rel="stylesheet" href="assets/own-edit.css" />
   </head>
   <body>
-    <div class="proto-shell">
-      <aside class="proto-nav">
-        <h1>UI Mockup</h1>
-        <p class="meta"><a href="index.html">← 索引</a></p>
-        <div class="group">目录</div>
-        <a href="01-catalog.html">01 官方全集 · 登录</a>
-        <a href="02-catalog-guest.html">02 官方全集 · 访客</a>
-        <a href="03-search.html">03 搜索</a>
-        <a href="04-set.html">04 系列总览</a>
-        <div class="group">详情 / 收藏</div>
-        <a href="05-print-detail.html">05 官方卡片</a>
-        <a href="06-own-condition.html" aria-current="page">06 已有 · 品相</a>
-        <a href="07-success.html">07 烟花成功</a>
-        <a href="08-binder.html">08 我的卡册</a>
-        <a href="09-binder-previous.html">09 有过的卡</a>
-        <a href="10-copy-detail.html">10 我的卡片</a>
-        <a href="11-want.html">11 想要的卡</a>
-        <a href="12-want-empty.html">12 想要空态</a>
-        <div class="group">账户</div>
-        <a href="13-login.html">13 登录</a>
-        <a href="14-register.html">14 注册</a>
-        <a href="15-valuation-fail.html">15 估值失败</a>
-      </aside>
-
-      <div class="proto-stage">
-        <div class="screen-label">
-          <strong>已有 · 品相编辑</strong>
-          <span>上传成功 → AI 品相甄别提示 · 可改预填</span>
-          <div class="story-tags">
-            <code>APP-OWN-001</code>
-            <code>APP-OWN-004</code>
-            <code>AGT-COND-001</code>
-            <code>APP-COND-001</code>
-          </div>
-          <p class="meta" style="margin: 0.4rem 0 0; font-size: 0.75rem">
-            点击「上传卡片照片」选图，或
-            <button type="button" id="btn-demo-upload" class="btn btn-secondary" style="padding: 0.2rem 0.55rem; font-size: 0.72rem">
-              演示：模拟上传成功
-            </button>
-          </p>
-        </div>
-
-        <div class="screen-frame">
+    <div class="screen-frame">
           <header class="app-header">
             <div class="app-header-top">
               <a class="brand" href="01-catalog.html"><img class="brand-logo" src="assets/pokemon-logo.svg" width="148" height="54" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></a>
@@ -158,15 +116,12 @@
               </div>
 
               <footer class="card-panel-actions">
-                <a class="btn btn-primary" href="07-success.html">保存到我的卡册</a>
+                <a class="btn btn-primary" href="07-success.html?return=05-print-detail.html">保存到我的卡册</a>
                 <button type="button" class="btn btn-secondary" onclick="location.href='05-print-detail.html'">取消</button>
               </footer>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-
     <script src="assets/own-edit.js"></script>
   </body>
 </html>

@@ -19,6 +19,18 @@
 
 规则：尽量少依赖；优先平台与标准库；**应用持久化使用 PostgreSQL**——禁止把用户/业务数据写入本地 JSON（`data/`）作为正式存储。只接入产品实际需要的第三方能力——不要默认把下文所有服务都接上。
 
+## 部署拓扑（三独立服务）
+
+产品运行时为 **三个可独立部署的服务**（详见 [`architecture.md`](./architecture.md)、[`ADR-006`](./adr/ADR-006-three-independent-services.md)）：
+
+| 服务 | 栈建议 | 持有密钥（示例） |
+| --- | --- | --- |
+| **mypoke-web** | Next.js 16（本表 UI/BFF 栈） | 会话、App `DATABASE_URL`、Resend、`AGENT_BASE_URL` + 服务凭证、`RAG_BASE_URL` + 服务凭证、TCGdex（目录） |
+| **poketrade-agent** | Node/TS HTTP 服务（可与 Web 同 monorepo `apps/agent`） | DashScope chat/vision、TCGdex（C2）、`RAG_BASE_URL` + 凭证；**无** App DB |
+| **poke-rag** | Node/TS HTTP 服务（`apps/rag`） | Embedding、RAG `DATABASE_URL`（pgvector）；**无** 用户会话 |
+
+浏览器只访问 Web。Agent / RAG 端口不对公网。本地 `make up` 应拉起三者（+ Postgres）。
+
 ## 最小依赖策略
 
 - 尽量少用依赖——优先平台能力、标准库与现有技术栈，再考虑新增包。

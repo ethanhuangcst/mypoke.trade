@@ -1,6 +1,6 @@
 # MyPoke.trade — 系统架构
 
-产品行为见 [`requirement.md`](./requirement.md)；技术选型与密钥约定见 [`tech-spec.md`](./tech-spec.md)。本文描述 **Web 应用 + 第三方 MCP + 自研 Agent + 自研 RAG** 的分层、数据流与边界。
+产品行为见 [`requirement.md`](./requirement.md)；技术选型与密钥约定见 [`tech-spec.md`](./tech-spec.md)。本文描述 **三个独立服务**（WebApp · Agent · RAG）+ 第三方 MCP 的分层、数据流与边界。决策见 [`adr/ADR-006-three-independent-services.md`](./adr/ADR-006-three-independent-services.md)。
 
 面向中国大陆 / 香港；LLM 默认 DashScope（通义千问）。本阶段不做交易、支付或官方估值背书。
 
@@ -12,15 +12,17 @@
 | --- | --- |
 | 目录可浏览 | 未登录即可查 TCGdex 全库、搜索（含以图搜卡）、看官方卡片（印刷版详情） |
 | 收藏可持久 | 已有 / 有过 / 想要副本存 PostgreSQL，按用户隔离 |
-| AI 可估值 | poketrade-agent 结合品相、可选照片、市价与 Poke-RAG 给出非官方估值 |
-| 故障可降级 | 单一上游（TCGdex / LLM / RAG）失败不得拖垮整站 |
+| AI 可辅助 | 独立 **Agent 服务**：读卡 / TCGdex / 调 RAG / 品相 / 估价 / 翻译 |
+| 知识可检索 | 独立 **RAG 服务**：版本化语料、索引、retrieve / prefetch |
+| 故障可降级 | Web / Agent / RAG / TCGdex / LLM 任一失败不得拖垮整站可浏览面 |
 | 时延可预期 | 软提示约 10s；组件就绪目标 ≤20s（见 tech-spec） |
+| 服务可独立演进 | 三服务独立进程、独立发布与扩缩（ADR-006） |
 
-**明确不做（MVP 反模式规避）：** 自训视觉模型、独立模型注册中心、Feature Store、分布式训练、实时全网爬虫 RAG。
+**明确不做（MVP 反模式规避）：** 自训视觉模型、完整 Model Registry / Feature Store 平台、分布式训练、实时全网爬虫 RAG、把 Agent/RAG 永久并回 Next 同进程。
 
 ---
 
-## 2. 逻辑视图
+## 2. 逻辑视图（三服务）
 
 ```mermaid
 flowchart TB
@@ -28,39 +30,42 @@ flowchart TB
     UI[Next.js App Router UI]
   end
 
-  subgraph bff [Next.js Server BFF]
-    API[Route Handlers / Server Actions]
+  subgraph web [Service 1 · mypoke-web]
+    API[BFF Route Handlers]
     Auth[Session Auth]
-    Catalog[Catalog Service]
-    Collection[Collection Service]
-    Search[Search Service]
-    AgentOrch[Agent Orchestrator]
-    RagClient[RAG Retriever]
-    McpClient[MCP Client]
+    Catalog[Catalog]
+    Collection[Collection]
+    Search[Search]
+    AgentClient[Agent HTTP Client]
+    RagClientWeb[RAG HTTP Client]
+    McpWeb[MCP Client catalog]
   end
 
-  subgraph ai [AI Runtime]
-    Agent[poketrade-agent]
+  subgraph agentSvc [Service 2 · poketrade-agent]
+    AgentAPI[Task HTTP API]
+    Harness[Agent Harness Loop]
     Prompts[Versioned Prompts]
-    LLM[DashScope Qwen Chat / Vision]
+    McpAgent[MCP Client C2]
+    RagClientAgent[RAG HTTP Client C3]
   end
 
-  subgraph rag [Poke-RAG]
-    Corpus[Versioned Knowledge Corpus]
-    Embed[Embedding via DashScope]
-    Store[Vector Index in PostgreSQL or dedicated store]
+  subgraph ragSvc [Service 3 · poke-rag]
+    RagAPI[Retrieve / Prefetch API]
+    Retriever[Retriever]
+    IndexJob[Build-index Job]
+    Corpus[Versioned Corpus]
   end
 
   subgraph ext [External]
     TCGdexMCP[TCGdex MCP / API]
+    LLM[DashScope Chat / Vision]
+    Embed[DashScope Embedding]
     Resend[Resend Email]
   end
 
-  subgraph data [PostgreSQL]
-    Users[(users sessions)]
-    Copies[(card_copies)]
-    Valuations[(valuations)]
-    Media[(media refs)]
+  subgraph data [Data]
+    AppDB[(PostgreSQL app: users copies valuations)]
+    RagDB[(PostgreSQL rag: chunks pgvector)]
   end
 
   UI --> API
@@ -68,51 +73,64 @@ flowchart TB
   API --> Catalog
   API --> Collection
   API --> Search
-  API --> AgentOrch
-  Catalog --> McpClient
-  Search --> McpClient
-  McpClient --> TCGdexMCP
-  Collection --> Copies
-  Collection --> Media
-  Auth --> Users
-  AgentOrch --> Agent
-  Agent --> Prompts
-  Agent --> LLM
-  Agent --> RagClient
-  Agent --> McpClient
-  RagClient --> Store
-  Embed --> Store
-  Corpus --> Embed
+  Catalog --> McpWeb
+  Search --> McpWeb
+  McpWeb --> TCGdexMCP
+  Collection --> AppDB
+  Auth --> AppDB
   Auth --> Resend
-  AgentOrch --> Valuations
+
+  API --> AgentClient
+  AgentClient --> AgentAPI
+  AgentAPI --> Harness
+  Harness --> Prompts
+  Harness --> LLM
+  Harness --> McpAgent
+  McpAgent --> TCGdexMCP
+  Harness --> RagClientAgent
+  RagClientAgent --> RagAPI
+
+  API --> RagClientWeb
+  RagClientWeb --> RagAPI
+  RagAPI --> Retriever
+  Retriever --> RagDB
+  IndexJob --> Embed
+  IndexJob --> RagDB
+  Corpus --> IndexJob
 ```
 
 **原则：**
 
-1. **浏览器不直连** LLM、MCP、数据库或密钥。
-2. **BFF 是唯一编排点**：鉴权、分页、缓存、错误码、i18n 消息 key 在此汇聚。
-3. **Agent 无状态于请求**：状态写入 PostgreSQL；提示词与 RAG 语料纳入版本控制。
-4. **MCP 只做工具边界**：目录 / 价格 /（可选）以图匹配查询；业务规则留在 Collection / Agent。
+1. **浏览器只访问 WebApp**；不直连 Agent、RAG、LLM、MCP、数据库或密钥。
+2. **三服务边界不可合并为长期架构**：WebApp 负责产品会话与业务落库；Agent 负责推理循环；RAG 负责知识检索与索引。
+3. **WebApp BFF** 汇聚鉴权、分页、用户错误码、i18n message key，并作为 Agent/RAG 的调用方（服务凭证）。
+4. **Agent 无用户业务库写权限**：返回结构化结果；WebApp 写入 `valuations` / 展示候选。
+5. **MCP 只做工具边界**：WebApp（目录/文字搜）与 Agent（C2）均可调用；业务规则留在 WebApp Collection / Agent prompts。
+6. **RAG 语料与索引** 由 RAG 服务所有；Agent 仅经 HTTP 取 top-k。
 
 ---
 
-## 3. 物理与进程视图（MVP）
+## 3. 物理与进程视图
 
 | 进程 / 服务 | 职责 | 部署形态 |
 | --- | --- | --- |
-| Next.js（Web + BFF） | UI、API、会话、编排 Agent/MCP/RAG | 单应用进程（本地 `make dev` / 云主机或容器） |
-| PostgreSQL 17+ | 用户、副本、估值、会话；可选向量扩展 | 独立 DB（见 keys 中 `DATABASE_*`） |
-| TCGdex MCP | 第三方目录与价格工具 | 由 BFF 出站调用（HTTP/stdio 按 MCP 实现选型） |
-| DashScope | Chat / 多模态 / Embedding | SaaS API |
-| Resend | 密码重置等事务邮件 | SaaS API |
+| **mypoke-web** | UI + BFF：会话、目录、收藏、调 Agent/RAG、用户 PostgreSQL | 独立进程 / 容器（`make dev` 起 Web；`make up` 起全栈） |
+| **poketrade-agent** | Task API + harness + DashScope + TCGdex MCP + 调 RAG | **独立**进程 / 容器 |
+| **poke-rag** | Retrieve / prefetch API + build-index + 向量库 | **独立**进程 / 容器 |
+| PostgreSQL | 建议：**app** 库与 **rag** 库（或同实例不同 database/schema）逻辑分离 | 独立 DB |
+| TCGdex MCP | 第三方目录与价格 | Web 与 Agent 出站调用 |
+| DashScope | Chat / Vision（Agent）；Embedding（RAG） | SaaS |
+| Resend | 事务邮件 | 仅 WebApp |
 
-MVP **不强制**拆独立 Agent Worker；估值在 BFF 请求路径内同步编排，遵守 ≤20s 目标与「显式一次重试」。若日后超时率升高，再将 Agent 抽为异步队列（见 §10）。
+同步 task 仍遵守 ≤20s 就绪与「显式一次重试」。若估价常超时，在 **Agent 服务内** 引入异步队列（Web 轮询 `valuation_status`），**不**把 Agent 重新嵌回 Next。
 
 ---
 
 ## 4. 分层职责
 
-### 4.1 Web 应用（Presentation）
+### 4.1 Web 应用（Service 1 · Presentation + BFF）
+
+实现细节见 **[`specs/app/app-design.md`](./app/app-design.md)**（MCP vs Agent 数据源、L0≤10s 首响、i18n）。
 
 - App Router 页面：官方全集、系列总览、我的卡册、想要的卡、用户管理、登录回流
 - 页头工具区：已登录为问候 + 黄底圆盘头像 + 登出 + **横向语言三钮**（始终展示 中/日/EN；见 APP-I18N-001 / ui-guideline）
@@ -125,82 +143,96 @@ MVP **不强制**拆独立 Agent Worker；估值在 BFF 请求路径内同步编
 - 全部用户可见文案走 i18n（`zh-CN` 默认 / `ja` / `en`）
 - 卡片图鉴正文：TCGdex **始终 `en`** → poketrade-agent 译为 UI locale（见需求「界面语言 vs 卡片内容语言」）
 
-### 4.2 BFF / 应用服务
+### 4.2 WebApp BFF 模块（仅 Service 1）
 
 | 模块 | 职责 |
 | --- | --- |
 | Auth | 注册、登录、会话、密码重置（Resend）；回流 URL 与搜索条件恢复 |
-| Catalog | 分段列表、筛选、系列总览、官方卡片（印刷版）；价格默认 USD |
-| Search | 文本搜索、以图搜卡（未登录可用）；多候选消歧 |
-| Collection | 副本 CRUD、状态机（已有多条；有过/想要各 ≤1；到手移除想要） |
-| Agent Orchestrator | 组装估值输入 → 调 Agent → 持久化结果或标记估值不可用 |
-| MCP Client | 统一超时、重试策略（用户显式重试优先）、错误映射 |
-| RAG Retriever | top-k 检索、附带来源片段供 Agent 引用（不对用户伪称官方） |
+| Catalog | 分段列表、筛选、系列总览、官方卡片；**直调** TCGdex MCP；价格默认 USD |
+| Search | 文字搜索直调 MCP；以图搜卡 → **HTTP 调 Agent** `image_search`；多候选消歧 UI |
+| Collection | 副本 CRUD、状态机；收到 Agent 估价结果后写 `valuations` |
+| Agent Client | 服务间调用 poketrade-agent（超时、凭证、错误映射）；**不**内嵌 harness |
+| RAG Client | 浏览印刷版时 **异步** 调 poke-rag prefetch；失败不影响详情 200 |
+| MCP Client | 仅服务 Catalog / 文字 Search |
+
+Agent harness 与 RAG Retriever **不在**本进程内实现。
 
 ### 4.3 第三方 MCP（TCGdex）
 
 - **提供：** 卡牌目录、系列、图片 URL、市场价格（TCGPlayer USD / Cardmarket EUR）、短期趋势字段
 - **不提供：** 用户品相枚举（产品侧使用 TCGPlayer 五档稳定码）
-- **调用方：** Catalog、Search、Agent（取市价锚点）
+- **调用方：** WebApp Catalog/文字 Search；**Agent 服务** C2（独立出站）
 - **失败：** 向上抛错；UI 占位 + 不拖垮已缓存/已存收藏数据
 
-### 4.4 自研 Agent：`poketrade-agent`
+### 4.4 Agent 服务：`poketrade-agent`（Service 2）
 
-**类型：** 请求内编排的工具增强型 LLM Agent（非长期自治 Agent）。
+实现细节见 **[`specs/agent/agent-design.md`](./agent/agent-design.md)**。
+
+**部署：** 独立进程；对外（仅内网）暴露 Task HTTP API。  
+**类型：** 请求内工具增强型 LLM 短循环；WebApp 传入 task goal；模型决定工具顺序。  
+**出站：** DashScope、TCGdex MCP、**poke-rag** HTTP（C3）。**无** App DB 凭证。
+
+#### 能力目录（编号非优先级）
+
+| ID | 能力 | 依赖 | 输入 → 输出 |
+| --- | --- | --- | --- |
+| **C1** | 读卡 | LLM 多模态 | 照片 → 结构化线索 |
+| **C2** | 目录定位 | TCGdex MCP | 线索/id → 候选与 USD |
+| **C3** | 知识检索 | **RAG 服务** HTTP | 语境 → top-k 片段 |
+| **C4** | 品相识别 | LLM 多模态 | 照片 → 建议 `condition_code` |
+| **C5** | 估价 | LLM + C2 + C3 | 用户最终品相等 → 估值 USD |
+| **C6** | 翻译 | LLM | 字段 map → 译文 |
+
+#### App 调用矩阵（经 WebApp → Agent HTTP）
+
+| App 功能 | task | 涉及能力 |
+| --- | --- | --- |
+| 以图搜卡 | `image_search` | C1、C2 |
+| 加入已有 · 建议品相 | `suggest_condition` | C4（可选 C3） |
+| 加入已有 · 估价 | `valuate` | C2、C3、C5 |
+| 官方卡片正文翻译 | `translate` | C6 |
 
 ```mermaid
 sequenceDiagram
   participant UI
-  participant Orch as AgentOrchestrator
+  participant Web as mypoke-web
   participant Agent as poketrade-agent
-  participant RAG as Poke-RAG
+  participant RAG as poke-rag
   participant MCP as TCGdex_MCP
-  participant LLM as DashScope
-  participant DB as PostgreSQL
+  participant DB as App_PostgreSQL
 
-  UI->>Orch: POST valuation (copyId, condition, optional image)
-  Orch->>DB: load copy + user scope
-  Orch->>Agent: ValuationRequest
-  Agent->>MCP: get card pricing USD
-  Agent->>RAG: retrieve condition/pricing knowledge
-  alt has custom image
-    Agent->>LLM: vision + structured prompt
-  else no image
-    Agent->>LLM: text condition + market + RAG
+  UI->>Web: user action
+  Web->>Agent: POST /v1/tasks/{task} + service auth
+  loop short tool loop
+    Agent->>MCP: C2 as needed
+    Agent->>RAG: C3 retrieve as needed
+    Agent->>Agent: LLM / VL
   end
-  LLM-->>Agent: structured grade notes + value USD
-  Agent-->>Orch: ValuationResult or Error
-  Orch->>DB: save valuation or null + error code
-  Orch-->>UI: result / retryable error keys
+  Agent-->>Web: structured result or error
+  opt valuate
+    Web->>DB: save valuation or null + error
+  end
+  Web-->>UI: i18n keys / payload
 ```
 
-| 能力 | 输入 | 输出 |
-| --- | --- | --- |
-| 建议品相 | 自定义图、品相枚举约束、可选 RAG | 建议 `condition_code`（供 UI 预填；用户可改） |
-| 估值 | 印刷版 ID、**用户最终品相码**、可选自定义图、TCGdex 市价、RAG | 估值 USD、摘要、来源时间、免责 key；不得回写覆盖用户已选手动品相 |
-| 翻译 | 源文本 + `source_locale` + `target_locale`（`en`/`zh-CN`/`ja`）；可含卡字段或 RAG 片段 | 译文 + 非官方标记；保留数字/编号/URL/稳定码；失败显式错误 |
+**约束：** 见 agent-design；提示词独立 Git；禁止静默成功；C5 不覆盖用户品相；估值失败仍可保存副本。
 
-**约束：**
+### 4.5 RAG 服务：`poke-rag`（Service 3）
 
-- 提示词：独立文件、纳入 Git（可按任务拆分 `suggest-condition.md` / `valuation.md` / `translate-card.md`）
-- 上传成功后 UI 须提示「AI 图像识别自动甄别品相、用户可改」（见需求）
-- 官方卡片展示路径：`Catalog → TCGdex en → (optional) Translate → UI`；禁止用 TCGdex `ja` 卡池替代翻译以规避 ID 不一致
-- 禁止静默成功；禁止「Timeout」用户文案；约 10s 软提示，≤20s 就绪目标
-- 每条用户触发路径最多 **一次** 显式重试
-- 估值失败仍允许保存副本（估值为空，总价值不计该项）
+实现细节见 **[`specs/rag/rag-design.md`](./rag/rag-design.md)**。
 
-### 4.5 自研 RAG：`Poke-RAG`
+**部署：** 独立进程；API：`retrieve`、`prefetch`；旁路 job：`build-index`。  
+**调用方：** Agent（同步 C3）、WebApp（异步 prefetch）。  
+**数据：** 自有向量库（pgvector）；与 App 用户库逻辑分离。
 
-| 层级 | MVP 选择 |
+| 层级 | 选择 |
 | --- | --- |
-| 语料 | 仓库内版本化 Markdown / JSON（品相标准、估价注意、非官方免责、常见瑕疵） |
-| 切块 | 按标题/固定 token 切块，元数据含 `source_id`、`locale` |
-| Embedding | DashScope embedding（与 chat 同区可用） |
-| 索引 | 优先 PostgreSQL + `pgvector`（少运维）；量上来再评独立向量库 |
-| 检索 | 查询 = 品相码 + 卡类别/稀有度线索 + 用户问题摘要；top-k（建议 3–8） |
-| 更新 | 人工 PR 更新语料 → 构建脚本重嵌；**非**实时爬全网 |
+| 语料 | 仓库版本化 Markdown / JSON |
+| Embedding | DashScope（RAG 服务持有 embedding 密钥） |
+| 索引 | PostgreSQL + pgvector（RAG 库） |
+| 更新 | PR 语料 → build-index；非实时爬全网 |
 
-Agent 必须能在结果中区分：**市场快照（MCP）** vs **知识摘录（RAG）** vs **模型推断（LLM）**。
+Agent 结果须区分：**MCP 市价** / **RAG 摘录** / **LLM 推断**。
 
 ---
 
@@ -216,13 +248,13 @@ UI → Catalog/Search API → MCP Client → TCGdex
     官方卡片（官方图 + USD 价 + 描述/信息）
 ```
 
-以图搜卡：上传 → BFF 暂存/处理缩略图 → MCP 或视觉匹配工具 → 候选印刷版列表 → 用户消歧。
+以图搜卡：上传 → WebApp 暂存/缩略图 → **HTTP** Agent `image_search`（C1、C2）→ 候选列表 → 用户消歧。
 
 ### 5.2 登录回流
 
 ```text
 受保护动作 → 302/客户端跳转登录?next=<returnUrl>
-登录成功 → 恢复 returnUrl（含搜索 query / 印刷版 id）
+登录成功 → 恢复 returnUrl（含搜索 query、**筛选参数**、印刷版 id）
 ```
 
 `returnUrl` 仅允许站内相对路径，防开放重定向。
@@ -303,8 +335,8 @@ price_snapshots (optional cache)
 
 | 区域 | 示例 | 鉴权 |
 | --- | --- | --- |
-| 目录 | `GET /api/catalog/cards?cursor=` | 公开 |
-| 搜索 | `GET /api/search?q=` · `POST /api/search/image` | 公开 |
+| 目录 | `GET /api/catalog/cards?cursor=&set=&rarity=&printLang=` | 公开 |
+| 搜索 | `GET /api/search?q=&set=&rarity=&printLang=` · `POST /api/search/image` | 公开 |
 | 印刷版 | `GET /api/cards/:tcgdexId` | 公开 |
 | 角标 | `GET /api/me/badges?ids=` | 登录（未登录返回空） |
 | 副本 | `POST/PATCH/DELETE /api/me/copies...` | 登录 |
@@ -312,6 +344,16 @@ price_snapshots (optional cache)
 | 账户 | register / login / logout / reset | 混合 |
 
 错误响应：稳定 `code` + i18n `messageKey`；不向客户端泄露上游堆栈或 API Key。
+
+**筛选 query（目录 / 搜索 / 收藏列表）：**
+
+| 参数 | 含义 | 省略时 |
+| --- | --- | --- |
+| `set` | 系列 ID 或代码 | 不限系列 |
+| `rarity` | TCGdex 稀有度码 | 不限稀有度 |
+| `printLang` | 印刷语言（如 `en`、`jp`） | 产品默认 `en`；客户端传 `all` 表示不限 |
+
+筛选与 **排序**（如搜索 `sort=name_asc`）独立。`printLang` 与 UI locale 无关。
 
 ---
 
@@ -334,53 +376,49 @@ price_snapshots (optional cache)
 ## 9. 安全与信任边界
 
 ```text
-Untrusted: Browser, uploaded images, returnUrl, MCP/LLM outputs
-Trusted:   BFF session, PostgreSQL, server env secrets
+Untrusted: Browser, uploaded images, returnUrl, MCP/LLM/RAG outputs
+Trusted:   WebApp session, service-to-service credentials, server env secrets
 ```
 
-- 密钥仅 `.env.local` / 部署密钥；禁止 `NEXT_PUBLIC_*` 暴露 LLM/DB/MCP 机密
-- 上传图：类型/大小限制；服务端缩小后再送多模态（见 tech-spec 图像调优）
-- MCP/LLM 输出视为不可信：结构化校验（Zod）后再入库
-- 多租户：所有副本/估值查询带 `user_id`；服务端强制，不靠隐藏按钮
-- AI 文案强制免责：非 Pokémon Company / 店铺 / 平台官方估值
+- 密钥分服务持有：WebApp（会话/App DB/Resend/调下游凭证）；Agent（LLM、其 MCP、调 RAG 凭证）；RAG（Embedding、RAG DB）
+- 禁止 `NEXT_PUBLIC_*` 暴露任何机密；浏览器不可达 Agent/RAG 端口
+- 上传图：WebApp 校验后，按需将可访问的 `image_ref` 交给 Agent（见 tech-spec 缩图）
+- MCP/LLM/RAG 输出不可信：WebApp / Agent 侧 Zod 校验后再落库或展示
+- 多租户：`user_id` 仅在 WebApp 强制；Agent/RAG 不接收跨用户业务行
+- AI 文案强制非官方免责
 
 ---
 
 ## 10. 可观测性与演进
 
-### MVP
+### 基线
 
-- 结构化日志：`request_id`、上游（mcp/llm/rag）、延迟、错误码
-- 估值成功率、P95 延迟、MCP 失败率（可先日志聚合）
+- 每服务结构化日志：`request_id` / `trace_id` 跨 Web→Agent→RAG 传递
+- 指标：估值成功率、各服务 P95、MCP/LLM/RAG 失败率
 
 ### 下一阶段（有证据再上）
 
 | 触发 | 演进 |
 | --- | --- |
-| 估值常 >20s 或阻塞请求线程 | Agent 异步队列 + 副本上 `valuation_status` 轮询/推送 |
-| RAG 语料与 QPS 上升 | 独立向量服务；检索与写入分离 |
-| 多 Agent / 多工具 | 引入轻量工具注册表；仍避免过早上完整 Model Registry |
-| 需要 A/B 提示词 | 提示词版本号 + 估值 `model_meta` 已预留字段即可起步 |
+| 估价常 >20s | **Agent 服务内**异步队列 + Web 轮询 `valuation_status` |
+| RAG QPS / 语料上升 | RAG 服务内检索与建索引算力分离；仍保持独立服务 |
+| 多工具 | Agent 内工具注册表；避免过早上完整 Model Registry |
+| 提示词 A/B | 提示词版本号 + `model_meta` |
 
 ---
 
-## 11. 目录建议（实现时）
+## 11. 仓库 / 进程布局（实现时）
 
 ```text
-app/                    # Next.js UI + route handlers
-src/
-  server/
-    auth/
-    catalog/
-    collection/
-    search/
-    mcp/                # TCGdex MCP client
-    agent/              # poketrade-agent orchestrator + tools
-    rag/                # retrieve + ingest scripts
-  prompts/              # versioned agent prompts
-knowledge/              # Poke-RAG corpus (git)
-specs/                  # requirement / tech / architecture
+apps/
+  web/                  # Service 1 · Next.js UI + BFF
+  agent/                # Service 2 · poketrade-agent HTTP + harness + prompts/
+  rag/                  # Service 3 · poke-rag API + build-index
+knowledge/corpus/       # RAG 语料（由 rag 服务 ingest）
+specs/                  # requirement / architecture / agent / rag / test-strategy
 ```
+
+本地：`make up` 应启动 **web + agent + rag**（+ Postgres）。单跑 Web 时 Agent/RAG 调用须明确失败降级，不得静默当成「已内嵌」。
 
 ---
 
@@ -388,18 +426,24 @@ specs/                  # requirement / tech / architecture
 
 | 决策 | 选择 | 理由 |
 | --- | --- | --- |
-| 应用形态 | Next.js 单体 BFF | 匹配现有栈；密钥不出浏览器 |
+| 服务切分 | **WebApp · Agent · RAG 三独立服务** | ADR-006；隔离时延、密钥与扩缩 |
+| Web 形态 | Next.js UI + BFF | 密钥不出浏览器；产品 API 汇聚 |
 | 目录数据 | 第三方 TCGdex MCP | 不自建图鉴库 |
-| 用户数据 | PostgreSQL | 与 tech-spec 一致；可扩 pgvector |
-| AI | 自研 Agent + DashScope | 大陆/香港可用；提示词可审计 |
-| 知识 | 自研版本化 RAG | 可控、可验收；非全网爬虫 |
-| 推理模式 | 同步请求内编排 | MVP 简单；超时策略已定义 |
+| 用户数据 | App PostgreSQL（Web 独写） | tech-spec；与向量库分离 |
+| AI | 独立 Agent + DashScope | 可审计提示词；可单独扩缩 |
+| 知识 | 独立 RAG 服务 + 版本化语料 | 可控、可验收 |
+| 推理模式 | Agent 内同步短循环（可演进异步） | 超时策略已定义 |
 | 价格 | 默认 USD | 与 TCGPlayer 锚点一致 |
 
 ---
 
 ## 13. 相关文档
 
+- [`adr/ADR-006-three-independent-services.md`](./adr/ADR-006-three-independent-services.md) — 三服务决策
+- [`mvp-plan.md`](./mvp-plan.md) — 三期 MVP 实现规划
+- [`app/app-design.md`](./app/app-design.md) — WebApp 技术设计
+- [`agent/agent-design.md`](./agent/agent-design.md) · [`rag/rag-design.md`](./rag/rag-design.md)
+- [`test-strategy.md`](./test-strategy.md) — 分服务测试
 - [`requirement.md`](./requirement.md) — 业务需求与状态机
 - [`tech-spec.md`](./tech-spec.md) — 栈、密钥、时延、地区限制
 - [`keys.cn.example.md`](./keys.cn.example.md) — 环境变量模板

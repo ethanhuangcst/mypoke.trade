@@ -7,45 +7,7 @@
     <link rel="stylesheet" href="assets/mockup.css" />
   </head>
   <body>
-    <div class="proto-shell">
-      <aside class="proto-nav">
-        <h1>UI Mockup</h1>
-        <p class="meta"><a href="index.html">← 索引</a></p>
-        <div class="group">目录</div>
-        <a href="01-catalog.html">01 官方全集 · 登录</a>
-        <a href="02-catalog-guest.html">02 官方全集 · 访客</a>
-        <a href="03-search.html">03 搜索</a>
-        <a href="04-set.html">04 系列总览</a>
-        <div class="group">详情 / 收藏</div>
-        <a href="05-print-detail.html">05 官方卡片</a>
-        <a href="06-own-condition.html">06 已有 · 品相</a>
-        <a href="07-success.html" aria-current="page">07 烟花成功</a>
-        <a href="08-binder.html">08 我的卡册</a>
-        <a href="09-binder-previous.html">09 有过的卡</a>
-        <a href="16-previous-detail.html">16 有过的卡片</a>
-        <a href="10-copy-detail.html">10 我的卡片</a>
-        <a href="11-want.html">11 想要的卡</a>
-        <a href="12-want-empty.html">12 想要空态</a>
-        <div class="group">账户</div>
-        <a href="13-login.html">13 登录</a>
-        <a href="14-register.html">14 注册</a>
-        <a href="15-valuation-fail.html">15 估值失败</a>
-      </aside>
-
-      <div class="proto-stage">
-        <div class="screen-label">
-          <strong id="screen-label-title">保存成功 · 烟花</strong>
-          <span id="screen-label-desc">签名反馈 · reduced-motion 时仅 Toast</span>
-          <div class="story-tags"><code>APP-OWN-001</code><code>APP-OWN-002</code><code>APP-PREV-001</code></div>
-          <p class="meta" style="margin: 0.45rem 0 0; font-size: 0.75rem">
-            演示：
-            <a href="07-success.html">已有</a>
-            ·
-            <a href="07-success.html?flow=previous">有过</a>
-          </p>
-        </div>
-
-        <div class="screen-frame">
+    <div class="screen-frame">
           <header class="app-header">
             <div class="app-header-top">
               <a class="brand" href="01-catalog.html"><img class="brand-logo" src="assets/pokemon-logo.svg" width="148" height="54" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></a>
@@ -78,9 +40,9 @@
             <div class="success-msg" id="success-card" style="pointer-events: auto">
               <div id="success-owned">
                 <h3>已加入我的卡册！</h3>
-                <p class="page-sub" style="margin: 8px 0 0">同一印刷版还能再收一张实物。</p>
+                <p class="page-sub" style="margin: 8px 0 0">可在我的卡册里找到它。</p>
                 <p class="success-actions">
-                  <a class="btn btn-primary" href="06-own-condition.html">还有一张</a>
+                  <a class="btn btn-primary" href="05-print-detail.html" id="btn-return-owned">返回卡片详情</a>
                   <a class="btn btn-secondary" href="08-binder.html">去看看卡册</a>
                 </p>
               </div>
@@ -93,11 +55,18 @@
                   <a class="btn btn-secondary" href="09-binder-previous.html">去看看有过的卡</a>
                 </p>
               </div>
+
+              <div id="success-want" hidden>
+                <h3>已加入「想要的卡」</h3>
+                <p class="page-sub" style="margin: 8px 0 0">可在想要的卡列表里找到它。</p>
+                <p class="success-actions">
+                  <a class="btn btn-primary" href="05-print-detail.html" id="btn-return-want">返回卡片详情</a>
+                  <a class="btn btn-secondary" href="11-want.html">查看想要的卡</a>
+                </p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
     <script src="assets/screens.js"></script>
   </body>
 </html>

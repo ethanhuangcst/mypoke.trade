@@ -81,7 +81,8 @@
         依据 requirement / story-mapping / ui-guideline。界面气质对齐
         <a href="https://www.pokemon.com/us" target="_blank" rel="noopener">pokemon.com</a>
         · 使用同款 Pokémon 官方字标 · 儿童向动画风。
-        文案为视觉示意（生产环境走 i18n key）。页头支持 中 / 日 / EN；官方卡片演示 TCGdex EN → AI 翻译。
+        文案为视觉示意（默认简体中文）。页头 中 / 日 / EN 仅切换选中态，<strong>不改写页面正文</strong>（静态原型约定）。
+        无左侧原型导航 / 无顶部状态说明；请用本索引或页内链接跳转。
       </p>
       <div class="screen-list">
         <a href="01-catalog.html">
@@ -103,8 +104,8 @@
         <a href="03-search.html">
           <span class="n">03</span>
           <span>
-            <h2>搜索结果 / 以图搜卡</h2>
-            <p>文字搜索与上传找卡候选</p>
+            <h2>搜索结果 · 喷火龙</h2>
+            <p>三枚筛选芯片可点选；默认「印刷语言 · 英文版」隐藏日文印刷</p>
           </span>
           <span class="go">打开</span>
         </a>
@@ -119,8 +120,8 @@
         <a href="05-print-detail.html">
           <span class="n">05</span>
           <span>
-            <h2>官方卡片 · AI 翻译</h2>
-            <p>TCGdex EN → 中/日译文 · 无角标/无原文按钮</p>
+            <h2>官方卡片</h2>
+            <p>图鉴详情 · 已有 / 有过 / 想要 · 正文固定中文示意</p>
           </span>
           <span class="go">打开</span>
         </a>
@@ -135,8 +136,24 @@
         <a href="07-success.html">
           <span class="n">07</span>
           <span>
-            <h2>保存成功 · 烟花</h2>
-            <p>已有：还有一张 · 有过：返回卡片详情</p>
+            <h2>保存成功 · 烟花（已有）</h2>
+            <p>返回卡片详情 · 去看看卡册</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="07-success.html?flow=previous">
+          <span class="n">07b</span>
+          <span>
+            <h2>保存成功 · 烟花（有过）</h2>
+            <p>返回卡片详情 · 去看看有过的卡</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="07-success.html?flow=want&amp;return=05-print-detail.html">
+          <span class="n">07c</span>
+          <span>
+            <h2>保存成功 · 烟花（想要）</h2>
+            <p>返回卡片详情 · 查看想要的卡</p>
           </span>
           <span class="go">打开</span>
         </a>
@@ -167,8 +184,16 @@
         <a href="16-previous-detail.html">
           <span class="n">16</span>
           <span>
-            <h2>有过的卡片</h2>
-            <p>同 10 布局 · 横向原因 · 加入/查看同一页</p>
+            <h2>有过的卡片 · 查看</h2>
+            <p>同 10 布局 · 横向原因 · 从 09 点入</p>
+          </span>
+          <span class="go">打开</span>
+        </a>
+        <a href="16-previous-detail.html?mode=create">
+          <span class="n">16b</span>
+          <span>
+            <h2>有过的卡片 · 加入</h2>
+            <p>?mode=create · 从 05 点「有过」</p>
           </span>
           <span class="go">打开</span>
         </a>

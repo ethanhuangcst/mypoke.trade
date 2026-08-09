@@ -2,7 +2,7 @@
 
 AI-assisted Pokémon TCG collection helper (no trading or payments).
 
-Product specs live under [`specs/`](./specs/) — start with [`requirement.md`](./specs/requirement.md), [`ui-guideline.md`](./specs/ui-guideline.md), and static mockups in [`specs/ui-mockup/`](./specs/ui-mockup/).
+Product specs live under [`specs/`](./specs/) — start with [`requirement.md`](./specs/requirement.md), [`ui-guideline.md`](./specs/ui-guideline.md), Poke-RAG design [`specs/rag/rag-design.md`](./specs/rag/rag-design.md), and static mockups in [`specs/ui-mockup/`](./specs/ui-mockup/).
 
 ## Setup
 

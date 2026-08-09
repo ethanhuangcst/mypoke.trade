@@ -1,0 +1,766 @@
+# MyPoke.trade — WebApp 验收标准（AC）
+
+**格式：** Gherkin（Given-When-Then）  
+**依据：** [`requirement.md`](../requirement.md) · [`ui-guideline.md`](../ui-guideline.md) · [`ui-mockup/README.md`](../ui-mockup/README.md) · [`app-design.md`](./app-design.md)  
+**对照：** [`story-mapping.md`](../story-mapping.md) WebApp 部分 · [`mvp-plan.md`](../mvp-plan.md)
+
+测试约定：断言 **i18n key**、`role`、稳定 **`data-testid`**；不锁死单一语言文案（除非专门测试 locale catalog）。视觉 token 见 ui-guideline §2.3 / §4.3。
+
+---
+
+## 索引
+
+| ID | 模块 | MVP | 原型参考 |
+| --- | --- | --- | --- |
+| APP-I18N-001 | 全局 i18n | M1 | `01`, `05` |
+| APP-NAV-001 | 主导航 | M1 | `01`, `08` |
+| APP-NAV-002 | 未登录浏览 | M1 | `02`, `05` |
+| APP-NAV-003 | 卡册/想要登录回流 | M1 | `13` |
+| APP-NAV-004 | 详情操作登录回流 | M1 | `05`, `13` |
+| APP-ACCT-001 | 注册 | M1 | `14` |
+| APP-ACCT-002 | 登录登出 | M1 | `01`, `13` |
+| APP-ACCT-003 | 重置密码 | M2 | — |
+| APP-CAT-001 | 官方全集 | M1 | `01`, `02` |
+| APP-CAT-002 | 收藏角标 | M2 | `01` |
+| APP-SRCH-001 | 文字搜索 | M1 | `03` |
+| APP-SRCH-002 | 以图搜卡 | M2 | `03` |
+| APP-SET-001 | 系列总览 | M2 | `04` |
+| APP-PRNT-001 | 官方卡片 | M1 | `05` |
+| APP-PRNT-002 | 官方卡片操作 | M1 | `05` |
+| APP-PRNT-003 | 官方卡片翻译展示 | M2 | `05` |
+| APP-OWN-001 | 加入已有 | M1 | `06`, `07` |
+| APP-OWN-003 | 已有估价展示 | M2 | `06`, `15` |
+| APP-OWN-004 | AI 建议品相 | M2 | `06?demo=upload` |
+| APP-PREV-001 | 加入有过 | M2 | `05`, `16?mode=create`, `07?flow=previous` |
+| APP-PREV-004 | 有过的卡片详情 | M2 | `16`, `10` |
+| APP-PREV-002 | 有过的卡列表 | M2 | `09` |
+| APP-PREV-003 | 有过副本操作 | M2 | `16` |
+| APP-WANT-001 | 加入想要 | M1 | `05`, `07?flow=want` |
+| APP-WANT-002 | 想要列表 | M1 | `11`, `12` |
+| APP-WANT-003 | 不再想要 / 到手移除 | M1/M2 | `11` |
+| APP-BIND-001 | 已拥有列表 | M1 | `08` |
+| APP-BIND-002 | 我的卡片 | M2 | `10` |
+| APP-COND-001 | 品相五档 UI | M1 | `06`, `10` |
+| APP-VAL-001 | 估值 UX | M2 | `15` |
+| APP-DQ-001 | 数据质量展示 | M2 | `05`, `08` |
+| APP-PERF-001 | 分段加载 | M2 | `01`, `08` |
+
+`APP-OWN-002` 已取消（见 story-mapping）。
+
+---
+
+## APP-I18N-001 — 全局 UI i18n
+
+**As a** 收藏者  
+**I want to** 在 `zh-CN`（默认）、`ja`、`en` 下看到完整本地化界面，并能在页头切换  
+**So that** 我能用习惯的语言管理收藏  
+
+### Feature: UI locale switching
+
+```gherkin
+Background:
+  Given the product supports locales "zh-CN", "ja", and "en"
+  And all user-visible chrome strings are provided via i18n keys
+
+Scenario: Default locale is Simplified Chinese
+  Given a visitor opens the app with no saved locale preference
+  When the official catalog loads
+  Then the UI chrome is shown in zh-CN
+  And the locale control is at the far right of the header
+  And "中", "日", and "EN" are all visible side by side
+  And the "中" button is pressed
+
+Scenario: Locale control is visually distinct from the avatar
+  Given a signed-in collector is viewing a page with header tools
+  When the header is shown
+  Then the avatar is a yellow circular trainer badge
+  And the locale control is a white frame with navy 2px border and pill radius
+  And the locale control is not a second yellow circle matching the avatar
+
+Scenario: Switch UI locale to Japanese
+  Given the visitor is viewing the official catalog in zh-CN
+  When the visitor selects locale "ja"
+  Then navigation labels and primary chrome appear in Japanese
+  And the "日" button is pressed
+  And the locale preference is remembered for the session
+
+Scenario: Switch UI locale to English
+  Given the visitor is viewing the official catalog
+  When the visitor selects locale "en"
+  Then navigation labels and primary chrome appear in English
+  And the "EN" button is pressed
+
+Scenario: Missing translation key falls back safely
+  Given a chrome string key has no entry in the active locale catalog
+  When the screen that uses that key is rendered
+  Then the UI does not crash
+  And a defined fallback is used
+  And the failure is observable to operators without exposing internals to the user
+```
+
+**Rules：** 语言三钮常显、无 dropdown；筛选芯片与按钮共用 control chrome；卡片正文翻译见 APP-PRNT-003。
+
+---
+
+## APP-NAV-001 — 主导航与落地页
+
+```gherkin
+Scenario: Default landing is official catalog
+  Given a visitor opens the site root
+  When the app loads
+  Then the official catalog grid is shown
+  And the main navigation shows four items for catalog, binder, want list, and account
+  And the catalog item is marked active
+
+Scenario: Previously owned is a binder tab not a top-level menu
+  Given a signed-in collector opens my binder
+  Then tabs for owned and previously owned are visible
+  And previously owned is not a separate top-level menu item
+```
+
+**原型：** `01-catalog.html`, `08-binder.html`, `09-binder-previous.html`
+
+---
+
+## APP-NAV-002 — 未登录可浏览目录
+
+```gherkin
+Scenario: Guest browses catalog search set and official card
+  Given the visitor is not signed in
+  When the visitor opens the official catalog
+  Then cards are shown in a responsive grid with USD prices and official art
+  When the visitor searches by card name
+  Then matching printings are listed
+  When the visitor opens a set overview
+  Then cards in that set are listed
+  When the visitor opens an official card
+  Then encyclopedia details and market summary are shown without requiring sign-in
+```
+
+**原型：** `02-catalog-guest.html`, `03-search.html`, `04-set.html`, `05-print-detail.html`
+
+---
+
+## APP-NAV-003 — 卡册/想要登录回流
+
+```gherkin
+Scenario: Binder requires login with return URL
+  Given the visitor is not signed in
+  And the visitor was viewing search results for query "Charizard"
+  When the visitor opens my binder from the main navigation
+  Then the visitor is redirected to sign in
+  When the visitor completes sign-in successfully
+  Then the visitor lands on my binder
+  And the prior search query is restored when navigating back to search
+
+Scenario: Want list requires login with return URL
+  Given the visitor is not signed in
+  When the visitor opens the want list from the main navigation
+  Then the visitor is redirected to sign in
+  When the visitor completes sign-in successfully
+  Then the visitor lands on the want list
+```
+
+**原型：** `13-login.html`
+
+---
+
+## APP-NAV-004 — 详情操作登录回流
+
+```gherkin
+Scenario: Collect action from official card returns to same card after login
+  Given the visitor is not signed in
+  And the visitor has the official card for printing "base1-4" open
+  When the visitor chooses to mark the card as owned
+  Then the visitor is redirected to sign in
+  When the visitor completes sign-in successfully
+  Then the same official card for "base1-4" is shown again
+```
+
+**原型：** `05-print-detail.html`, `13-login.html`
+
+---
+
+## APP-ACCT-001 — 注册
+
+```gherkin
+Scenario: Successful registration
+  Given the visitor is on the registration screen
+  When the visitor submits valid name, email, password, and optional profile fields
+  Then an account is created
+  And the visitor is signed in or prompted to sign in per product flow
+
+Scenario: Registration rejects invalid email
+  Given the visitor is on the registration screen
+  When the visitor submits an invalid email format
+  Then registration does not complete
+  And a visible validation message is shown via i18n key
+```
+
+**原型：** `14-register.html`
+
+---
+
+## APP-ACCT-002 — 登录与登出
+
+```gherkin
+Scenario: Successful login shows header identity
+  Given a registered collector exists
+  When the collector signs in with valid credentials
+  Then the header shows a greeting and trainer-badge avatar
+  And a sign-out control is available
+
+Scenario: Sign out ends session
+  Given a signed-in collector
+  When the collector signs out
+  Then the collector is no longer authenticated
+  And protected collection routes require sign-in again
+```
+
+**原型：** `13-login.html`, `01-catalog.html`
+
+---
+
+## APP-ACCT-003 — 重置密码
+
+```gherkin
+Scenario: Password reset email requested
+  Given the visitor is on the password reset flow
+  When the visitor submits a registered email address
+  Then a confirmation that instructions were sent is shown via i18n key
+  And the response does not reveal whether the email exists
+```
+
+---
+
+## APP-CAT-001 — 官方全集与筛选芯片
+
+**As a** 收藏者  
+**I want to** 分段浏览全目录并按系列/稀有度/印刷语言筛选  
+**So that** 我能高效查找印刷版  
+
+### Feature: Catalog filter chips
+
+```gherkin
+Background:
+  Given filter chips use i18n label format "{dimension} · {value}"
+  And filter chips narrow the grid; they do not change sort order
+  And print-language filter is independent of UI locale
+  And default print-language filter is English printing ("en")
+
+Scenario: Official catalog shows three filter chips
+  Given a visitor opens the official catalog
+  Then filter chips are visible for set, rarity, and print language
+  And the set chip reads like "系列 · 全部" (or locale equivalent)
+  And the rarity chip reads like "稀有度 · 全部"
+  And the print chip reads like "印刷语言 · 英文版"
+
+Scenario: Opening a chip shows options and updates the grid
+  Given a grid with filter chips is visible
+  When the collector activates the rarity chip
+  Then an option list opens
+  When the collector selects a rarity value
+  Then the chip label updates to "{dimension} · {value}"
+  And the grid shows only matching items
+
+Scenario: Combined filters intersect
+  Given print language is "英文版" and rarity is a specific tier
+  When the grid refreshes
+  Then only items matching both filters are shown
+
+Scenario: No matches shows empty state
+  Given filters exclude every item in the current list
+  When the grid refreshes
+  Then an empty state explains no printings match
+  And suggests relaxing filters via i18n
+```
+
+```gherkin
+Scenario: Catalog paginates results
+  Given the official catalog has more cards than one page
+  When the visitor loads the catalog
+  Then the first page of cards is interactive quickly
+  When the visitor requests more results
+  Then additional cards append without reloading the entire catalog
+```
+
+**原型：** `01-catalog.html`, `02-catalog-guest.html`
+
+---
+
+## APP-CAT-002 — 收藏角标
+
+```gherkin
+Scenario: Signed-in collector sees relationship dots on catalog cards
+  Given a signed-in collector owns at least one printing
+  And wants at least one other printing
+  When the official catalog is shown
+  Then owned printings show an owned indicator
+  And wanted printings show a want indicator
+  And the indicators are boolean without a duplicate count
+
+Scenario: Guest does not see misleading personal indicators
+  Given the visitor is not signed in
+  When the official catalog is shown
+  Then personal relationship indicators are hidden or uniformly inactive
+```
+
+**原型：** `01-catalog.html` status dots
+
+---
+
+## APP-SRCH-001 — 文字搜索
+
+```gherkin
+Scenario: Search by card name with shared filter chips
+  Given the visitor is on the catalog or search entry
+  When the visitor searches for a card name
+  Then matching printings appear in a grid sorted by name A–Z
+  And the same three filter chips as the catalog are available above results
+  And applying filters reduces the visible count
+
+Scenario: Search available while signed out
+  Given the visitor is not signed in
+  When the visitor searches by set code or collector number
+  Then results are shown without requiring sign-in
+```
+
+**原型：** `03-search.html`
+
+---
+
+## APP-SRCH-002 — 以图搜卡
+
+```gherkin
+Scenario: Image search shows candidate grid
+  Given the visitor uploaded a card photo on the search screen
+  When image recognition and catalog lookup complete
+  Then a grid of candidate printings is shown
+  And the visitor can open one candidate as the official card
+
+Scenario: Image search failure allows text search fallback
+  Given the uploaded photo cannot be matched
+  When processing completes
+  Then an empty or error state explains the failure via i18n
+  And the visitor can switch to text search without leaving the app
+```
+
+**依赖：** Agent `image_search`（见 [`agent/agent-ac.md`](../agent/agent-ac.md)）
+
+**原型：** `03-search.html` upload box
+
+---
+
+## APP-SET-001 — 系列总览
+
+```gherkin
+Scenario: Set page shows two filter chips
+  Given the visitor opened set "Base Set"
+  Then only rarity and print-language filter chips are shown
+  And cards in that set are listed in a paginated grid
+
+Scenario: Set card opens official card
+  Given the visitor is viewing a set grid
+  When the visitor selects a card tile
+  Then the official card for that printing opens
+```
+
+**原型：** `04-set.html`
+
+---
+
+## APP-PRNT-001 — 查看官方卡片
+
+```gherkin
+Scenario: Official card shows encyclopedia and market summary
+  Given a printing exists in the catalog
+  When the visitor opens the official card
+  Then official art, description area, series, number, print language, and USD market summary are shown
+  And price source or last-updated time is visible
+  And the surface can be closed via control, Escape, or outside click
+
+Scenario: Official card always uses official art
+  Given a signed-in collector has a custom photo on an owned copy
+  When the collector opens the official card for that printing
+  Then the image shown is the official TCGdex art, not the owned copy photo
+```
+
+**原型：** `05-print-detail.html`
+
+---
+
+## APP-PRNT-002 — 官方卡片操作入口
+
+```gherkin
+Scenario: Signed-in collector sees three collection actions
+  Given a signed-in collector has the official card open
+  Then actions to mark owned, previously owned, and wanted are available with equal prominence
+  And the official card surface does not offer "add another copy" on this screen
+
+Scenario: Guest is prompted to sign in for collection actions
+  Given the visitor is not signed in
+  When the visitor chooses a collection action on the official card
+  Then the sign-in flow starts with return to this official card
+```
+
+**原型：** `05-print-detail.html` bottom three buttons
+
+---
+
+## APP-PRNT-003 — 官方卡片 AI 翻译展示
+
+**As a** 使用中文或日文界面的收藏者  
+**I want to** 看到基于 TCGdex 英文的自动译文，失败时仍能读英文  
+**So that** 我能用母语理解图鉴且不被假官方本地化误导  
+
+### Feature: Official card content translation (UI)
+
+```gherkin
+Background:
+  Given printing "base1-4" exists in TCGdex English with name "Charizard"
+
+Scenario: Chinese UI shows translated card text
+  Given the UI locale is "zh-CN"
+  When the collector opens the official card for "base1-4"
+  Then the visible name and description are in Simplified Chinese
+  And the official card does not show an AI-translation badge
+  And the official card does not offer a control to view English source only
+
+Scenario: English UI shows English source
+  Given the UI locale is "en"
+  When the collector opens the official card for "base1-4"
+  Then the visible name and description match the English source
+
+Scenario: Translation failure keeps English readable
+  Given the UI locale is "zh-CN"
+  And translation is unavailable
+  When the collector opens the official card for "base1-4"
+  Then English name and description remain visible
+  And user-visible messages do not use the word "Timeout"
+
+Scenario: Changing UI locale refreshes card wording
+  Given the official card is open with translated text
+  When the collector switches UI locale to "ja"
+  Then the card name and description update to Japanese
+```
+
+**Agent 契约：** [`agent/agent-ac.md`](../agent/agent-ac.md) · AGT-TR-001 · task `translate`
+
+**原型：** `05-print-detail.html`, `print-translate-demo.js`
+
+---
+
+## APP-OWN-001 — 加入已有
+
+```gherkin
+Scenario: Save owned copy with condition
+  Given a signed-in collector opened owned flow from the official card
+  When the collector selects a condition grade and saves
+  Then a new owned copy is created in my binder
+  And a success celebration is shown
+  And the success screen offers return to the card detail and viewing the binder
+
+Scenario: Owned edit uses stacked panel layout
+  Given the collector is in the owned edit surface
+  Then the layout shows image and facts above a divider and condition rows below
+  And the primary save action is clearly labeled via i18n key
+```
+
+**原型：** `06-own-condition.html`, `07-success.html`
+
+---
+
+## APP-OWN-003 — 已有流程估价展示
+
+```gherkin
+Scenario: Valuation appears after condition is set
+  Given the collector confirmed a condition on an owned copy
+  When valuation completes successfully
+  Then a USD reference value and summary are shown
+  And the value is labeled as non-official via i18n
+
+Scenario: Valuation failure allows save without value
+  Given valuation fails or times out
+  When the collector saves the owned copy
+  Then the copy is stored without a valuation
+  And the UI shows retry guidance without blocking save
+```
+
+**依赖：** Agent `valuate` · **原型：** `15-valuation-fail.html`
+
+---
+
+## APP-OWN-004 — AI 建议品相
+
+```gherkin
+Scenario: Upload shows AI condition suggestion notice
+  Given the collector uploaded a custom card photo successfully
+  Then a visible notice explains AI suggested a condition grade
+  And the condition selector may be prefilled
+  And the collector can change the grade before save
+
+Scenario: Suggestion failure still allows manual selection
+  Given AI condition suggestion fails
+  When the upload succeeded
+  Then the collector can still pick any of the five condition grades manually
+```
+
+**原型：** `06-own-condition.html?demo=upload`
+
+---
+
+## APP-PREV-001 — 标记有过
+
+```gherkin
+Scenario: Save previously owned with reason
+  Given a signed-in collector starts previously owned from the official card
+  When the collector selects a leave reason and saves
+  Then a previously owned copy exists for that printing
+  And success shows message for previously owned list
+  And primary action returns to the card detail
+
+Scenario: Duplicate previously owned is rejected
+  Given the collector already has a previously owned copy for this printing
+  When the collector attempts to add another from the official card
+  Then a clear i18n message explains only one previously owned record is allowed
+```
+
+**原型：** `16-previous-detail.html?mode=create`, `07-success.html?flow=previous`
+
+---
+
+## APP-PREV-004 — 有过的卡片详情
+
+```gherkin
+Scenario: Previously owned detail matches owned edit shell without valuation
+  Given the collector opens a previously owned copy
+  Then the surface uses the same stacked edit layout as my card
+  And horizontal reason chips and optional note are shown
+  And condition grades and AI valuation are not shown
+
+Scenario: Same page for create view and list view
+  Given entry from official card "有过" or from the previously owned list
+  Then the same previously owned detail surface is used
+```
+
+**原型：** `16-previous-detail.html`, `10-copy-detail.html` (layout reference)
+
+---
+
+## APP-PREV-002 — 有过的卡列表
+
+```gherkin
+Scenario: Previously owned tab shows grid and official price total
+  Given the collector has previously owned copies
+  When the previously owned tab is opened
+  Then copies appear in a card grid like owned tab
+  And a total of official USD prices is shown at the top
+  And the total is not labeled as AI valuation
+  And three filter chips match the catalog pattern
+
+Scenario: List tile opens detail without inline remove
+  Given the previously owned grid is visible
+  When the collector opens a tile
+  Then the previously owned detail surface opens
+  And there are no inline action buttons on grid tiles
+```
+
+**原型：** `09-binder-previous.html`
+
+---
+
+## APP-PREV-003 — 有过副本操作
+
+```gherkin
+Scenario: Re-own from previously owned
+  Given the collector views a previously owned copy
+  When the collector chooses re-own
+  Then the owned flow starts for a new owned copy
+  And the previously owned record is handled per product rules
+
+Scenario: Remove from binder
+  Given the collector views a previously owned copy
+  When the collector confirms remove from my binder
+  Then the previously owned copy is deleted
+```
+
+**原型：** `16-previous-detail.html` bottom actions
+
+---
+
+## APP-WANT-001 — 加入想要
+
+```gherkin
+Scenario: Add to want list with success feedback
+  Given a signed-in collector has the official card open
+  When the collector adds the printing to the want list
+  Then success feedback shows added to want list message
+  And primary action returns to card detail
+  And secondary action opens the want list
+
+Scenario: Duplicate want is rejected
+  Given the printing is already on the want list
+  When the collector tries to add again
+  Then an i18n message explains it already exists
+```
+
+**原型：** `07-success.html?flow=want`
+
+---
+
+## APP-WANT-002 — 想要列表
+
+```gherkin
+Scenario: Want list shows official art and price total
+  Given the collector has wanted printings
+  When the want list opens
+  Then tiles use official art and USD list prices
+  And a wish-list total of official USD prices is shown
+  And three filter chips are available
+
+Scenario: Empty want list
+  Given the collector has no wanted printings
+  When the want list opens
+  Then an empty state with a primary action toward the catalog is shown
+```
+
+**原型：** `11-want.html`, `12-want-empty.html`
+
+---
+
+## APP-WANT-003 — 不再想要 / 到手移除
+
+```gherkin
+Scenario: Remove from want list
+  Given a printing is on the want list
+  When the collector chooses no longer wanted
+  Then the want copy is removed
+
+Scenario: Owned flow removes want copy when card is acquired
+  Given a printing is on the want list
+  When the collector completes owned flow for that printing
+  Then the want copy for that printing is removed automatically
+```
+
+**原型：** `11-want.html`
+
+---
+
+## APP-BIND-001 — 已拥有列表
+
+```gherkin
+Scenario: Owned tab shows copies and total value
+  Given the collector has owned copies
+  When the owned tab opens
+  Then copies appear in a paginated grid with condition and valuation or placeholders
+  And a total value bar sums available valuations in USD
+  And copies missing valuation are excluded from the total but still listed
+  And three filter chips are available
+
+Scenario: M1 may use official price total placeholder
+  Given AI valuation is not yet available for all copies
+  When the owned tab opens in an early milestone
+  Then the total may use official price sum or show unavailable valuation honestly
+  And the UI must not label official totals as AI valuation
+```
+
+**原型：** `08-binder.html`
+
+---
+
+## APP-BIND-002 — 我的卡片
+
+```gherkin
+Scenario: Edit owned copy condition and photo
+  Given the collector opens my card for an owned copy
+  When the collector changes condition or custom photo and saves
+  Then changes persist to that copy only
+
+Scenario: No longer owned navigates to previously owned detail
+  Given the collector is on my card
+  When the collector chooses no longer owned
+  Then the previously owned detail surface opens to capture reason
+
+Scenario: Remove from my binder
+  Given the collector is on my card
+  When the collector confirms remove from my binder
+  Then the owned copy is deleted
+```
+
+**原型：** `10-copy-detail.html`
+
+---
+
+## APP-COND-001 — 品相五档 UI
+
+```gherkin
+Scenario: Five condition grades with stable codes
+  Given the collector is in owned edit
+  Then exactly five selectable grades NM LP MP HP DMG are offered via i18n labels
+  And the stored value uses stable codes independent of locale display
+
+Scenario: Selected grade is visually distinct
+  Given the collector selects a grade
+  Then the selected row is highlighted per ui-guideline
+```
+
+**原型：** `06-own-condition.html`, `10-copy-detail.html`
+
+---
+
+## APP-VAL-001 — 估值 UX
+
+```gherkin
+Scenario: Soft wait message during slow valuation
+  Given valuation is in progress beyond the soft threshold
+  Then a non-blocking i18n message indicates more time is needed
+  And the message does not use the word "Timeout"
+
+Scenario: Explicit retry once after failure
+  Given valuation failed with a retryable error
+  When the collector chooses retry
+  Then valuation runs once more explicitly
+  And the collector can still save without valuation afterward
+```
+
+**原型：** `15-valuation-fail.html`
+
+---
+
+## APP-DQ-001 — 数据质量展示
+
+```gherkin
+Scenario: Price and catalog timestamps visible
+  Given market or catalog data is shown
+  Then last-updated or source information is visible
+  And missing prices show an explicit placeholder via i18n
+
+Scenario: AI valuation disclaimer
+  Given an AI valuation is shown
+  Then non-official disclaimer copy is available via i18n
+  And the UI does not claim Pokémon Company or marketplace official valuation
+```
+
+---
+
+## APP-PERF-001 — 分段加载与先展示收藏
+
+```gherkin
+Scenario: Large lists load in segments
+  Given a list has more items than the first page
+  When the visitor opens the list
+  Then the first segment renders without waiting for the full dataset
+
+Scenario: Stored collection visible during price refresh
+  Given the collector has saved copies
+  When upstream price data is refreshing
+  Then owned and want lists still show stored copies immediately
+```
+
+---
+
+## 修订记录
+
+| 日期 | 说明 |
+| --- | --- |
+| 2026-08-09 | 初版：整合原 `specs/acceptance/` WebApp AC；补全 story-mapping WebApp 故事 |

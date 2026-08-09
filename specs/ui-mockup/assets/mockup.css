@@ -88,118 +88,18 @@ select {
   font: inherit;
 }
 
-/* —— Prototype chrome —— */
-.proto-shell {
+/* —— App stage (no prototype sidebar / status label) —— */
+.screen-frame {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  min-height: 100vh;
-}
-
-.proto-nav {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow: auto;
-  padding: 20px 16px 32px;
-  background: rgba(255, 255, 255, 0.78);
-  border-right: 3px solid rgba(0, 58, 112, 0.08);
-  backdrop-filter: blur(10px);
-}
-
-.proto-nav h1 {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  color: var(--poke-navy);
-  margin: 0 0 4px;
-}
-
-.proto-nav .meta {
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-  margin-bottom: 18px;
-}
-
-.proto-nav .group {
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--poke-blue);
-  margin: 16px 0 8px;
-  font-weight: 800;
-}
-
-.proto-nav a {
-  display: block;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  color: var(--poke-navy);
-  font-size: 0.92rem;
-  margin-bottom: 4px;
-}
-
-.proto-nav a:hover,
-.proto-nav a[aria-current="page"] {
-  background: var(--owned-soft);
-  color: var(--poke-navy);
-}
-
-.proto-nav a[aria-current="page"] {
-  box-shadow: inset 4px 0 0 var(--poke-yellow);
-  font-weight: 800;
-}
-
-.proto-stage {
-  padding: 20px 24px 48px;
-}
-
-.screen-frame {
   max-width: 1120px;
-  margin: 0 auto;
+  margin: 16px auto 32px;
   background: rgba(255, 255, 255, 0.35);
   border: 3px solid rgba(0, 58, 112, 0.08);
   border-radius: 32px;
   box-shadow: var(--shadow-modal);
   overflow: hidden;
-  min-height: 720px;
-  position: relative;
-}
-
-.screen-label {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  align-items: baseline;
-  margin: 0 0 14px;
-  max-width: 1120px;
-}
-
-.screen-label strong {
-  font-family: var(--font-display);
-  color: var(--poke-navy);
-  font-size: 1.25rem;
-}
-
-.screen-label span {
-  font-size: 0.85rem;
-  color: var(--ink-muted);
-}
-
-.story-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.story-tags code {
-  font-family: var(--font-data);
-  font-size: 0.7rem;
-  background: var(--cloud);
-  color: var(--poke-navy);
-  border: 1px solid rgba(61, 125, 202, 0.25);
-  border-radius: 8px;
-  padding: 3px 7px;
+  min-height: calc(100vh - 48px);
 }
 
 /* —— App chrome (pokemon.com-like white bar + official wordmark) —— */
@@ -449,6 +349,7 @@ select {
 }
 
 .filters {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -472,6 +373,52 @@ select {
 .chip[aria-pressed="true"] {
   background: var(--poke-yellow);
   border-color: var(--control-stroke);
+}
+
+.filter-popover {
+  position: absolute;
+  z-index: 20;
+  margin-top: 6px;
+  min-width: 168px;
+  padding: 6px;
+  background: var(--poke-white);
+  border: var(--control-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.filter-popover-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--poke-navy);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filter-popover-option[aria-selected="true"] {
+  background: var(--poke-yellow);
+}
+
+.filter-popover-option:hover,
+.filter-popover-option:focus-visible {
+  background: rgba(255, 203, 5, 0.35);
+  outline: none;
+}
+
+.filter-empty {
+  margin: 20px 0 0;
+  padding: 20px;
+  text-align: center;
+  border: 2px dashed rgba(0, 58, 112, 0.18);
+  border-radius: var(--radius-lg);
+  color: var(--ink-muted);
+  font-weight: 700;
 }
 
 /* —— Buttons (same navy stroke + pill as locale switch) —— */
@@ -1420,6 +1367,17 @@ input:focus-visible {
   color: #4a3db8;
 }
 
+.success-msg--wish {
+  border-color: var(--wish);
+  box-shadow:
+    var(--shadow-modal),
+    0 0 0 1px rgba(255, 107, 157, 0.22);
+}
+
+.success-msg--wish h3 {
+  color: #c2185b;
+}
+
 .success-actions {
   margin: 18px 0 0;
   display: flex;
@@ -1514,15 +1472,10 @@ input:focus-visible {
 }
 
 @media (max-width: 960px) {
-  .proto-shell {
-    grid-template-columns: 1fr;
-  }
-
-  .proto-nav {
-    position: relative;
-    height: auto;
-    border-right: none;
-    border-bottom: 3px solid rgba(0, 58, 112, 0.08);
+  .screen-frame {
+    margin: 8px;
+    border-radius: 20px;
+    min-height: calc(100vh - 16px);
   }
 
   .card-grid {

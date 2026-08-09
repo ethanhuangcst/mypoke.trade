@@ -1,0 +1,35 @@
+# 目录筛选芯片（UI 约定）
+
+更新：2026-08-09
+
+## 问题
+
+早期 mock 使用 `全部系列`、`稀有度`、`印刷 · EN` 等不一致文案，易被误解为「排序」或「切换界面语言」。
+
+## 约定
+
+| 项 | 决定 |
+| --- | --- |
+| 格式 | `{维度} · {当前值}`（i18n） |
+| 三维度 | 系列、稀有度、**印刷语言** |
+| 默认印刷 | 英文版（`en`） |
+| 系列页 | 仅稀有度 + 印刷语言 |
+| 交互 | 点芯片 → popover 选值 → 更新标签 + 缩小网格 |
+| 与排序 | 独立；搜索默认 A–Z |
+
+## 原型
+
+- 静态可点选：`ui-mockup/assets/filter-demo.js`
+- 完整示例：`03-search.html`（搜「喷火龙」，6 条示意，默认 EN 显示 5 条）
+- 全站芯片：`01` `02` `08` `09` `11`；两枚：`04-set.html`
+
+## 文档链
+
+- 需求：[`requirement.md`](../requirement.md)「目录筛选（芯片）」
+- UI：[`ui-guideline.md`](../ui-guideline.md) §4.3.1
+- 验收：[`app/app-ac.md`](../../app/app-ac.md) · APP-CAT-001
+- API：`printLang` 等 query — [`architecture.md`](../architecture.md) §7
+
+## 与 TCGdex i18n 策略
+
+印刷语言筛的是 **市场印刷**（TCGdex 卡条目 / 系列归属），不是 UI locale，也不是用 `/ja/cards/{id}` 换界面语言。见 [`tcgdex-i18n-probe.md`](../tcgdex-i18n-probe.md)。

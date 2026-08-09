@@ -28,14 +28,16 @@ related:
 
 ## Lesson / guidance
 
-1. **语言切换**：`.locale-switch` + 三个 `button[data-locale]`；演示脚本 `assets/locale-demo.js`；勿再引入 `.locale-trigger` / `.locale-menu-panel`。
-2. **控件 token**（`mockup.css` `:root`）：`--control-border`、`--radius-control`、`--shadow-control`、`--shadow-sky`；按钮 `.btn*`、芯片 `.chip`、搜索框应对齐。
-3. **阴影**：优先 `0 2px 0 … + 0 4–6px 12–18px` 浅蓝柔光；禁止为「卡通感」恢复大块硬底影。
-4. **有过原因区**：字阶对齐品相行（`font-body` · ~0.73–0.76rem）；选中用 `--history` 左侧条，勿用 display 圆体加重。
-5. 产品 AC 与命名以 `requirement.md` / `ui-guideline.md` 为准；本笔记不是代码真相。
+1. **语言切换**：`.locale-switch` + 三个 `button[data-locale]`；`locale-demo.js` 在静态原型中**只切换 `aria-pressed`，不改写页面正文**（默认始终简体中文示意）。生产实现仍按 APP-I18N-001 切换 UI 壳。勿再引入 dropdown / `.locale-trigger`。
+2. **原型壳**：屏幕 HTML **无**左侧 `proto-nav`、**无**顶部 `screen-label`；用 `index.html` 与页内链接跳转。
+3. **控件 token**（`mockup.css` `:root`）：`--control-border`、`--radius-control`、`--shadow-control`、`--shadow-sky`；按钮 `.btn*`、芯片 `.chip`、搜索框应对齐。
+4. **阴影**：优先 `0 2px 0 … + 0 4–6px 12–18px` 浅蓝柔光；禁止为「卡通感」恢复大块硬底影。
+5. **有过原因区**：字阶对齐品相行（`font-body` · ~0.73–0.76rem）；选中用 `--history` 左侧条，勿用 display 圆体加重。
+6. 产品 AC 与命名以 `requirement.md` / `ui-guideline.md` 为准；本笔记不是代码真相。
 
 ## Links
 
 - ADR：[`ADR-003-header-locale-and-control-chrome.md`](../../adr/ADR-003-header-locale-and-control-chrome.md)
 - 原型：`specs/ui-mockup/01-catalog.html`、`assets/mockup.css`
-- 验收：`specs/acceptance/APP-I18N-001.md`
+- 验收：[`specs/app/app-ac.md`](../../app/app-ac.md) · APP-I18N-001
+- 筛选演示：`specs/ui-mockup/03-search.html`、`assets/filter-demo.js`；验收 [`app-ac.md`](../../app/app-ac.md) · APP-CAT-001；知识 [`catalog-filter-chips.md`](./catalog-filter-chips.md)

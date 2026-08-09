@@ -1,0 +1,292 @@
+# poketrade-agent — 验收标准（AC）
+
+**格式：** Gherkin  
+**设计：** [`agent-design.md`](./agent-design.md)  
+**需求：** [`requirement.md`](../requirement.md)「poketrade-agent」  
+**对照：** [`story-mapping.md`](../story-mapping.md) Agent 部分 · [`knowledge/agent/capabilities.md`](../knowledge/agent/capabilities.md)
+
+Agent AC 验证 **独立 Agent 服务**（HTTP Task API + harness + 工具）的契约与边界；WebApp 展示见 [`app/app-ac.md`](../app/app-ac.md)。三服务边界见 [`ADR-006`](../adr/ADR-006-three-independent-services.md)。
+
+---
+
+## 索引
+
+| ID | 能力 | Task / 工具 |
+| --- | --- | --- |
+| AGT-VISION-001 | C1 | `read_card_from_image` · `image_search` |
+| AGT-MCP-001 | C2 | `tcgdex_search_cards`, `tcgdex_get_card` |
+| AGT-RAG-001 | C3 | `poke_rag_retrieve` · 见 [`rag/rag-ac.md`](../rag/rag-ac.md) |
+| AGT-COND-001 | C4 | `suggest_condition` · `finish_condition_suggestion` |
+| AGT-VAL-001 / 002 | C5 | `valuate` · `finish_valuation` |
+| AGT-VAL-003 | 失败策略 | 全部 task |
+| AGT-VAL-004 | 合规 | C5 |
+| AGT-TR-001 | C6 | `translate` · `finish_translation` |
+| AGT-PRMPT-001 | 提示词 | Git `src/prompts/` · 加载 `src/agent/prompts.ts` |
+
+---
+
+## Harness 通用规则
+
+```gherkin
+Background:
+  Given poketrade-agent runs as an independent service process separate from WebApp and poke-rag
+  And it runs each task in a request scope without direct App database write tools
+  And the model must finish with a schema-validated structured payload or structured error
+  And tool rounds are capped per agent-design limits
+  And browser clients never call the Agent port or receive LLM or MCP secrets
+```
+
+- 禁止：官方鉴定/官方估值/官方译文表述；覆盖用户最终 `condition_code`；静默成功。
+- 错误：`error_code`, `retryable`, `message_key`（i18n）；禁止用户可见 `"Timeout"` 字面。
+- 估价 `sources` 须区分 **mcp / rag / llm**。
+
+---
+
+## AGT-VISION-001 — 从照片读取卡片信息（C1）
+
+**Task：** `image_search`（第一步）
+
+```gherkin
+Scenario: Extract searchable clues from card photo
+  Given a legible photo of a Pokémon TCG card
+  When the agent runs read_card_from_image on a resized server-side image reference
+  Then the result includes structured clues such as name and/or collector number and/or set hint
+  And a confidence or rawText field is present for downstream search
+
+Scenario: Unreadable photo returns vision failure
+  Given a blank or non-card image
+  When read_card_from_image runs
+  Then the agent returns VISION_FAILED or an empty clue set mapped to NO_MATCH
+  And no fabricated card identity is returned
+```
+
+---
+
+## AGT-MCP-001 — TCGdex 目录与市价（C2）
+
+```gherkin
+Scenario: Search returns candidate printings
+  Given TCGdex contains printings matching name "Charizard"
+  When tcgdex_search_cards is invoked with that name
+  Then a list of CardBrief entries with tcgdx ids is returned
+  And results are truncated to the configured candidate limit
+
+Scenario: Get card returns USD anchor and encyclopedia fields
+  Given printing id "base1-4" exists in TCGdex English
+  When tcgdex_get_card is invoked for "base1-4"
+  Then name, set, localId, image, and USD market fields with updated_at are returned
+
+Scenario: MCP failure surfaces structured error
+  Given TCGdex is unavailable
+  When tcgdex_get_card is invoked
+  Then the agent maps the failure to MCP_FAILED with retryable per policy
+```
+
+---
+
+## AGT-RAG-001 — 知识检索（C3）
+
+与 Poke-RAG 检索 AC 见 [`rag/rag-ac.md`](../rag/rag-ac.md) § AGT-RAG-001。
+
+```gherkin
+Scenario: Valuation task retrieves knowledge snippets
+  Given indexed corpus contains condition and pricing semantics for English printings
+  When the valuate task calls poke_rag_retrieve for a known tcgdex_card_id
+  Then top-k chunks with source_id are returned or cacheHit is true
+  And excerpts are truncated for context limits
+
+Scenario: RAG unavailable degrades valuation
+  Given poke_rag_retrieve times out or index is down
+  When the valuate task runs
+  Then finish_valuation may still succeed with sources.rag.unavailable true
+  And the agent does not invent knowledge base citations
+```
+
+---
+
+## AGT-COND-001 — 建议品相（C4）
+
+**Task：** `suggest_condition`
+
+```gherkin
+Scenario: Suggest one of five stable condition codes
+  Given a custom card photo was uploaded for an owned copy flow
+  When suggest_condition completes successfully
+  Then finish_condition_suggestion returns condition_code in NM|LP|MP|HP|DMG
+  And a disclaimer_key is present
+  And rationale is optional text
+
+Scenario: Suggestion does not overwrite user-final grade in storage
+  Given the user already manually selected condition "LP"
+  When suggest_condition returns "NM"
+  Then orchestrator storage keeps "LP" as user-final until the user saves a change
+```
+
+---
+
+## AGT-VAL-001 — 无图估值（C5）
+
+**Task：** `valuate`
+
+```gherkin
+Scenario: Structured USD valuation from condition and MCP anchor
+  Given tcgdex_card_id "base1-4" and user-final condition_code "NM"
+  And tcgdex_get_card returns a USD market anchor
+  When valuate completes without custom image
+  Then finish_valuation returns value_usd and currency "USD"
+  And sources.mcp includes card_id and price metadata
+  And sources.rag lists source_ids or marks unavailable
+  And disclaimer_key is present
+
+Scenario: Agent does not change user condition in output
+  Given user-final condition_code "MP"
+  When valuate completes
+  Then the result does not instruct the UI to change condition to another grade
+```
+
+---
+
+## AGT-VAL-002 — 有图估值（C5）
+
+```gherkin
+Scenario: Valuation may use custom photo with user-final condition
+  Given a custom image reference and user-final condition_code "LP"
+  When valuate completes
+  Then finish_valuation returns USD value and summary
+  And user-final condition remains "LP" in orchestrator input regardless of image analysis hints
+```
+
+---
+
+## AGT-VAL-003 — 失败与超时策略
+
+```gherkin
+Scenario: Structured error on LLM failure
+  Given the upstream LLM is unavailable
+  When any agent task runs
+  Then the response is ok false with error_code LLM_FAILED or DEADLINE
+  And retryable is set consistently
+  And message_key is suitable for i18n without the word "Timeout"
+
+Scenario: Max tool rounds exceeded
+  Given the model keeps calling tools without finish
+  When max_tool_rounds is reached
+  Then the agent returns DEADLINE or equivalent structured error
+  And does not return partial success as final
+```
+
+---
+
+## AGT-VAL-004 — 非官方表述约束
+
+```gherkin
+Scenario: Valuation output excludes official claims
+  Given a successful finish_valuation payload
+  Then summary and structured fields do not claim Pokémon Company, TCGplayer, PSA, or shop official appraisal
+  And disclaimer_key references non-official valuation copy
+```
+
+---
+
+## AGT-TR-001 — 卡片内容互译（C6）
+
+**Task：** `translate`
+
+```gherkin
+Scenario: Translate English card fields to Simplified Chinese
+  Given an English card payload with name "Charizard" and a non-empty description
+  When the agent translates the payload to "zh-CN"
+  Then the result includes translated name and description in Simplified Chinese
+  And numeric prices, set numbers, and stable codes remain unchanged
+  And the result is marked as non-official translation metadata
+
+Scenario: Translate English card fields to Japanese
+  Given an English card payload with name "Charizard"
+  When the agent translates the payload to "ja"
+  Then the result includes Japanese name and description suitable for display
+
+Scenario: Translate RAG knowledge snippet to the active locale
+  Given a Poke-RAG snippet in English about Near Mint condition
+  And the requested output locale is "zh-CN"
+  When the agent translates the snippet
+  Then the output is in Simplified Chinese
+  And source_id of the snippet is preserved
+
+Scenario: Round-trip does not invent card facts
+  Given an English description from TCGdex
+  When the agent translates to "ja" and back to "en"
+  Then the output does not introduce new attacks, HP, or set identities absent from the source
+
+Scenario: Translation failure is explicit
+  Given the upstream LLM is unavailable
+  When the agent is asked to translate card text to "zh-CN"
+  Then the agent returns a structured error
+  And it does not return an empty success payload
+```
+
+**Rules：** 支持 `en` / `zh-CN` / `ja`；保留价格、卡号、URL、品相码、ID；prompt 版本化；不用 TCGdex `{lang}` 卡池替代翻译。
+
+**WebApp：** APP-PRNT-003 · [`app/app-ac.md`](../app/app-ac.md)
+
+---
+
+## AGT-PRMPT-001 — 版本化提示词
+
+```gherkin
+Scenario: Task prompts live in version control
+  Given the repository contains src/prompts/agent-system.md and task-specific prompt files
+  When a maintainer changes valuation or translation behavior
+  Then changes occur in those prompt files under Git review
+  And runtime loads prompts via src/agent/prompts.ts by task name image_search|suggest_condition|valuate|translate
+
+Scenario: System prompt enforces finish tools and source separation
+  Given any agent task runs
+  Then the system prompt instructs use of finish_* tools for structured delivery
+  And instructs distinguishing MCP, RAG, and LLM inference in outputs
+```
+
+---
+
+## Task: image_search（端到端）
+
+```gherkin
+Scenario: Photo to candidate printings
+  Given a photo of Base Set Charizard
+  When orchestrator runs task image_search
+  Then candidates include tcgdex ids with names and images
+  And clues from C1 are included for UI debugging if needed
+  And the agent does not auto-select a single printing for the user
+
+Scenario: No match after search
+  Given read_card_from_image returns weak clues
+  And tcgdex_search_cards returns empty
+  Then the agent returns NO_MATCH or empty candidates with retryable false
+```
+
+**WebApp：** APP-SRCH-002
+
+---
+
+## Task: suggest_condition（端到端）
+
+**WebApp：** APP-OWN-004
+
+---
+
+## Task: valuate（端到端）
+
+**WebApp：** APP-OWN-003 · APP-VAL-001
+
+---
+
+## Task: translate（端到端）
+
+**WebApp：** APP-PRNT-003
+
+---
+
+## 修订记录
+
+| 日期 | 说明 |
+| --- | --- |
+| 2026-08-09 | 初版：对齐 agent-design；整合原 AGT-TR-001 acceptance |

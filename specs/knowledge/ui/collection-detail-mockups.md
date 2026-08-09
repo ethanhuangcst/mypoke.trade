@@ -10,6 +10,8 @@ related_spec: specs/ui-guideline.md
 related:
   - adr/ADR-001-card-detail-surfaces.md
   - adr/ADR-002-previously-owned-copy-model.md
+  - adr/ADR-004-want-success-feedback.md
+  - adr/ADR-005-owned-success-return-detail.md
   - knowledge/ui/control-chrome-locale.md
 ---
 
@@ -17,7 +19,7 @@ related:
 
 ## Summary
 
-静态原型 `specs/ui-mockup/` 中，卡片详情与成功反馈按**三套表面 + 两种成功流**组织。实现或改文档时优先对照本表，避免重新引入已否决的列表内按钮或 05 布局承载有过编辑。
+静态原型 `specs/ui-mockup/` 中，卡片详情与成功反馈按**三套表面 + 三种成功流**组织。屏幕为独立 HTML（无左侧原型导航、无顶部状态条）；变体用 query（`?mode=create` / `?flow=previous|want`）。实现或改文档时优先对照本表，避免重新引入已否决的列表内按钮或 05 布局承载有过编辑。
 
 ## 屏幕与故事映射
 
@@ -28,7 +30,7 @@ related:
 | `10-copy-detail.html` | 我的卡片（已有） | `card-panel--edit` | APP-BIND-002 |
 | `16-previous-detail.html` | 有过的卡片 / 加入有过 | `card-panel--edit` + 原因行 | APP-PREV-001/004 |
 | `09-binder-previous.html` | 有过的卡 Tab 列表 | `card-grid`（同 08） | APP-PREV-002 |
-| `07-success.html` | 烟花成功 | overlay | APP-OWN-002 / APP-PREV-001 |
+| `07-success.html` | 烟花成功 | overlay | APP-OWN-001 / APP-PREV-001 / APP-WANT-001 |
 
 ## CSS / JS 依赖
 
@@ -37,16 +39,19 @@ related:
 | `card-panel.css` | 05 官方卡片；16/06/10 共用基础 |
 | `own-edit.css` + `own-edit.js` | 06 / 10 品相区、照片上传 |
 | `previous-detail.css` + `previous-edit.js` | 16 横向 `reason-chip` 与「其他」输入 |
-| `screens.js` | 07 烟花；`?flow=previous` 切换有过成功文案与 CTA |
+| `screens.js` | 07 烟花；`?flow=previous|want` 切换成功文案与 CTA |
 
 ## 成功流变体（07）
 
-| `flow` | 标题 | 主 CTA | 次 CTA |
-| --- | --- | --- | --- |
-| （默认）已有 | 已加入我的卡册！ | 还有一张 → 06 | 去看看卡册 → 08 |
-| `previous` | 已加入「有过的卡」 | 返回卡片详情（`return` 参数） | 去看看有过的卡 → 09 |
+| `flow` | 标题 | 主 CTA | 次 CTA | 卡片样式 |
+| --- | --- | --- | --- | --- |
+| （默认）已有 | 已加入我的卡册！ | 返回卡片详情（`return`） | 去看看卡册 → 08 | 黄边 |
+| `previous` | 已加入「有过的卡」 | 返回卡片详情（`return`） | 去看看有过的卡 → 09 | `success-msg--history` 紫边 |
+| `want` | 已加入「想要的卡」 | 返回卡片详情（`return`） | 查看想要的卡 → 11 | `success-msg--wish` 粉边 |
 
-有过成功卡片使用 `success-msg--history`（紫边）；粒子可含 `#8B7CFF`。
+入口：`06` 保存 → `07-success.html?return=05-print-detail.html`；`05` 点「想要」→ `07-success.html?flow=want&return=…`。
+
+成功弹层共用结构：标题 + 一句说明 + 左主右次（`btn-primary` / `btn-secondary`）。**三流主 CTA 均为「返回卡片详情」**。状态色仅体现在卡片描边（黄 / 紫 / 粉）。「还有一张」已删除（ADR-005）。
 
 ## 16 三入口
 
