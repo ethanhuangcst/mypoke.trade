@@ -17,3 +17,4 @@ Product requirements live under `specs/requirement.md`. Architecture decisions l
 | [ui/catalog-filter-chips.md](./ui/catalog-filter-chips.md) | 目录筛选芯片文案、交互与原型映射 | 2026-08-09 |
 | [ui/catalog-card-tile.md](./ui/catalog-card-tile.md) | 卡牌瓦片四行文案与印刷池原名 | 2026-08-09 |
 | [ui/control-chrome-locale.md](./ui/control-chrome-locale.md) | 语言三钮常显、控件 navy+pill、短影与原因区字阶 | 2026-08-09 |
+| [ops/local-db-env-precedence.md](./ops/local-db-env-precedence.md) | `.env` vs `.env.local` 与 Compose/远程库迁移对齐 | 2026-08-09 |

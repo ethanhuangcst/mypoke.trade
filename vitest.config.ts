@@ -6,17 +6,24 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "jsdom",
+    setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
-      // M01 unit-gate: pure catalog libs. UI critical paths covered by Playwright e2e.
+      // Catalog + auth pure libs (UI/routes covered by Playwright + integration).
       include: [
         "src/lib/catalog/**/*.ts",
         "src/lib/pokemon/resolve-search-name.ts",
         "src/lib/tcgdex/langs.ts",
         "src/lib/tcgdex/map.ts",
         "src/lib/tcgdex/client.ts",
+        "src/lib/auth/return-url.ts",
+        "src/lib/auth/password.ts",
+        "src/lib/auth/schemas.ts",
+        "src/lib/auth/display.ts",
+        "src/lib/auth/last-list-url.ts",
+        "src/lib/auth/constants.ts",
       ],
       exclude: ["**/*.{test,spec}.{ts,tsx}"],
       thresholds: {

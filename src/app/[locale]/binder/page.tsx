@@ -1,18 +1,17 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { requireUser } from "@/lib/auth/require-user";
 
-type Props = { params: Promise<{ locale: string }> };
+export default async function BinderPage() {
+  await requireUser("/binder");
+  const t = await getTranslations();
 
-export default async function BinderPlaceholder({ params }: Props) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations("placeholder");
   return (
-    <div className="placeholder-page" data-testid="placeholder-binder">
-      <h1>{t("title")}</h1>
-      <p>{t("body")}</p>
-      <Link href="/catalog" className="btn btn-primary">
-        {t("back")}
+    <div className="collection-shell" data-testid="binder-shell">
+      <h1>{t("binder.title")}</h1>
+      <p data-testid="binder-empty">{t("binder.empty")}</p>
+      <Link href="/catalog" className="btn btn-secondary" data-testid="binder-back">
+        {t("binder.back")}
       </Link>
     </div>
   );

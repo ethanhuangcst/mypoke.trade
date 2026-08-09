@@ -65,12 +65,11 @@ export function CatalogBrowser({ initialFilters }: Props) {
         <img
           className="hero-logo"
           src="/assets/pokemon-logo.svg"
-          width={220}
-          height={80}
+          width={320}
+          height={118}
           alt="Pokémon"
         />
         <span className="brand-product-hero">{t("brand.product")}</span>
-        <p>{t("brand.hero")}</p>
         <form
           className="search-row"
           onSubmit={(e) => {
@@ -91,15 +90,9 @@ export function CatalogBrowser({ initialFilters }: Props) {
             data-testid="search-input"
           />
           <button
-            type="button"
+            type="submit"
             className="btn btn-primary"
             data-testid="search-submit"
-            onClick={() => {
-              const trimmed = q.trim();
-              if (!trimmed) return;
-              const sp = filtersToSearchParams(filters, { q: trimmed });
-              router.push(`/search?${sp.toString()}`);
-            }}
           >
             {t("search.submit")}
           </button>
@@ -109,9 +102,10 @@ export function CatalogBrowser({ initialFilters }: Props) {
             disabled
             aria-disabled="true"
             title={t("search.uploadDisabled")}
+            aria-label={t("search.uploadDisabled")}
             data-testid="upload-search-disabled"
           >
-            {t("search.uploadDisabled")}
+            {t("search.uploadFind")}
           </button>
         </form>
         <FilterChips value={filters} onChange={setFilters} />

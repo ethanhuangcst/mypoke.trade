@@ -1,39 +1,58 @@
-.PHONY: help dev up down install test lint verify-apis
+.PHONY: help dev up down db-up db-down db-migrate install test lint verify-apis
 
 .DEFAULT_GOAL := help
 
 # Three independent services (ADR-006): mypoke-web · poketrade-agent · poke-rag
-# Until apps/agent and apps/rag exist, up/dev start Web only; wire AGENT_BASE_URL / RAG_BASE_URL when available.
+# M02+: local stack = Postgres (compose) + Web. Agent/RAG wire when apps exist.
 
 PID_FILE := .dev.pid
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?##' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf " %-14s %s\n", $$1, $$2}'
 	@echo ""
-	@echo " Stack: WebApp + Agent + RAG are separate processes (specs/adr/ADR-006)."
+	@echo " Stack: Postgres (compose) + WebApp; Agent/RAG separate (ADR-006)."
 
 install: ## Install npm dependencies
 	npm install --registry=https://registry.npmmirror.com
 
-dev: ## Start WebApp (foreground); Agent/RAG run as separate services when present
+db-up: ## Start Postgres (Docker Compose)
+	docker compose up -d postgres
+	@echo "Waiting for Postgres…"; \
+	for i in 1 2 3 4 5 6 7 8 9 10 11 12; do \
+		docker compose exec -T postgres pg_isready -U mypoke -d mypoke >/dev/null 2>&1 && break; \
+		sleep 1; \
+	done
+
+db-down: ## Stop Postgres
+	docker compose down
+
+db-migrate: ## Apply Drizzle migrations (uses shell env; source .env.local if Next uses it)
+	@set -a; \
+		[ -f .env ] && . ./.env; \
+		[ -f .env.local ] && . ./.env.local; \
+		set +a; \
+		npm run db:migrate
+
+dev: ## Start WebApp (foreground); ensure Postgres via make db-up
 	npm run dev
 
-up: ## Start local stack in background (Web now; add Agent+RAG processes when apps exist)
+up: ## Start Postgres + Web in background
+	@$(MAKE) db-up
 	@if [ -f $(PID_FILE) ] && kill -0 $$(cat $(PID_FILE)) 2>/dev/null; then \
 		echo "Web already running (pid $$(cat $(PID_FILE)))"; \
 	else \
 		npm run dev > .dev.log 2>&1 & echo $$! > $(PID_FILE); \
 		echo "Started Web (pid $$(cat $(PID_FILE)))"; \
 	fi
-	@echo "TODO when ready: start apps/agent and apps/rag (see architecture §3 / ADR-006)"
 
-down: ## Stop local stack
+down: ## Stop Web and Postgres
 	@if [ -f $(PID_FILE) ]; then \
 		kill $$(cat $(PID_FILE)) 2>/dev/null || true; \
 		rm -f $(PID_FILE); \
 	fi
 	@-pkill -f "next dev" 2>/dev/null || true
-	@echo "Stopped (Web). Stop Agent/RAG PIDs separately if running."
+	@$(MAKE) db-down
+	@echo "Stopped Web + Postgres."
 
 test: ## Run unit/component tests
 	npm test

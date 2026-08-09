@@ -1,18 +1,17 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { requireUser } from "@/lib/auth/require-user";
 
-type Props = { params: Promise<{ locale: string }> };
+export default async function WantPage() {
+  await requireUser("/want");
+  const t = await getTranslations();
 
-export default async function WantPlaceholder({ params }: Props) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations("placeholder");
   return (
-    <div className="placeholder-page" data-testid="placeholder-want">
-      <h1>{t("title")}</h1>
-      <p>{t("body")}</p>
-      <Link href="/catalog" className="btn btn-primary">
-        {t("back")}
+    <div className="collection-shell" data-testid="want-shell">
+      <h1>{t("want.title")}</h1>
+      <p data-testid="want-empty">{t("want.empty")}</p>
+      <Link href="/catalog" className="btn btn-secondary" data-testid="want-back">
+        {t("want.back")}
       </Link>
     </div>
   );

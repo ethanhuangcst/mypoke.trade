@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { loginPathWithNext } from "@/lib/auth/return-url";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
 import { formatUsd } from "@/lib/tcgdex/map";
 import { ImageLightbox } from "./ImageLightbox";
-
 async function fetchCard(id: string): Promise<CardDetailDto> {
   const res = await fetch(`/api/cards/${encodeURIComponent(id)}`);
   if (!res.ok) {
@@ -27,10 +28,22 @@ type Props = { cardId: string };
 
 export function OfficialCard({ cardId }: Props) {
   const t = useTranslations();
+  const locale = useLocale();
+  const pathname = usePathname();
   const router = useRouter();
+  const { user } = useAuth();
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [actionNotice, setActionNotice] = useState(false);
   const closeLightbox = useCallback(() => setLightboxOpen(false), []);
 
+  function onCollectionAction() {
+    if (!user) {
+      const next = `/${locale}${pathname}`;
+      window.location.assign(`/${locale}${loginPathWithNext(next)}`);
+      return;
+    }
+    setActionNotice(true);
+  }
   const query = useQuery({
     queryKey: ["card", cardId],
     queryFn: () => fetchCard(cardId),
@@ -148,6 +161,37 @@ export function OfficialCard({ cardId }: Props) {
           </section>
         </div>
       </div>
+      <div className="card-actions" data-testid="card-actions">
+        <button
+          type="button"
+          className="btn btn-primary"
+          data-testid="card-action-own"
+          onClick={onCollectionAction}
+        >
+          {t("card.action.own")}
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          data-testid="card-action-previous"
+          onClick={onCollectionAction}
+        >
+          {t("card.action.previous")}
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          data-testid="card-action-want"
+          onClick={onCollectionAction}
+        >
+          {t("card.action.want")}
+        </button>
+      </div>
+      {actionNotice ? (
+        <p className="action-notice" data-testid="card-action-deferred" role="status">
+          {t("card.action.deferred")}
+        </p>
+      ) : null}
       {card.imageUrl ? (
         <ImageLightbox
           src={card.imageUrl}

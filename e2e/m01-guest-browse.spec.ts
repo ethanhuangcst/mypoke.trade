@@ -45,9 +45,10 @@ test.describe("M01 guest browse", () => {
     await page.getByTestId("card-close").click();
   });
 
-  test("should_show_placeholder_for_binder", async ({ page }) => {
+  test("should_redirect_guest_binder_to_login", async ({ page }) => {
     await page.goto("/zh-CN/catalog");
     await page.getByTestId("nav-binder").click();
-    await expect(page.getByTestId("placeholder-binder")).toBeVisible();
+    await expect(page).toHaveURL(/\/zh-CN\/login\?.*next=/);
+    await expect(page.getByTestId("login-form")).toBeVisible();
   });
 });

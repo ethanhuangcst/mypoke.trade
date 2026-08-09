@@ -1,7 +1,6 @@
 {
   "brand": {
-    "product": "MyPoke.Trade",
-    "hero": "カードを探して集める、自分の図鑑をめくるように。"
+    "product": "MyPoke.Trade"
   },
   "nav": {
     "catalog": "公式カタログ",
@@ -12,13 +11,17 @@
     "locale": "表示言語"
   },
   "header": {
-    "guest": "ゲスト"
+    "guest": "ゲスト",
+    "signIn": "ログイン",
+    "greeting": "こんにちは、{name}",
+    "signOut": "ログアウト"
   },
   "search": {
     "placeholder": "名前・セットコード・番号で検索",
     "submit": "検索",
     "title": "検索結果",
     "queryLabel": "キーワード",
+    "uploadFind": "写真で探す",
     "uploadDisabled": "画像検索は後日公開",
     "empty": "一致する印刷版がありません。",
     "relax": "別のキーワードにするか、フィルタを緩めてください。"
@@ -63,11 +66,68 @@
     "updated": "更新 {time}",
     "updatedUnknown": "更新時刻なし",
     "error": "カードを読み込めませんでした。",
-    "notFound": "カードが見つかりません。"
+    "notFound": "カードが見つかりません。",
+    "action": {
+      "own": "所持",
+      "previous": "以前所持",
+      "want": "ほしい",
+      "deferred": "バインダーへの保存は今後のリリースで提供します。"
+    }
+  },
+  "auth": {
+    "loginTitle": "おかえりなさい",
+    "loginSub": "ログインして作業を続けましょう。",
+    "registerTitle": "アカウント作成",
+    "registerSub": "バインダーとほしいリストを保存します。",
+    "resetTitle": "パスワード再設定",
+    "resetSub": "パスワード再設定はまだ利用できません。",
+    "resetLater": "パスワード再設定は今後のリリースで提供します。",
+    "backToLogin": "ログインに戻る",
+    "email": "メール",
+    "password": "パスワード",
+    "displayName": "名前",
+    "experienceLevel": "収集経験（任意）",
+    "experienceOptional": "未選択",
+    "avatar": "アバター（任意）",
+    "loginSubmit": "ログイン",
+    "registerSubmit": "登録",
+    "forgotPassword": "パスワードを忘れましたか？",
+    "createAccount": "新規アカウント",
+    "haveAccount": "アカウントをお持ちですか？ログイン",
+    "browseFirst": "まず見る",
+    "level": {
+      "novice": "ビギナートレーナー",
+      "intermediate": "中級コレクター",
+      "veteran": "ベテラン"
+    },
+    "error": {
+      "invalid_email": "有効なメールアドレスを入力してください。",
+      "invalid_input": "入力内容を確認して再試行してください。",
+      "invalid_credentials": "メールまたはパスワードが正しくありません。",
+      "email_taken": "このメールは既に登録されています。",
+      "weak_password": "パスワードは8文字以上にしてください。",
+      "invalid_avatar": "アバターは JPEG / PNG / WebP / GIF のみです。",
+      "avatar_too_large": "アバターは 512 KB 以下にしてください。"
+    }
+  },
+  "binder": {
+    "title": "マイバインダー",
+    "empty": "まだ所持カードがありません。カタログから集め始めましょう。",
+    "back": "カタログに戻る"
+  },
+  "want": {
+    "title": "ほしいカード",
+    "empty": "まだほしいカードがありません。公式カードから追加できます。",
+    "back": "カタログに戻る"
+  },
+  "account": {
+    "title": "アカウント",
+    "hint": "ヘッダーからいつでもログアウトできます。パスワード再設定は後日提供します。",
+    "backCatalog": "カタログに戻る"
   },
   "placeholder": {
     "title": "ログインが必要です",
-    "body": "この機能にはアカウントが必要です。ログインは今後のリリースで提供します。",
+    "body": "この機能にはアカウントが必要です。",
     "back": "カタログに戻る"
   },
   "error": {

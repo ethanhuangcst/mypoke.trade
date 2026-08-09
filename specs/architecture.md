@@ -134,7 +134,8 @@ flowchart TB
 实现细节见 **[`specs/app/app-design.md`](./app/app-design.md)**（MCP vs Agent 数据源、L0≤10s 首响、i18n）。
 
 - App Router 页面：官方全集、系列总览、我的卡册、想要的卡、用户管理、登录回流
-- 页头工具区：已登录为问候 + 黄底圆盘头像 + 登出 + **横向语言三钮**（始终展示 中/日/EN；见 APP-I18N-001 / ui-guideline）
+- 页头工具区：已登录为问候 + 头像（首字黄底徽章或无底照片圆裁）+ 登出；未登录为访客标签 + 登录链；右侧均为 **横向语言三钮**（始终展示 中/日/EN；见 APP-I18N-001 / ui-guideline）
+- 官方全集第一视区：大号 Pokémon 字标 + 产品名，**无**口语 tagline；其下为搜索行与筛选芯片
 - 控件视觉 token（实现时映射到 Tailwind / CSS 变量）：`--control-border`（navy 2px）、`--radius-control`（pill）、`--shadow-control` / `--shadow-card`；按钮、芯片、搜索、表单与语言开关共用（见 ui-guideline §2.3）
 - 三套详情表面（需求强制分离）：
   - **官方卡片**（`05`）：纵向居中 `card-panel`（约 488px）；左官方图 · 右描述+卡片信息 · 底三按钮（已有/有过/想要）；无上传、无品相编辑

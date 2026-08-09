@@ -1,7 +1,6 @@
 {
   "brand": {
-    "product": "MyPoke.Trade",
-    "hero": "Find cards, collect cards — like flipping your own Pokédex."
+    "product": "MyPoke.Trade"
   },
   "nav": {
     "catalog": "Official catalog",
@@ -12,13 +11,17 @@
     "locale": "Interface language"
   },
   "header": {
-    "guest": "Guest"
+    "guest": "Guest",
+    "signIn": "Sign in",
+    "greeting": "Hi, {name}",
+    "signOut": "Log out"
   },
   "search": {
     "placeholder": "Search name, set code, or number",
     "submit": "Search",
     "title": "Search results",
     "queryLabel": "Query",
+    "uploadFind": "Find by photo",
     "uploadDisabled": "Photo search comes later",
     "empty": "No printings match this search.",
     "relax": "Try a different name or relax filters."
@@ -63,11 +66,68 @@
     "updated": "Updated {time}",
     "updatedUnknown": "Update time unavailable",
     "error": "Could not load this card.",
-    "notFound": "Card not found."
+    "notFound": "Card not found.",
+    "action": {
+      "own": "Owned",
+      "previous": "Previously owned",
+      "want": "Want",
+      "deferred": "Saving to your binder arrives in a later release."
+    }
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSub": "Sign in to continue what you were doing.",
+    "registerTitle": "Create account",
+    "registerSub": "Save your binder and want list.",
+    "resetTitle": "Reset password",
+    "resetSub": "Password reset is not available yet.",
+    "resetLater": "Password reset arrives in a later release.",
+    "backToLogin": "Back to sign in",
+    "email": "Email",
+    "password": "Password",
+    "displayName": "Name",
+    "experienceLevel": "Collector experience (optional)",
+    "experienceOptional": "Prefer not to say",
+    "avatar": "Avatar (optional)",
+    "loginSubmit": "Sign in",
+    "registerSubmit": "Register",
+    "forgotPassword": "Forgot password?",
+    "createAccount": "Create an account",
+    "haveAccount": "Already have an account? Sign in",
+    "browseFirst": "Browse first",
+    "level": {
+      "novice": "Novice trainer",
+      "intermediate": "Intermediate collector",
+      "veteran": "Veteran player"
+    },
+    "error": {
+      "invalid_email": "Enter a valid email address.",
+      "invalid_input": "Check the form and try again.",
+      "invalid_credentials": "Email or password is incorrect.",
+      "email_taken": "That email is already registered.",
+      "weak_password": "Password must be at least 8 characters.",
+      "invalid_avatar": "Avatar must be a JPEG, PNG, WebP, or GIF image.",
+      "avatar_too_large": "Avatar must be 512 KB or smaller."
+    }
+  },
+  "binder": {
+    "title": "My binder",
+    "empty": "No owned cards yet. Browse the catalog to start collecting.",
+    "back": "Back to catalog"
+  },
+  "want": {
+    "title": "Want list",
+    "empty": "No wanted cards yet. Mark cards from the official catalog.",
+    "back": "Back to catalog"
+  },
+  "account": {
+    "title": "Account",
+    "hint": "Sign out from the header when you are done. Password reset arrives later.",
+    "backCatalog": "Back to catalog"
   },
   "placeholder": {
     "title": "Sign-in required",
-    "body": "This area needs an account. Sign-in arrives in a later release.",
+    "body": "This area needs an account.",
     "back": "Back to catalog"
   },
   "error": {

@@ -2,8 +2,10 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LastListRestore } from "@/components/catalog/LastListRestore";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { AppProviders } from "@/components/providers/AppProviders";
+import { getSessionUser } from "@/lib/auth/session";
 import { routing, type AppLocale } from "@/i18n/routing";
 import "../globals.css";
 
@@ -23,16 +25,18 @@ export default async function LocaleLayout({ children, params }: Props) {
   }
   setRequestLocale(locale);
   const messages = await getMessages();
+  const initialUser = await getSessionUser();
 
   return (
     <html lang={locale}>
       <body>
         <NextIntlClientProvider messages={messages}>
-          <AppProviders>
+          <AppProviders initialUser={initialUser}>
             <div className="screen-frame">
               <Suspense fallback={null}>
                 <AppHeader />
               </Suspense>
+              <LastListRestore />
               <main className="app-main">{children}</main>
             </div>
           </AppProviders>

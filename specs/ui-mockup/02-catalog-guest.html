@@ -11,9 +11,17 @@
           <header class="app-header">
             <div class="app-header-top">
               <a class="brand" href="02-catalog-guest.html"><img class="brand-logo" src="assets/pokemon-logo.svg" width="148" height="54" alt="Pokémon" /><span class="brand-product">MyPoke.Trade</span></a>
-              <div class="user-chip">
-              <a class="btn btn-primary" href="13-login.html" style="text-decoration: none">登录</a>
-            </div>
+              <div class="header-tools">
+                <div class="user-chip">
+                  <span class="guest-label">访客</span>
+                  <a class="btn-logout" href="13-login.html">登录</a>
+                </div>
+                <div class="locale-switch" data-locale-switch role="group" aria-label="界面语言">
+                  <button type="button" data-locale="zh-CN" aria-pressed="true">中</button>
+                  <button type="button" data-locale="ja" aria-pressed="false">日</button>
+                  <button type="button" data-locale="en" aria-pressed="false">EN</button>
+                </div>
+              </div>
             </div>
             <nav class="main-nav" aria-label="主导航">
               <a class="active" href="02-catalog-guest.html">官方全集</a>
@@ -27,7 +35,6 @@
             <section class="hero">
               <img class="hero-logo" src="assets/pokemon-logo.svg" width="320" height="118" alt="Pokémon" />
               <span class="brand-product-hero">MyPoke.Trade</span>
-              <p>先随便翻翻图鉴，想收卡再登录。</p>
               <div class="search-row" style="justify-content: center; text-align: left">
                 <input type="search" placeholder="搜卡名、系列代码或卡号" />
                 <a class="btn btn-primary" href="03-search.html">搜索</a>

@@ -15,7 +15,7 @@
 | 批次 | 闭环 | 一句话 | 状态 |
 | --- | --- | --- | --- |
 | **M01** | 浏览查卡 | 访客真实 TCGdex 目录/搜索/官方卡片 | **Done** |
-| **M02** | 账户回流 | 注册登录与回流 | ToDo |
+| **M02** | 账户回流 | 注册登录与回流 | **Done** |
 | **M03** | 已有收藏 | 手选品相 → 卡册 | ToDo |
 | **M04** | 想要清单 | 想要加入与列表 | ToDo |
 | **M05** | 卡片翻译 | **真实** Agent `translate` | ToDo |
@@ -37,10 +37,10 @@
 | 1 | WebApp | I18N | APP-I18N-001 | 全局 UI i18n；locale：zh-CN（默认）、ja、en；页头始终展示横向语言三钮（与黄圆头像区分） | [AC](./app/app-ac.md) | M01 | Done |
 | 2 | WebApp | NAV | APP-NAV-001 | 主导航四菜单；默认落地官方全集；有过为卡册 Tab | [AC](./app/app-ac.md) | M01 | Done |
 | 3 | WebApp | NAV | APP-NAV-002 | 未登录可浏览全集/搜索/系列/官方卡片 | [AC](./app/app-ac.md) | M01 | Done |
-| 4 | WebApp | NAV | APP-NAV-003 | 未登录访问卡册/想要 → 登录；成功后回流并保持搜索条件 | [AC](./app/app-ac.md) | M02 | ToDo |
-| 5 | WebApp | NAV | APP-NAV-004 | 未登录点已有/有过/想要 → 登录；成功后回到同一官方卡片 | [AC](./app/app-ac.md) | M02 | ToDo |
-| 6 | WebApp | ACCT | APP-ACCT-001 | 用户注册（姓名、邮箱、可选头像、经验等级、密码） | [AC](./app/app-ac.md) | M02 | ToDo |
-| 7 | WebApp | ACCT | APP-ACCT-002 | 邮箱密码登录与登出；页头问候与头像 | [AC](./app/app-ac.md) | M02 | ToDo |
+| 4 | WebApp | NAV | APP-NAV-003 | 未登录访问卡册/想要 → 登录；成功后回流并保持搜索条件 | [AC](./app/app-ac.md) | M02 | Done |
+| 5 | WebApp | NAV | APP-NAV-004 | 未登录点已有/有过/想要 → 登录；成功后回到同一官方卡片 | [AC](./app/app-ac.md) | M02 | Done |
+| 6 | WebApp | ACCT | APP-ACCT-001 | 用户注册（姓名、邮箱、可选头像、经验等级、密码） | [AC](./app/app-ac.md) | M02 | Done |
+| 7 | WebApp | ACCT | APP-ACCT-002 | 邮箱密码登录与登出；页头问候与头像 | [AC](./app/app-ac.md) | M02 | Done |
 | 8 | WebApp | ACCT | APP-ACCT-003 | 通过邮箱重置密码 | [AC](./app/app-ac.md) | M10 | ToDo |
 | 9 | WebApp | CAT | APP-CAT-001 | 官方全集网格、筛选芯片（`printLang`=`en`/`zh-tw`/`ja`/`all`）、分段加载、官方图与 USD | [`app/app-ac.md`](./app/app-ac.md) | M01 | Done |
 | 10 | WebApp | CAT | APP-CAT-002 | 登录用户布尔角标：已有 / 有过 / 想要（不显示 ×N） | [AC](./app/app-ac.md) | M07 | ToDo |
@@ -48,7 +48,7 @@
 | 12 | WebApp | SRCH | APP-SRCH-002 | 以图搜卡：上传 → Agent `image_search`（C1、C2）→ 候选网格、消歧、失败空态 | [AC](./app/app-ac.md) | M08 | ToDo |
 | 13 | WebApp | SET | APP-SET-001 | 系列总览：系列内网格、稀有度/印刷语言筛选、分段加载 | [AC](./app/app-ac.md) | M10 | ToDo |
 | 14 | WebApp | PRNT | APP-PRNT-001 | 官方卡片：官方图、描述+信息、价格摘要与来源时间、可关闭（无免责声明条） | [AC](./app/app-ac.md) | M01 | Done |
-| 15 | WebApp | PRNT | APP-PRNT-002 | 官方卡片操作入口：已有 / 有过 / 想要（与我的卡片分离） | [AC](./app/app-ac.md) | M02 | ToDo |
+| 15 | WebApp | PRNT | APP-PRNT-002 | 官方卡片操作入口：已有 / 有过 / 想要（与我的卡片分离） | [AC](./app/app-ac.md) | M02 | Done |
 | 15a | WebApp | PRNT | APP-PRNT-003 | 官方卡片：TCGdex 英文明文 + **真实** Agent 译为当前 locale；失败回退英文 | [AC](./app/app-ac.md) | M05 | ToDo |
 | 16 | WebApp | OWN | APP-OWN-001 | 点击已有：M03 手选品相+保存+烟花；自定义图在 M09 补齐 | [AC](./app/app-ac.md) | M03 | ToDo |
 | 17 | WebApp | OWN | APP-OWN-002 | ~~还有一张~~（已取消：成功反馈改为返回卡片详情；再收同卡再次点官方「已有」） | — | — | Cancelled |

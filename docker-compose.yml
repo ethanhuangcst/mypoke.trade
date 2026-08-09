@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mypoke-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: mypoke
+      POSTGRES_PASSWORD: mypoke
+      POSTGRES_DB: mypoke
+    volumes:
+      - mypoke_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mypoke -d mypoke"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mypoke_pg_data:

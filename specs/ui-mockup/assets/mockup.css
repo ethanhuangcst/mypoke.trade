@@ -254,7 +254,7 @@ select {
   color: var(--poke-navy);
 }
 
-/* Trainer badge — sole yellow disc in the header tools */
+/* Trainer badge — yellow disc only for initial (no photo) */
 .avatar {
   width: 40px;
   height: 40px;
@@ -269,6 +269,14 @@ select {
   font-weight: 700;
   box-shadow: 0 2px 0 rgba(0, 58, 112, 0.16);
   flex-shrink: 0;
+}
+
+img.avatar,
+.avatar-photo {
+  background: transparent;
+  box-shadow: none;
+  object-fit: cover;
+  padding: 0;
 }
 
 .btn-logout {
@@ -319,11 +327,13 @@ select {
   line-height: 1.2;
 }
 
-.hero p {
-  margin: 0 auto 18px;
-  color: var(--ink-muted);
-  max-width: 36ch;
-  font-size: 1.05rem;
+/* Hero has no tagline under product name (requirement / ui-guideline §3.1). */
+
+.guest-label {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--poke-navy);
 }
 
 .search-row {
@@ -331,16 +341,23 @@ select {
   flex-wrap: wrap;
   gap: 10px;
   align-items: stretch;
+  justify-content: center;
+  width: min(100%, 34.5rem);
+  margin: 18px auto 0;
 }
 
 .search-row input[type="search"] {
-  flex: 1 1 240px;
+  flex: 1 1 12rem;
+  min-width: 0;
   min-height: 52px;
   border-radius: var(--radius-control);
   border: var(--control-border);
   background: var(--poke-white);
   padding: 0 18px;
   color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
   box-shadow: var(--shadow-control);
 }
 

@@ -90,7 +90,8 @@ npx serve specs/ui-mockup
 - **气质：** 对齐 [pokemon.com/us](https://www.pokemon.com/us) 的白顶栏 + 官方黄蓝字标；儿童向圆角卡、状态圆标、烟花成功
 - **Logo：** `assets/pokemon-logo.svg`（International Pokémon wordmark）；PNG 备用 `pokemon-logo.png`
 - **字体：** Fredoka / Nunito / JetBrains Mono（Google Fonts）
-- **页头工具：** `.avatar` = 黄底圆盘训练家徽章；`.locale-switch` = 白底 pill 框内始终展示横向 中/日/EN（当前项黄底）
+- **页头工具：** 已登录 `.avatar` = 无图时黄底首字徽章，有图时 `.avatar-photo` 照片圆裁（无黄橙底）；未登录 `.guest-label` + 「登录」文字链；`.locale-switch` = 白底 pill 框内始终展示横向 中/日/EN（当前项黄底）
+- **全集英雄区：** 大号字标 + 产品名；**无**口语 tagline；其下搜索行（输入 52px 高）+ 筛选芯片
 - **控件描边/圆角：** `.btn` / `.chip` / 搜索 / 表单 / `.locale-switch` 共用 `--control-border`（navy 2px）+ `--radius-control`（pill）
 - **阴影：** `--shadow-control` / `--shadow-card` 浅蓝短影；无厚底块影
 - **样式：** 共享 token 与按钮见 `assets/mockup.css`；弹层 `card-panel.css`；编辑 `own-edit.css`；有过原因区 `previous-detail.css` + `previous-edit.js`；筛选演示 `filter-demo.js`

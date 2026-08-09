@@ -1,19 +1,63 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
+import { getLocale } from "next-intl/server";
+import { redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
+import { getSessionUser } from "@/lib/auth/session";
+import { trainerInitial } from "@/lib/auth/display";
 
-type Props = { params: Promise<{ locale: string }> };
+export default async function AccountPage() {
+  const user = await getSessionUser();
+  const locale = await getLocale();
+  if (!user) {
+    redirect(`/${locale}/login?next=${encodeURIComponent(`/${locale}/account`)}`);
+  }
+  const t = await getTranslations();
+  const levelKey =
+    user.experienceLevel === "novice"
+      ? "auth.level.novice"
+      : user.experienceLevel === "intermediate"
+        ? "auth.level.intermediate"
+        : user.experienceLevel === "veteran"
+          ? "auth.level.veteran"
+          : null;
 
-export default async function AccountPlaceholder({ params }: Props) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  const t = await getTranslations("placeholder");
   return (
-    <div className="placeholder-page" data-testid="placeholder-account">
-      <h1>{t("title")}</h1>
-      <p>{t("body")}</p>
-      <Link href="/catalog" className="btn btn-primary">
-        {t("back")}
-      </Link>
+    <div className="account-shell" data-testid="account-shell">
+      <h1>{t("account.title")}</h1>
+      <div className="account-profile">
+        {user.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="avatar avatar-photo avatar-lg"
+            src={user.avatarUrl}
+            alt=""
+          />
+        ) : (
+          <span className="avatar avatar-lg" aria-hidden="true">
+            {trainerInitial(user.displayName)}
+          </span>
+        )}
+        <div>
+          <p data-testid="account-name">{user.displayName}</p>
+          <p className="account-meta" data-testid="account-email">
+            {user.email}
+          </p>
+          {levelKey ? (
+            <p className="account-meta" data-testid="account-level">
+              {t(levelKey)}
+            </p>
+          ) : null}
+        </div>
+      </div>
+      <p className="account-hint">{t("account.hint")}</p>
+      <div className="account-links">
+        <Link href="/binder" className="btn btn-secondary" data-testid="account-to-binder">
+          {t("nav.binder")}
+        </Link>
+        <Link href="/catalog" className="btn btn-primary" data-testid="account-to-catalog">
+          {t("account.backCatalog")}
+        </Link>
+      </div>
     </div>
   );
 }

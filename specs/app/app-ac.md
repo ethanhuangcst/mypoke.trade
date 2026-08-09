@@ -74,7 +74,8 @@ Scenario: Default locale is Simplified Chinese
 Scenario: Locale control is visually distinct from the avatar
   Given a signed-in collector is viewing a page with header tools
   When the header is shown
-  Then the avatar is a yellow circular trainer badge
+  Then an initial trainer badge without a photo uses a yellow circular background
+  And a photo avatar does not show a yellow or orange fill behind the image
   And the locale control is a white frame with navy 2px border and pill radius
   And the locale control is not a second yellow circle matching the avatar
 
@@ -205,11 +206,20 @@ Scenario: Registration rejects invalid email
 ## APP-ACCT-002 — 登录与登出
 
 ```gherkin
+Scenario: Guest header offers sign-in next to guest label
+  Given the visitor is not signed in
+  When the visitor views any authenticated-chrome page
+  Then the header shows a guest label styled like other header body text
+  And a sign-in control is available next to the guest label
+  When the visitor activates sign-in
+  Then the sign-in screen is shown
+
 Scenario: Successful login shows header identity
   Given a registered collector exists
   When the collector signs in with valid credentials
   Then the header shows a greeting and trainer-badge avatar
   And a sign-out control is available
+  And the guest label and guest sign-in control are not shown
 
 Scenario: Sign out ends session
   Given a signed-in collector
@@ -218,7 +228,7 @@ Scenario: Sign out ends session
   And protected collection routes require sign-in again
 ```
 
-**原型：** `13-login.html`, `01-catalog.html`
+**原型：** `13-login.html`, `01-catalog.html`, `02-catalog-guest.html`
 
 ---
 

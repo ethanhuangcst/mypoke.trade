@@ -41,7 +41,7 @@
 | 期 | 名称 | 闭环一句话 | 该期必真依赖 | 状态 |
 | --- | --- | --- | --- | --- |
 | **M01** | 浏览查卡 | 访客查 TCGdex 目录并打开官方卡片 | TCGdex | **Done** |
-| **M02** | 账户回流 | 注册登录后回流到浏览/操作入口 | TCGdex · DB | ToDo |
+| **M02** | 账户回流 | 注册登录后回流到浏览/操作入口 | TCGdex · DB | **Done** |
 | **M03** | 已有收藏 | 手选品相收进已有并在卡册看见 | TCGdex · DB | ToDo |
 | **M04** | 想要清单 | 加入想要并在想要列表看见 | TCGdex · DB | ToDo |
 | **M05** | 卡片翻译 | 官方卡片经真实 Agent 译为 UI locale | TCGdex · Agent · LLM | ToDo |
@@ -95,17 +95,29 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 ## M02 — 账户与登录回流
 
+**状态：Done**（2026-08-09）  
 **一句话：** 用户可注册/登录/登出；受保护动作与详情操作登录后正确回流。
 
 **演示：** `点已有/卡册 → 登录 → 回到原卡片或原列表（筛选保留）`
 
-| 故事 | 备注 |
-| --- | --- |
-| APP-ACCT-001 · APP-ACCT-002 | 注册、登录/登出 |
-| APP-NAV-003 · APP-NAV-004 | 卡册/想要与详情操作回流 |
-| APP-PRNT-002 | 入口按钮可见；未登录走回流（完整保存在 M03/M04） |
+| 故事 | 备注 | 状态 |
+| --- | --- | --- |
+| APP-ACCT-001 · APP-ACCT-002 | 注册、登录/登出；页头访客+登录 / 问候+头像 | Done |
+| APP-NAV-003 · APP-NAV-004 | 卡册/想要与详情操作回流 | Done |
+| APP-PRNT-002 | 入口按钮可见；未登录走回流（完整保存在 M03/M04） | Done |
 
 **不做：** 密码重置（→ M10）；副本写入。
+
+**闭环 DoD（本期待勾）：**
+
+- [x] 演示路径依赖真实（Postgres sessions；TCGdex 浏览仍可用）
+- [x] 对应 AC 可演示（注册/登录/登出、卡册回流、官方卡片操作回流）
+- [x] 进程拓扑符合约定（web + Postgres）
+- [x] 产品负责人确认闭环可用（2026-08-09）
+
+**DoD 验证（2026-08-09）：** `npm run lint` · `tsc --noEmit` · `npm test` · `npm run test:coverage`（catalog+auth libs ≥80% lines）· `npm run test:e2e` · `npm run smoke:m02` · ADR-008 / knowledge ops 已落盘
+
+**ADR：** [`ADR-008`](./adr/ADR-008-opaque-db-sessions.md)（不透明 cookie + DB sessions）
 
 ---
 
@@ -348,6 +360,7 @@ flowchart LR
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-09 | **M02 标记 Done**；产品负责人确认闭环；ADR-008 |
 | 2026-08-09 | **M01 标记 Done**；总览加状态列；ADR-007 |
 | 2026-08-09 | 文档/原型同步日语印刷：`filter-demo` 选项、`rag` printLang=`ja`、story CAT/SRCH |
 | 2026-08-09 | M01：印刷语言增加 `ja`；`all`=en+zh-tw+ja；稳定引用 `ja.{id}` |

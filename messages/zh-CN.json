@@ -1,7 +1,6 @@
 {
   "brand": {
-    "product": "MyPoke.Trade",
-    "hero": "找卡、收卡，像翻自己的图鉴。"
+    "product": "MyPoke.Trade"
   },
   "nav": {
     "catalog": "官方全集",
@@ -12,13 +11,17 @@
     "locale": "界面语言"
   },
   "header": {
-    "guest": "访客"
+    "guest": "访客",
+    "signIn": "登录",
+    "greeting": "你好，{name}",
+    "signOut": "退出"
   },
   "search": {
     "placeholder": "搜卡名、系列代码或卡号",
     "submit": "搜索",
     "title": "搜索结果",
     "queryLabel": "关键词",
+    "uploadFind": "上传照片找卡",
     "uploadDisabled": "以图搜卡即将推出",
     "empty": "没有匹配的印刷版。",
     "relax": "试试换个关键词，或放宽筛选。"
@@ -63,11 +66,68 @@
     "updated": "更新于 {time}",
     "updatedUnknown": "更新时间暂缺",
     "error": "无法加载该卡片。",
-    "notFound": "未找到该卡片。"
+    "notFound": "未找到该卡片。",
+    "action": {
+      "own": "已有",
+      "previous": "有过",
+      "want": "想要",
+      "deferred": "保存到卡册将在后续版本提供。"
+    }
+  },
+  "auth": {
+    "loginTitle": "欢迎回来",
+    "loginSub": "登录后继续刚才的操作。",
+    "registerTitle": "创建账户",
+    "registerSub": "保存你的卡册和想要清单。",
+    "resetTitle": "重置密码",
+    "resetSub": "密码重置尚未开放。",
+    "resetLater": "密码重置将在后续版本提供。",
+    "backToLogin": "返回登录",
+    "email": "邮箱",
+    "password": "密码",
+    "displayName": "姓名",
+    "experienceLevel": "收藏经验（可选）",
+    "experienceOptional": "暂不选择",
+    "avatar": "头像（可选）",
+    "loginSubmit": "登录",
+    "registerSubmit": "注册",
+    "forgotPassword": "忘记密码？",
+    "createAccount": "注册新账户",
+    "haveAccount": "已有账户？登录",
+    "browseFirst": "先逛逛",
+    "level": {
+      "novice": "新手训练家",
+      "intermediate": "进阶收藏者",
+      "veteran": "资深玩家"
+    },
+    "error": {
+      "invalid_email": "请输入有效的邮箱地址。",
+      "invalid_input": "请检查表单后重试。",
+      "invalid_credentials": "邮箱或密码不对，再试一次。",
+      "email_taken": "该邮箱已注册。",
+      "weak_password": "密码至少 8 个字符。",
+      "invalid_avatar": "头像须为 JPEG、PNG、WebP 或 GIF。",
+      "avatar_too_large": "头像不能超过 512 KB。"
+    }
+  },
+  "binder": {
+    "title": "我的卡册",
+    "empty": "还没有已有卡片。去官方全集开始收藏吧。",
+    "back": "返回官方全集"
+  },
+  "want": {
+    "title": "想要的卡",
+    "empty": "还没有想要的卡。可从官方卡片标记想要。",
+    "back": "返回官方全集"
+  },
+  "account": {
+    "title": "用户管理",
+    "hint": "可随时从页头退出登录。密码重置将在后续版本提供。",
+    "backCatalog": "返回官方全集"
   },
   "placeholder": {
     "title": "需要登录",
-    "body": "此功能需要账户。登录将在后续版本提供。",
+    "body": "此功能需要账户。",
     "back": "返回官方全集"
   },
   "error": {

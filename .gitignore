@@ -20,6 +20,9 @@ test-results/
 .dev.log
 specs/ui-mockup/_preview/
 
+# Local uploads / runtime data
+.data/
+
 # OS / IDE
 .DS_Store
 *.log
