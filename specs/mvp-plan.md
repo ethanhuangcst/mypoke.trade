@@ -295,9 +295,9 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 ## M09 — 自定义图与建议品相
 
-**状态：Done**（2026-08-10，产品确认完工）
+**状态：Done**（2026-08-10，产品确认完工；含 AGT-QUAL-001 train-by-exemplars）
 
-**一句话：** 已有可上传自定义图；**真实**建议品相（可改）；**真实**有图估价。
+**一句话：** 已有可上传自定义图；**真实**建议品相（可改）；**真实**有图估价；离线样例校准作业（AGT-QUAL-001）。
 
 **演示：** `上传照片 → AI 建议品相（可改）→ 有图估价 → 保存`
 
@@ -322,7 +322,7 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 - [x] AGT-QUAL-001：`train:exemplars` 首跑产物与 delta 已发布（`selected-exemplars.json`）
 
 **验收：** `npm run smoke:m09`（Live，50 held-out / 回退 `condition-gold.json`）· `e2e/m09-suggest-condition.spec.ts`（stub BFF）· `npm run train:exemplars`（opt-in 离线）  
-**决策：** ADR-017（邻档容差）· ADR-018（自定义图本地文件系统）· ADR-019（few-shot 视觉示例）· ADR-021（结构损伤扫描 / HP↔DMG）· ADR-023（`image_search` few-shot，AGT-QUAL-001）
+**决策：** ADR-017（邻档容差）· ADR-018（自定义图本地文件系统）· ADR-019（few-shot 视觉示例）· ADR-021（结构损伤扫描 / HP↔DMG）· ADR-023（`image_search` few-shot）· ADR-025（150/50 held-out 品相闸门，AGT-QUAL-001）
 
 ---
 
@@ -449,6 +449,8 @@ flowchart LR
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-10 | **M09 产品确认完工（含 AGT-QUAL-001）**：自定义图 + `suggest_condition` + 有图估价 + train-by-exemplars；`smoke:m09`（50 held-out）/ `e2e/m09`；ADR-017/018/019/021/023/024/025；下一期 **M10** |
+| 2026-08-10 | Retrospective：ADR-025（分层 held-out 品相闸门）；`ops/train-exemplars` runbook；`test-cards-pack` 同步 |
 | 2026-08-10 | **AGT-QUAL-001 Done（归属 M09）**：train-by-exemplars 产品确认完工 — Phase 0–2 脚本与首跑产物（`exemplars-clue-gold.json` / `exemplars-split.json` / `selected-exemplars.json` + delta）；ADR-019/023 |
 | 2026-08-10 | 新增 **AGT-QUAL-001**（非功能）：将 [`train-by-exemplars.md`](./agent/train-by-exemplars.md) 写入需求/故事/AC；排入 **M09**；决策 ADR-019/023 |
 | 2026-08-10 | **M09 产品确认完工**：自定义图 + `suggest_condition` + 有图估价闭环；`smoke:m09` / `e2e/m09`；收尾含结构损伤扫描（ADR-021）、印刷语言八池（ADR-020，搜卡连带）、OCR 错号→仅名回退；AGT-COND-002 few-shot 续 **M10** |

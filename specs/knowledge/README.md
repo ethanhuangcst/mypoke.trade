@@ -20,13 +20,15 @@ Product requirements live under `specs/requirement.md`. Architecture decisions l
 | [ui/control-chrome-locale.md](./ui/control-chrome-locale.md) | 语言三钮常显、控件 navy+pill、短影与原因区字阶 | 2026-08-09 |
 | [ops/local-db-env-precedence.md](./ops/local-db-env-precedence.md) | `.env` vs `.env.local` 与 Compose/远程库迁移对齐 | 2026-08-09 |
 | [ops/agent-local-translate.md](./ops/agent-local-translate.md) | M05：本地 agent、translate 短路径、UI 拼 `{印刷原名}/{译文}`（ADR-010） | 2026-08-09 |
-| [ops/agent-image-search.md](./ops/agent-image-search.md) | M08：`QWEN_VL_MODEL`、重启路由、404→unavailable、VL 名调和、CDN 补图、稀有度/系列校正；OCR 错号→仅名回退（ADR-012…015/020） | 2026-08-10 |
+| [ops/agent-image-search.md](./ops/agent-image-search.md) | M08：VL 必开、线索 schema（nullish attack / 任意 printLang）、OCR 错号→仅名回退（ADR-024）、八池（ADR-020）、CDN/网格 art（ADR-015/022） | 2026-08-10 |
 | [ops/agent-suggest-condition.md](./ops/agent-suggest-condition.md) | M09：`suggest_condition` VL；`smoke:m09`→50 held-out；邻档容差（ADR-017）；AGT-QUAL-001 / few-shot（ADR-019）；结构损伤扫描（ADR-021） | 2026-08-10 |
+| [ops/train-exemplars.md](./ops/train-exemplars.md) | AGT-QUAL-001 离线训练 runbook：`label` → `split` → `train:exemplars` → smokes | 2026-08-10 |
 | [ops/rag-local-valuate.md](./ops/rag-local-valuate.md) | M06：RAG Postgres、corpus index、valuate 短路径与 smoke | 2026-08-09 |
 | [ops/avatar-db-blob.md](./ops/avatar-db-blob.md) | 头像：sharp 192 WebP → App DB bytea；无 `.data/avatars` | 2026-08-09 |
-| [testing/test-cards-pack.md](./testing/test-cards-pack.md) | `test-cards/` + `gold.json`：M08 Vision smoke；非默认 CI（ADR-012） | 2026-08-09 |
+| [testing/test-cards-pack.md](./testing/test-cards-pack.md) | `test-cards/exemplars/` 224 张：origin 角色、150/50 切分、selected-exemplars、闸门对照（ADR-012/025） | 2026-08-10 |
 | [testing/image-search-mismatch-findings.md](./testing/image-search-mismatch-findings.md) | M08 以图搜错配/空结果现场结论（持续追加） | 2026-08-09 |
 | [testing/exemplars-training-findings.md](./testing/exemplars-training-findings.md) | exemplars 训练首跑结论：饱和闸门不注入；grading-1 为最佳品相样例；稳定性闸门对 p95 过敏感 | 2026-08-10 |
+| [testing/exemplars-training-delta.md](./testing/exemplars-training-delta.md) | `train:exemplars` 首跑原始 delta（Phase 1/2 命中率与 p95） | 2026-08-10 |
 | [domain/condition-codes.md](./domain/condition-codes.md) | 品相稳定码 `NM|LP|MP|HP|DMG` vs i18n 长文案 | 2026-08-09 |
 | [ui/dismiss-to-browse-list.md](./ui/dismiss-to-browse-list.md) | 详情/加入已有关闭用 stash 列表 URL，禁用 history.back | 2026-08-09 |
 | [ui/want-one-click-add.md](./ui/want-one-click-add.md) | 想要一键加入、唯一约束与粉边成功流 | 2026-08-09 |

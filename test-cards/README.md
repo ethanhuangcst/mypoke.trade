@@ -19,7 +19,7 @@ All photos live in one `exemplars/` directory. The `origin` field in `exemplars/
 
 | origin | count | role |
 | --- | --- | --- |
-| `card-search` | 14 | Physical cards owned by the project (Japanese, SV era). M08 identity gold + M09 condition gold; held-out eval set. |
+| `card-search` | 14 | Physical cards owned by the project (Japanese, SV era). **`image_search` identity gate only** (`gold.json` / `smoke:m08`). Condition is LP/NM monotone — not the `suggest_condition` gate (see 50 held-out, ADR-025). |
 | `grading` | 10 | Downloaded TCGrader photos, two per tier, hand-verified. Production few-shot exemplars injected into `suggest_condition` (ADR-019); `smoke:grading` leave-one-out eval. |
 | `exemplars` | 200 | Downloaded TCGrader photos, weighted by availability, resized to ≤1024px. Few-shot VL exemplar pool; split into 150 tuning + 50 held-out (10/tier). |
 

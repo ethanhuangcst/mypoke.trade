@@ -11,8 +11,10 @@ tags:
 related_spec: specs/agent/train-by-exemplars.md
 related:
   - ./exemplars-training-delta.md
+  - ../ops/train-exemplars.md
   - ../../adr/ADR-019-few-shot-visual-exemplars-condition-grading.md
   - ../../adr/ADR-023-few-shot-visual-exemplars-image-search.md
+  - ../../adr/ADR-025-stratified-held-out-condition-gate.md
 ---
 
 # Exemplars training run findings (Phase 1 + Phase 2)
@@ -20,12 +22,13 @@ related:
 ## Summary
 
 First end-to-end run of `npm run train:exemplars` (Phase 0 auto-label → 0.5
-split → 1 `image_search` A/B → 2 `suggest_condition` eval-improve). Two durable
-findings: (1) few-shot exemplars give **no lift when the gate is already
-saturated** — the job correctly refuses to inject; (2) the condition exemplar
-pack (ADR-019, 1/grade from `origin=grading`) is the best among candidates and
-delivers a +12pp lift on the 50 held-out gate, but the stability gate is
-**p95-sensitive** to transient VL latency spikes.
+split → 1 `image_search` A/B → 2 `suggest_condition` eval-improve), shipped as
+**AGT-QUAL-001** under **M09 Done**. Two durable findings: (1) few-shot
+exemplars give **no lift when the gate is already saturated** — the job
+correctly refuses to inject; (2) the condition exemplar pack (ADR-019, 1/grade
+from `origin=grading`) is the best among candidates and delivers a +12pp lift
+on the 50 held-out gate (ADR-025), but the stability gate is **p95-sensitive**
+to transient VL latency spikes.
 
 ## Evidence
 
@@ -68,6 +71,7 @@ Raw numbers: [`exemplars-training-delta.md`](./exemplars-training-delta.md).
 
 ## Links
 
-- Spec: [`specs/agent/train-by-exemplars.md`](../../../specs/agent/train-by-exemplars.md)
-- Decisions: [ADR-019](../../adr/ADR-019-few-shot-visual-exemplars-condition-grading.md) · [ADR-023](../../adr/ADR-023-few-shot-visual-exemplars-image-search.md)
+- Spec: [`specs/agent/train-by-exemplars.md`](../../agent/train-by-exemplars.md)
+- Runbook: [`ops/train-exemplars.md`](../ops/train-exemplars.md)
+- Decisions: [ADR-019](../../adr/ADR-019-few-shot-visual-exemplars-condition-grading.md) · [ADR-023](../../adr/ADR-023-few-shot-visual-exemplars-image-search.md) · [ADR-025](../../adr/ADR-025-stratified-held-out-condition-gate.md)
 - Raw delta: [`exemplars-training-delta.md`](./exemplars-training-delta.md)

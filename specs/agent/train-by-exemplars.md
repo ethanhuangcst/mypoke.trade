@@ -15,7 +15,7 @@ Use the 200-card real-photo pool at [`test-cards/exemplars/`](../../test-cards/e
 
 **Training is a background/offline job, not a UI flow.** Choosing which exemplars to inject, labeling exemplar gold, and measuring the accuracy lift all run out-of-band — via scripts/CI on a schedule, never triggered by a user in the UI. Production inference only **loads the pre-selected exemplar set** that the background job produced; there is no per-request training, no training UI, and no user-facing toggle. Users just upload a photo and get a result; whether exemplars were injected is invisible to them.
 
-Related: **AGT-QUAL-001** · [ADR-019](../adr/ADR-019-few-shot-visual-exemplars-condition-grading.md) · [ADR-023](../adr/ADR-023-few-shot-visual-exemplars-image-search.md) · [agent-ac.md](./agent-ac.md) (AGT-VISION-001, AGT-COND-001, AGT-QUAL-001) · [test-strategy.md](../test-strategy.md) §7.6 · [`test-cards/exemplars/manifest.json`](../../test-cards/exemplars/manifest.json)
+Related: **AGT-QUAL-001** · [ADR-019](../adr/ADR-019-few-shot-visual-exemplars-condition-grading.md) · [ADR-023](../adr/ADR-023-few-shot-visual-exemplars-image-search.md) · [ADR-025](../adr/ADR-025-stratified-held-out-condition-gate.md) · [agent-ac.md](./agent-ac.md) (AGT-VISION-001, AGT-COND-001, AGT-QUAL-001) · [test-strategy.md](../test-strategy.md) §7.6 · [`ops/train-exemplars.md`](../knowledge/ops/train-exemplars.md) · [`test-cards/exemplars/manifest.json`](../../test-cards/exemplars/manifest.json)
 
 ---
 
@@ -231,3 +231,4 @@ This operationalizes the three-step设想: index → batch-eval-and-improve → 
 | 2026-08-10 | Revised (方式1): stratified 150 tune / 50 held-out (10/tier) split for `suggest_condition`; 50 held-out is the only condition generalization gate, 150 leave-one-out is tuning signal; 14 `origin=card-search` is identity gate only (condition monotone); `smoke:m09` repointed off the 14; added eval-improve loop section |
 | 2026-08-10 | Formalized as NFR story **AGT-QUAL-001**; status → Accepted; linked from `requirement.md` / `story-mapping.md` / `agent-ac.md` / `mvp-plan.md` **M09** |
 | 2026-08-10 | Product confirmed **Done** (AGT-QUAL-001, M09); Phase 0–2 + first run artifacts shipped; Phase 3/4 optional |
+| 2026-08-10 | Retrospective: ADR-025 (150/50 held-out gate); ops runbook `knowledge/ops/train-exemplars.md`; pack knowledge refreshed |

@@ -22,7 +22,7 @@
 | **M06** | 估价+RAG | **真实** valuate + RAG retrieve | **Done** |
 | **M07** | 有过生命周期 | 有过状态机与角标 | **Done** |
 | **M08** | 以图搜卡 | **真实** `image_search` | Done |
-| **M09** | 建议品相 | 自定义图 + **真实** C4/C5 有图 | ToDo |
+| **M09** | 建议品相 | 自定义图 + **真实** C4/C5 有图 + AGT-QUAL-001 | **Done** |
 | **M10** | 增智与体验 | prefetch、估值合计、系列/重置/DQ·PERF | ToDo |
 | **M11** | AI 市价补全（未来） | TCGdex 无挂牌 → **真实** `estimate_listing` + AI 标注 | Future |
 
@@ -55,7 +55,7 @@
 | 16 | WebApp | OWN | APP-OWN-001 | 点击已有：M03 手选品相+保存+烟花；自定义图在 M09 补齐 | [AC](./app/app-ac.md) | M03 | Done |
 | 17 | WebApp | OWN | APP-OWN-002 | ~~还有一张~~（已取消：成功反馈改为返回卡片详情；再收同卡再次点官方「已有」） | — | — | Cancelled |
 | 18 | WebApp | OWN | APP-OWN-003 | 已有流程估价：**真实** Agent C2+C5+C3；展示结果/失败占位 | [AC](./app/app-ac.md) | M06 | Done |
-| 18a | WebApp | OWN | APP-OWN-004 | 上传照片后 Agent C4 建议品相（可改）；建议失败可手选 | [AC](./app/app-ac.md) | M09 | ToDo |
+| 18a | WebApp | OWN | APP-OWN-004 | 上传照片后 Agent C4 建议品相（可改）；建议失败可手选 | [AC](./app/app-ac.md) | M09 | Done |
 | 19 | WebApp | PREV | APP-PREV-001 | 点击有过 / 不再拥有：进入 `16`；保存成功→有过烟花反馈（返回卡片详情） | [AC](./app/app-ac.md) | M07 | Done |
 | 20 | WebApp | WANT | APP-WANT-001 | 点击想要：创建想要副本；成功烟花（返回卡片详情 / 查看想要的卡）；已存在则提示；无自定义图 | [AC](./app/app-ac.md) | M04 | Done |
 | 21 | WebApp | BIND | APP-BIND-001 | 我的卡册-已拥有：M03 列表+官方价；M10 改为估值合计 | [AC](./app/app-ac.md) | M03 | Done |
@@ -72,8 +72,8 @@
 | 30 | WebApp | PERF | APP-PERF-001 | 列表分段加载；价格刷新时先展示已存收藏；遵守时延目标展示 | [AC](./app/app-ac.md) | M10 | ToDo |
 | 30a | Agent | VISION | AGT-VISION-001 | C1：LLM 从卡片照片读取可检索线索（名/号/系列等） | [AC](./agent/agent-ac.md) | M08 | Done |
 | 31 | Agent | VAL | AGT-VAL-001 | C5：无自定义图 — 用户品相 + TCGdex + **真实 RAG** → 结构化估值 | [AC](./agent/agent-ac.md) | M06 | Done |
-| 32 | Agent | VAL | AGT-VAL-002 | C5：有自定义图 — 用户最终品相 + 照片 + TCGdex + RAG → 估值 | [AC](./agent/agent-ac.md) | M09 | ToDo |
-| 32a | Agent | COND | AGT-COND-001 | C4：分析自定义照片，映射五档品相枚举，返回建议稳定码供 UI 预填 | [AC](./agent/agent-ac.md) | M09 | ToDo |
+| 32 | Agent | VAL | AGT-VAL-002 | C5：有自定义图 — 用户最终品相 + 照片 + TCGdex + RAG → 估值 | [AC](./agent/agent-ac.md) | M09 | Done |
+| 32a | Agent | COND | AGT-COND-001 | C4：分析自定义照片，映射五档品相枚举，返回建议稳定码供 UI 预填 | [AC](./agent/agent-ac.md) | M09 | Done |
 | 33 | Agent | VAL | AGT-VAL-003 | 估值失败/超时：明确错误码；禁止静默成功；支持一次显式重试 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 34 | Agent | VAL | AGT-VAL-004 | 估值结果含免责：不得表述为官方/店铺/平台估值 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 34a | Agent | LIST | AGT-LIST-001 | C7：无 TCGdex USD 挂牌时 `estimate_listing` + 真实 RAG → AI 参考市价 | [AC](./agent/agent-ac.md) | M11 | ToDo |
@@ -294,7 +294,7 @@ MVP：M06
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)  
 依赖：AGT-COND-001（能力 C4）  
-MVP：M09
+MVP：**M09** · 状态：**Done**
 
 ---
 
@@ -480,7 +480,8 @@ MVP：**M11**
 **I want to** 结合自定义卡图、**用户最终品相**、TCGdex 与 Poke-RAG 做估值  
 **So that** 有实物照片时估值更贴合该副本，且不覆盖用户已改的品相  
 
-验收条件：[`agent/agent-ac.md`](./agent/agent-ac.md)
+验收条件：[`agent/agent-ac.md`](./agent/agent-ac.md)  
+MVP：**M09** · 状态：**Done**
 
 #### AGT-COND-001 — 建议品相（C4）
 
@@ -488,7 +489,8 @@ MVP：**M11**
 **I want to** 分析自定义卡图并映射到五档品相稳定码  
 **So that** WebApp 能预填品相选择器供用户确认或修改  
 
-验收条件：[`agent/agent-ac.md`](./agent/agent-ac.md)
+验收条件：[`agent/agent-ac.md`](./agent/agent-ac.md)  
+MVP：**M09** · 状态：**Done**
 
 #### AGT-VAL-003 — 失败与超时策略
 
@@ -590,9 +592,10 @@ MVP：M11
 
 验收条件：[`agent/agent-ac.md`](./agent/agent-ac.md)  
 计划：[`agent/train-by-exemplars.md`](./agent/train-by-exemplars.md)  
-决策：ADR-019 · ADR-023  
+决策：ADR-019 · ADR-023 · ADR-025  
 协作：AGT-VISION-001 · AGT-COND-001 · AGT-COND-002（运行时注入）  
-MVP：**M09** · 状态：**Done**（2026-08-10 产品确认完工）
+MVP：**M09** · 状态：**Done**（2026-08-10 产品确认完工）  
+Runbook：[`knowledge/ops/train-exemplars.md`](./knowledge/ops/train-exemplars.md)
 
 ---
 

@@ -317,8 +317,9 @@ Scenario: System prompt enforces finish tools and source separation
 
 **类型：** 非功能需求（质量 / 运维）  
 **计划：** [`train-by-exemplars.md`](./train-by-exemplars.md)  
-**决策：** [ADR-019](../adr/ADR-019-few-shot-visual-exemplars-condition-grading.md) · [ADR-023](../adr/ADR-023-few-shot-visual-exemplars-image-search.md)  
-**排期：** [`mvp-plan.md`](../mvp-plan.md) **M09**
+**决策：** [ADR-019](../adr/ADR-019-few-shot-visual-exemplars-condition-grading.md) · [ADR-023](../adr/ADR-023-few-shot-visual-exemplars-image-search.md) · [ADR-025](../adr/ADR-025-stratified-held-out-condition-gate.md)  
+**排期：** [`mvp-plan.md`](../mvp-plan.md) **M09**  
+**Runbook：** [`knowledge/ops/train-exemplars.md`](../knowledge/ops/train-exemplars.md)
 
 ```gherkin
 Scenario: Training is offline and never user-triggered

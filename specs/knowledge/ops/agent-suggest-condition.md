@@ -15,7 +15,9 @@ related:
   - ../../adr/ADR-017-condition-gold-neighbor-tolerance.md
   - ../../adr/ADR-019-few-shot-visual-exemplars-condition-grading.md
   - ../../adr/ADR-021-structural-damage-scan-hp-dmg-boundary.md
+  - ../../adr/ADR-025-stratified-held-out-condition-gate.md
   - ../../agent/train-by-exemplars.md
+  - ./train-exemplars.md
   - testing/test-cards-pack.md
   - testing/exemplars-training-findings.md
 ---
@@ -38,10 +40,12 @@ Since 2026-08-10, the prompt carries an explicit **structural-damage scan** + a 
 ## Lesson / guidance
 - Point the M09 closed-loop and §7.6 Condition smoke at the **50 held-out** (`exemplars-split.json`); fall back to `condition-gold.json` (14, LP/NM only) only when the split is absent. Do not load these binaries in default CI.
 - A VL model is mandatory — never fall back to a text-only chat model for `suggest_condition` (it accepts `image_url` but returns confidence 0 / empty).
+- **Prompt size:** never put the raw base64 `image_ref` into the orchestrator text JSON — the image is already attached as multimodal content. Use a placeholder (`image_ref: "<image attached>"`). Embedding the data URL blew past the model input limit (`400 Range of input length should be [1, 129024]`) and surfaced as UI「暂时无法根据照片建议品相」.
 - The smoke is a **usability** gate with neighbor-grade tolerance (ADR-017), not an exact-match correctness gate; review sample rationales when labels change.
 - Replacing the photo is a new request; each run stands alone — do not cache a previous suggestion across uploads.
 - Few-shot exemplars raise per-call cost/latency. Selection is offline (AGT-QUAL-001); runtime only loads `selected-exemplars.json`. If the pack/config is absent, the handler degrades to the text-only rubric.
-- **DMG is the weakest tier**: deep creases / layer separation / delamination are not reliably perceived from a single front photo by `qwen-vl-plus` or `qwen-vl-max`. The structural-damage scan now catches **creases** (→HP) but **delamination/peeling** still reads as HP/MP. Do not treat DMG misses as a regression without in-hand verification. The UI lets the collector override the suggestion; the disclaimer states it is non-official.
+- **DMG is the weakest tier**: deep creases / layer separation / delamination are not reliably perceived from a single front photo by `qwen-vl-plus` or `qwen-vl-max`. The structural-damage scan now catches **creases** (→HP) but **delamination/peeling** still reads as HP/MP. Forced checklist rationales over-grade conservatively (MP→LP) — do not reintroduce. Accept HP + manual override for hard DMG fronts (ADR-021).
+- Own-edit UX: when suggest fails, AI notice must not claim success — use `own.aiNoticeUploaded` / neutral copy; keep the red error separate; align notice box with photo + condition columns.
 
 ## Links
 - [`specs/test-strategy.md`](../../test-strategy.md) §7.6
