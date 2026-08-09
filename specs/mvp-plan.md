@@ -85,7 +85,7 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 - [x] 演示路径依赖真实（TCGdex 出站）  
 - [x] 对应 AC 可演示（i18n / 导航 / 目录 / 搜索 / 官方卡片）  
 - [x] 进程拓扑符合约定（web；M01 不强制 Postgres）  
-- [ ] 产品负责人确认闭环可用（DoD 自动化闸门已通过；见对话确认）
+- [x] 产品负责人确认闭环可用（2026-08-09）
 
 **DoD 验证（2026-08-09）：** `npm run lint` · `tsc --noEmit` · `npm test` (64) · `npm run test:coverage`（catalog libs ≥80% lines）· `npm run test:e2e` (4) · `npm run smoke:m01`（真实 TCGdex）· ADR-007 / knowledge 已落盘  
 
