@@ -1,11 +1,31 @@
-/** TCGdex REST language path segments we query for print pools. */
-export const TCGDEX_PRINT_LANGS = ["en", "zh-tw", "ja"] as const;
+/** TCGdex REST language path segments we query for print pools.
+ *  TCGdex supports: en, fr, it, de, es, pt, zh-tw, ja (ko is not supported, 404).
+ *  `all` merges every pool below. See ADR-020. */
+export const TCGDEX_PRINT_LANGS = [
+  "en",
+  "fr",
+  "it",
+  "de",
+  "es",
+  "pt",
+  "zh-tw",
+  "ja",
+] as const;
 
 export type TcgdexPrintLang = (typeof TCGDEX_PRINT_LANGS)[number];
 
 export type PrintLangFilter = TcgdexPrintLang | "all";
 
-const PREFIXED_LANGS = ["zh-tw", "ja"] as const satisfies readonly TcgdexPrintLang[];
+/** English stays bare; every other pool is prefixed (`{lang}.{id}`) for stable refs. */
+const PREFIXED_LANGS = [
+  "fr",
+  "it",
+  "de",
+  "es",
+  "pt",
+  "zh-tw",
+  "ja",
+] as const satisfies readonly TcgdexPrintLang[];
 
 export function isTcgdexPrintLang(value: string): value is TcgdexPrintLang {
   return (TCGDEX_PRINT_LANGS as readonly string[]).includes(value);
@@ -14,7 +34,8 @@ export function isTcgdexPrintLang(value: string): value is TcgdexPrintLang {
 export function parsePrintLangFilter(
   value: string | null | undefined,
 ): PrintLangFilter {
-  if (value === "all" || value === "zh-tw" || value === "ja") return value;
+  if (value === "all") return "all";
+  if (isTcgdexPrintLang(value)) return value;
   return "en";
 }
 
@@ -38,7 +59,7 @@ export function parseCardRef(ref: string): {
 }
 
 export function langsForFilter(printLang: PrintLangFilter): TcgdexPrintLang[] {
-  if (printLang === "all") return ["en", "zh-tw", "ja"];
+  if (printLang === "all") return [...TCGDEX_PRINT_LANGS];
   return [printLang];
 }
 
@@ -47,5 +68,7 @@ export function collatorLocaleForPrintLang(
 ): string {
   if (printLang === "ja") return "ja";
   if (printLang === "zh-tw" || printLang === "all") return "zh-Hant";
-  return "en";
+  if (printLang === "en") return "en";
+  // fr / it / de / es / pt — use the pool's own locale for collation
+  return printLang;
 }

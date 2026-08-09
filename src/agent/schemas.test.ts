@@ -19,7 +19,14 @@ describe("agent finish schemas", () => {
       ],
       clues: {
         name: "Charizard",
+        nameTranslated: "喷火龙",
         localId: "4",
+        ability: { original: "Energy Burn", translated: "能量燃烧" },
+        attack: {
+          original: "Fire Spin",
+          translated: "火焰旋涡",
+          damage: "100",
+        },
         rawText: ["Charizard", "4/102"],
         confidence: 0.85,
       },
@@ -27,6 +34,39 @@ describe("agent finish schemas", () => {
 
     expect(payload.candidates).toHaveLength(1);
     expect(payload.clues.name).toBe("Charizard");
+    expect(payload.clues.nameTranslated).toBe("喷火龙");
+    expect(payload.clues.attack?.damage).toBe("100");
+  });
+
+  it("accepts null attack and ability (trainer cards with no attack)", () => {
+    const payload = parseFinishPayload("image_search", {
+      candidates: [],
+      clues: {
+        name: "Bill",
+        localId: "91",
+        ability: null,
+        attack: null,
+        rawText: ["Bill", "91"],
+        confidence: 0.7,
+      },
+    });
+    expect(payload.clues.name).toBe("Bill");
+    expect(payload.clues.attack).toBeNull();
+    expect(payload.clues.ability).toBeNull();
+  });
+
+  it("accepts non-standard printLanguage codes (e.g. fr/it)", () => {
+    const payload = parseFinishPayload("image_search", {
+      candidates: [],
+      clues: {
+        name: "Dracaufeu",
+        localId: "041",
+        printLanguage: "fr",
+        rawText: ["Dracaufeu", "041"],
+        confidence: 0.6,
+      },
+    });
+    expect(payload.clues.printLanguage).toBe("fr");
   });
 
   it("parses finish_condition_suggestion with required disclaimer_key", () => {

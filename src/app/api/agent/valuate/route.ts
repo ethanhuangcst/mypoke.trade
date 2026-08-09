@@ -10,6 +10,7 @@ const bodySchema = z.object({
   tcgdexCardId: z.string().min(1),
   conditionCode: conditionCodeSchema,
   locale: uiLocaleSchema.optional(),
+  imageRef: z.string().min(1).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -30,11 +31,12 @@ export async function POST(request: NextRequest) {
     return apiError(400, "INVALID_REQUEST", "error.invalid_request");
   }
 
-  const { tcgdexCardId, conditionCode, locale } = parsed.data;
+  const { tcgdexCardId, conditionCode, locale, imageRef } = parsed.data;
   const result = await valuateCopy({
     tcgdex_card_id: tcgdexCardId,
     condition_code: conditionCode,
     locale,
+    ...(imageRef ? { image_ref: imageRef } : {}),
   });
 
   if (!result.ok) {

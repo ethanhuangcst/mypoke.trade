@@ -151,7 +151,7 @@ flowchart TB
 | --- | --- |
 | Auth | 注册、登录、会话、密码重置（Resend）；回流 URL 与搜索条件恢复 |
 | Catalog | 分段列表、筛选、系列总览、官方卡片；**直调** TCGdex MCP；价格默认 USD |
-| Search | 文字搜索直调 MCP（`printLang`→`en`/`zh-tw`/`ja`/`all`）；以图搜卡 → **HTTP 调 Agent** `image_search`；多候选消歧 UI |
+| Search | 文字搜索直调 MCP（`printLang`→`en`/`zh-tw`/`ja`/`all`）；以图搜卡 → **HTTP 调 Agent** `image_search` → AI 识别条 + 回填文字搜（Agent 候选仍用于 smoke） |
 | Collection | 副本 CRUD、状态机；收到 Agent 估价结果后写 `valuations` |
 | Agent Client | 服务间调用 poketrade-agent（超时、凭证、错误映射）；**不**内嵌 harness |
 | RAG Client | 浏览印刷版时 **异步** 调 poke-rag prefetch；失败不影响详情 200 |

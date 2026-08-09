@@ -19,6 +19,7 @@ export type ValuateInput = {
   condition_code: ConditionCode;
   locale?: UiLocale;
   corpus_version?: number;
+  image_ref?: string;
 };
 
 function requireEnv(name: string): string {
@@ -85,6 +86,7 @@ export async function runValuate(
     locale: input.locale,
     corpus_version:
       input.corpus_version != null ? String(input.corpus_version) : undefined,
+    ...(input.image_ref ? { image_ref: input.image_ref } : {}),
   });
 
   const messages = [

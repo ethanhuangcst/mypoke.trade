@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { resolveSearchNameForLang } from "@/lib/pokemon/resolve-search-name";
 import { cacheGet, cacheSet } from "./cache";
+import { keepBriefsWithRealArt } from "./cdn-art";
 import {
   langsForFilter,
   parseCardRef,
@@ -8,7 +9,8 @@ import {
   type PrintLangFilter,
   type TcgdexPrintLang,
 } from "./langs";
-import { hasCatalogArt, toDetailDto, toListItem } from "./map";
+import { toDetailDto, toListItem } from "./map";
+import { parseSearchQuery } from "./parse-search-query";
 import {
   cardBriefSchema,
   cardDetailSchema,
@@ -52,7 +54,8 @@ function baseUrl(): string {
 async function tcgFetch(path: string): Promise<unknown> {
   const url = `${baseUrl()}${path}`;
   const res = await fetch(url, {
-    signal: AbortSignal.timeout(15_000),
+    // ja/zh-tw list queries can exceed 10s cold; keep under agent image_search budget.
+    signal: AbortSignal.timeout(25_000),
     headers: { Accept: "application/json" },
     cache: "no-store",
   });
@@ -128,13 +131,18 @@ async function listCardsInLang(
       ? Math.min(96, pageSize * 5)
       : Math.min(48, pageSize * 3);
   const qs = buildQuery({ ...filters, page, pageSize: fetchSize });
-  const cacheKey = `list:v3:${lang}:${qs}:take:${pageSize}`;
+  const cacheKey = `list:v4:${lang}:${qs}:take:${pageSize}`;
   const cached = cacheGet<ListResult>(cacheKey);
   if (cached) return cached;
 
   const data = await tcgFetch(`/${lang}/cards?${qs}`);
   const parsed = z.array(cardBriefSchema).parse(data);
-  const withArt: CardBrief[] = parsed.filter(hasCatalogArt).slice(0, pageSize);
+  // ADR-022: API image or CDN-verified synthesis only — artless URLs stay out of the grid.
+  const withArt: CardBrief[] = await keepBriefsWithRealArt(
+    parsed,
+    lang,
+    pageSize,
+  );
   let items = withArt.map((b) => toListItem(b, lang));
   items = await enrichListPrices(items);
 
@@ -149,8 +157,7 @@ async function listCardsInLang(
 }
 
 /**
- * TCGdex list briefs sometimes omit `image` (Unown punctuation promos, some Energy).
- * Over-fetch and keep only cards with official art so the grid is not placeholder junk.
+ * Over-fetch TCGdex briefs; keep only printings with real art (ADR-022).
  */
 export async function listCards(filters: ListFilters = {}): Promise<ListResult> {
   const printLang = parsePrintLangFilter(filters.printLang ?? "en");
@@ -198,13 +205,62 @@ async function searchInLang(
   lang: TcgdexPrintLang,
   filters: Omit<ListFilters, "name" | "localId">,
 ): Promise<ListResult> {
-  const nameQuery = resolveSearchNameForLang(trimmed, lang);
+  const parsed = parseSearchQuery(trimmed);
+  const nameRaw = parsed.name;
+  const localId = parsed.localId;
+
+  // Combined name + number (AND) — pass both to TCGdex when possible.
+  if (nameRaw && localId) {
+    const nameQuery = resolveSearchNameForLang(nameRaw, lang);
+    const combined = await listCardsInLang(lang, {
+      ...filters,
+      name: nameQuery,
+      localId,
+    });
+    if (combined.items.length > 0) return combined;
+    if (nameQuery !== nameRaw) {
+      const byOriginal = await listCardsInLang(lang, {
+        ...filters,
+        name: nameRaw,
+        localId,
+      });
+      if (byOriginal.items.length > 0) return byOriginal;
+    }
+    // Fallback: name-only then filter localId client-side (API AND can be strict).
+    const byName = await listCardsInLang(lang, {
+      ...filters,
+      name: nameQuery,
+    });
+    const filtered = byName.items.filter(
+      (i) => (i.localId ?? "").toLowerCase() === localId.toLowerCase(),
+    );
+    if (filtered.length > 0) {
+      return {
+        items: filtered,
+        page: byName.page,
+        pageSize: byName.pageSize,
+        hasMore: false,
+      };
+    }
+    // Last resort: the read number matched no printing (VL/OCR often misreads
+    // numbers, e.g. French Dracaufeu read as "41"). Return name-only matches
+    // rather than blanking — consistent with the "soften filters before empty"
+    // philosophy. Precision is preserved when the number is correct above.
+    return byName.items.length > 0 ? byName : combined;
+  }
+
+  if (localId && !nameRaw) {
+    return listCardsInLang(lang, { ...filters, localId });
+  }
+
+  const nameSource = nameRaw || trimmed;
+  const nameQuery = resolveSearchNameForLang(nameSource, lang);
   const byName = await listCardsInLang(lang, { ...filters, name: nameQuery });
   if (byName.items.length > 0) return byName;
-  if (nameQuery !== trimmed) {
+  if (nameQuery !== nameSource) {
     const byOriginal = await listCardsInLang(lang, {
       ...filters,
-      name: trimmed,
+      name: nameSource,
     });
     if (byOriginal.items.length > 0) return byOriginal;
   }
@@ -212,6 +268,50 @@ async function searchInLang(
     return listCardsInLang(lang, { ...filters, localId: trimmed });
   }
   return byName;
+}
+
+async function searchCardsOnce(
+  trimmed: string,
+  filters: Omit<ListFilters, "name" | "localId">,
+): Promise<ListResult> {
+  const printLang = parsePrintLangFilter(filters.printLang ?? "en");
+  const langs = langsForFilter(printLang);
+  if (langs.length === 1) {
+    return searchInLang(trimmed, langs[0]!, filters);
+  }
+
+  const page = filters.page ?? 1;
+  const pageSize = filters.pageSize ?? 24;
+  const parts = await Promise.all(
+    langs.map((lang) =>
+      searchInLang(trimmed, lang, { ...filters, page, pageSize }),
+    ),
+  );
+  return mergeListResults(parts, page, pageSize);
+}
+
+/**
+ * VL / OCR often misreads set codes (e.g. M1S → SV1S). When a text query
+ * returns nothing under set/rarity chips, soften those filters before empty.
+ */
+function searchFilterAttempts(
+  filters: Omit<ListFilters, "name" | "localId">,
+): Omit<ListFilters, "name" | "localId">[] {
+  const attempts: Omit<ListFilters, "name" | "localId">[] = [filters];
+  const setOn = Boolean(filters.set && filters.set !== "all");
+  const rarityOn = Boolean(filters.rarity && filters.rarity !== "all");
+  if (setOn) attempts.push({ ...filters, set: "all" });
+  if (rarityOn) attempts.push({ ...filters, rarity: "all" });
+  if (setOn && rarityOn) {
+    attempts.push({ ...filters, set: "all", rarity: "all" });
+  }
+  const seen = new Set<string>();
+  return attempts.filter((f) => {
+    const key = `${f.set ?? "all"}|${f.rarity ?? "all"}|${f.printLang ?? ""}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 export async function searchCards(
@@ -222,18 +322,18 @@ export async function searchCards(
   if (!trimmed) {
     return listCards(filters);
   }
-  const printLang = parsePrintLangFilter(filters.printLang ?? "en");
-  const langs = langsForFilter(printLang);
-  if (langs.length === 1) {
-    return searchInLang(trimmed, langs[0]!, filters);
-  }
 
-  const page = filters.page ?? 1;
-  const pageSize = filters.pageSize ?? 24;
-  const parts = await Promise.all(
-    langs.map((lang) => searchInLang(trimmed, lang, { ...filters, page, pageSize })),
-  );
-  return mergeListResults(parts, page, pageSize);
+  let last: ListResult = {
+    items: [],
+    page: filters.page ?? 1,
+    pageSize: filters.pageSize ?? 24,
+    hasMore: false,
+  };
+  for (const attempt of searchFilterAttempts(filters)) {
+    last = await searchCardsOnce(trimmed, attempt);
+    if (last.items.length > 0) return last;
+  }
+  return last;
 }
 
 export async function getCard(id: string): Promise<CardDetailDto> {

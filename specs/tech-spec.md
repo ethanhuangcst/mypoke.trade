@@ -91,7 +91,18 @@ npm install --registry=https://registry.npmmirror.com
   - 失败时：向调用方返回错误，供组件展示错误并重试——禁止静默空成功
   - 产品行为：见项目需求文档
 
-### DashScope（通义千问）图像能力：`QWEN_IMAGE_MODEL`
+### DashScope（通义千问）视觉读卡：`QWEN_VL_MODEL`
+
+- API 配置
+  - Model-name=`QWEN_VL_MODEL`（例：`qwen-vl-plus`；本仓库 MaaS 已验证可用）
+  - 共用 `QWEN_API_KEY` / `QWEN_BASE_URL` / `QWEN_WORKSPACE`（OpenAI 兼容 `/chat/completions` + `image_url`）
+- 技术要点
+  - 用途：Agent C1 `read_card_from_image` / task `image_search`
+  - **禁止**用纯文本聊天模型（如 `qwen-plus`）冒充 VL：接口可能接受 `image_url`，但会返回 `confidence: 0`、空线索，UI 表现为「未能识别可用线索」
+  - 未配置 `QWEN_VL_MODEL` 时 Agent 应显式失败（`VISION_FAILED`），不得静默回退到 `QWEN_CHAT_MODEL`（除非其名称本身含 `vl`）
+  - 服务端先将卡图长边缩至约 1024px JPEG 再送模
+
+### DashScope（通义千问）图像生成：`QWEN_IMAGE_MODEL`
 
 - API 配置
   - Model-name=`QWEN_IMAGE_MODEL`

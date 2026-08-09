@@ -145,6 +145,7 @@ export async function createOwnedCopy(
       tcgdexCardId: input.tcgdexCardId,
       status: "owned",
       conditionCode: input.conditionCode,
+      customImageUrl: input.customImageUrl ?? null,
     })
     .returning();
   if (!row) {
@@ -248,6 +249,15 @@ export async function updateOwnedCopy(
   userId: string,
   copyId: string,
   conditionCode: ConditionCode,
+  opts?: {
+    customImageUrl?: string | null;
+    valuation?: {
+      valueUsd: number;
+      summary: string;
+      sources: unknown;
+      disclaimerKey?: string;
+    };
+  },
 ): Promise<CopyDto> {
   const db = getDb();
   const existing = await db
@@ -260,12 +270,31 @@ export async function updateOwnedCopy(
   if (row.status !== "owned") {
     throw new CopyConflictError("NOT_OWNED");
   }
+  const set: Record<string, unknown> = { conditionCode, updatedAt: new Date() };
+  if (opts && "customImageUrl" in opts) {
+    set.customImageUrl = opts.customImageUrl ?? null;
+  }
   const [updated] = await db
     .update(cardCopies)
-    .set({ conditionCode, updatedAt: new Date() })
+    .set(set)
     .where(eq(cardCopies.id, copyId))
     .returning();
   if (!updated) throw new Error("UPDATE_FAILED");
+  if (opts?.valuation) {
+    try {
+      await db.delete(valuations).where(eq(valuations.copyId, copyId));
+      await db.insert(valuations).values({
+        copyId: copyId,
+        amountUsd: opts.valuation.valueUsd,
+        currency: "USD",
+        summary: opts.valuation.summary,
+        sourcesJson: opts.valuation.sources as object,
+        status: "ok",
+      });
+    } catch (err) {
+      console.error("[collection] valuation upsert failed", err);
+    }
+  }
   return toCopyDto(updated);
 }
 

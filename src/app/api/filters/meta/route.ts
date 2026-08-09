@@ -20,6 +20,11 @@ export async function GET(req: NextRequest) {
       })),
       printLanguages: [
         { id: "en", labelKey: "filter.printEn" },
+        { id: "fr", labelKey: "filter.printFr" },
+        { id: "it", labelKey: "filter.printIt" },
+        { id: "de", labelKey: "filter.printDe" },
+        { id: "es", labelKey: "filter.printEs" },
+        { id: "pt", labelKey: "filter.printPt" },
         { id: "zh-tw", labelKey: "filter.printZhTw" },
         { id: "ja", labelKey: "filter.printJa" },
         { id: "all", labelKey: "filter.all" },

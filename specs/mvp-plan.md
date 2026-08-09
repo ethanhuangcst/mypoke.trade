@@ -47,8 +47,8 @@
 | **M05** | 卡片翻译 | 官方卡片经真实 Agent 译为 UI locale | TCGdex · Agent · LLM | **Done** |
 | **M06** | 估价与 RAG | 已有触发真实估价（MCP + LLM + RAG） | TCGdex · Agent · LLM · RAG · DB | **Done** |
 | **M07** | 有过生命周期 | 有过记录与状态机闭环 | TCGdex · DB | **Done** |
-| **M08** | 以图搜卡 | 上传照片 → 真实认卡候选 → 官方卡片 | TCGdex · Agent · LLM(VL) | ToDo |
-| **M09** | 建议品相 | 自定义图 → 真实建议品相 → 有图估价 | TCGdex · Agent · LLM(VL) · RAG · DB | ToDo |
+| **M08** | 以图搜卡 | 上传照片 → 识别条 + 自动文字搜 → 官方卡片 | TCGdex · Agent · LLM(VL) | **Done** |
+| **M09** | 建议品相 | 自定义图 → 真实建议品相 → 有图估价 | TCGdex · Agent · LLM(VL) · RAG · DB | **Done** |
 | **M10** | 增智与体验 | prefetch、估值合计、系列/角标/重置/DQ·PERF | 上表按路径；RAG prefetch 必真 | ToDo |
 | **M11** | AI 市价补全（未来） | TCGdex 无 USD 挂牌时，Agent+RAG 给出参考市价并标明 AI | TCGdex · Agent · LLM · RAG | Future |
 
@@ -264,35 +264,65 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 ## M08 — 以图搜卡
 
-**一句话：** 上传卡图 → **真实** `image_search`（VL + MCP）→ 候选消歧 → 官方卡片。
+**状态：Done**（2026-08-09；产品确认可用 · 含识别中图鉴扫描收尾）
 
-**演示：** `搜索页上传 → 候选网格 → 点选 → 官方卡片`
+**一句话：** 上传卡图 → **真实** `image_search`（VL + MCP）→ **识别中图鉴扫描** → **AI 识别条** → 回填「卡名 卡号」并**自动文字搜**（系列/稀有度/印刷语言跟识别）→ 官方卡片。
 
-| 故事 | 备注 |
-| --- | --- |
-| APP-SRCH-002 | UI + 消歧 |
-| AGT-VISION-001 | C1 |
-| （复用）AGT-MCP-001 | C2 |
+**演示：** `图片找卡上传 → 识别中（缩略图+扫描光带+进度轨）→ 识别条 + 自动搜索结果 → 点选官方卡片`（× 关闭并清空全部搜索条件）
 
-**必真：** Agent · DashScope Vision · TCGdex。  
+| 故事 | 备注 | 状态 |
+| --- | --- | --- |
+| APP-SRCH-002 | 识别条 UI + 自动文字搜 + × 清空；识别中图鉴扫描 | Done |
+| AGT-VISION-001 | C1 + 线索译文字段 | Done |
+| （复用）AGT-MCP-001 | C2（Agent 侧候选仍用于 smoke） | Done |
+
+**必真：** Agent · DashScope Vision（`QWEN_VL_MODEL`）· TCGdex。  
 **不做：** 建议品相。
+
+**运维：** 见 [`knowledge/ops/agent-image-search.md`](./knowledge/ops/agent-image-search.md)。旧 Agent 无路由时重启；未知路由 → `error.agent.unavailable`。
+
+**闭环 DoD：**
+
+- [x] 演示路径依赖真实（Agent VL + TCGdex）；Agent 已用 M08 代码重启
+- [x] 对应 AC 可演示（上传 → 识别中扫描 → 识别条 → 自动搜；× 清空；失败文案非「请求无效」）
+- [x] 产品负责人确认闭环可用（2026-08-09）
+
+**验收：** `npm run smoke:m08`（Live，`test-cards/` + `gold.json`）· `e2e/m08-image-search.spec.ts`（stub BFF）  
+**决策：** [ADR-012](./adr/ADR-012-image-search-print-pool.md) · [ADR-013](./adr/ADR-013-image-recognize-auto-search-clear.md) · [ADR-014](./adr/ADR-014-image-recognize-reupload-clears-search.md) · [ADR-015](./adr/ADR-015-synthesize-cdn-image-when-api-omits.md) · [ADR-016](./adr/ADR-016-image-recognize-dex-scan-loading.md) · [ADR-022](./adr/ADR-022-catalog-grid-requires-real-art.md)  
+**原型：** [`18-image-search-recognize.html`](./ui-mockup/18-image-search-recognize.html) · 识别中 `?phase=loading`
 
 ---
 
 ## M09 — 自定义图与建议品相
 
+**状态：Done**（2026-08-10，产品确认完工）
+
 **一句话：** 已有可上传自定义图；**真实**建议品相（可改）；**真实**有图估价。
 
 **演示：** `上传照片 → AI 建议品相（可改）→ 有图估价 → 保存`
 
-| 故事 | 备注 |
-| --- | --- |
-| APP-OWN-001（补） | 自定义图上传/替换/恢复官方图 |
-| APP-OWN-004 | 建议品相 UX |
-| AGT-COND-001 | C4 |
-| AGT-VAL-002 | 有图 C5 |
+| 故事 | 备注 | 状态 |
+| --- | --- | --- |
+| APP-OWN-001（补） | 自定义图上传/替换/恢复官方图 | Done |
+| APP-OWN-004 | 建议品相 UX | Done |
+| AGT-COND-001 | C4 | Done |
+| AGT-VAL-002 | 有图 C5 | Done |
+| AGT-QUAL-001 | **非功能** train-by-exemplars：标注/切分/A/B → `selected-exemplars.json`；闸门 14 身份 / 50 held-out；见 [`agent/train-by-exemplars.md`](./agent/train-by-exemplars.md) | Done |
 
 **必真：** Agent · VL · RAG（估价）· TCGdex · DB。
+**不做：** PSA/CGC 评级尺度输出；有过/想要表面引入自定义图。
+
+**闭环 DoD（本期待勾）：**
+
+- [x] 演示路径依赖真实（Agent VL + RAG + TCGdex + DB）
+- [x] `npm run smoke:m09` 通过（Live；品相闸门为 `exemplars-split.json` 50 held-out，无 split 时回退 `condition-gold.json`）
+- [x] 对应 AC 可演示（上传→AI 提示→预填品相可改→有图估价→保存；失败可手选；恢复官方图）
+- [x] 进程拓扑符合约定（`make up` = Postgres + Web + Agent + RAG）
+- [x] 产品负责人确认闭环可用
+- [x] AGT-QUAL-001：`train:exemplars` 首跑产物与 delta 已发布（`selected-exemplars.json`）
+
+**验收：** `npm run smoke:m09`（Live，50 held-out / 回退 `condition-gold.json`）· `e2e/m09-suggest-condition.spec.ts`（stub BFF）· `npm run train:exemplars`（opt-in 离线）  
+**决策：** ADR-017（邻档容差）· ADR-018（自定义图本地文件系统）· ADR-019（few-shot 视觉示例）· ADR-021（结构损伤扫描 / HP↔DMG）· ADR-023（`image_search` few-shot，AGT-QUAL-001）
 
 ---
 
@@ -311,6 +341,7 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 | APP-ACCT-003 | 密码重置（真实邮件） |
 | APP-DQ-001 · APP-PERF-001 | 数据质量与性能体验 |
 | APP-BIND-001（规则升级） | 总价值 = 估值合计 USD |
+| AGT-COND-002 | 品相 few-shot 视觉示例：用 `test-cards/exemplars/`（`origin=grading`）真图作每档参考样例注入 `suggest_condition`，提升 VL 评级稳定性 |
 | RAG 扩展 + prefetch | 语料主题扩充；Web 异步真实 prefetch |
 
 **不做（产品外）：** 自训模型、Feature Store、全网爬虫、交易/支付、知识库浏览器。  
@@ -418,6 +449,15 @@ flowchart LR
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-10 | **AGT-QUAL-001 Done（归属 M09）**：train-by-exemplars 产品确认完工 — Phase 0–2 脚本与首跑产物（`exemplars-clue-gold.json` / `exemplars-split.json` / `selected-exemplars.json` + delta）；ADR-019/023 |
+| 2026-08-10 | 新增 **AGT-QUAL-001**（非功能）：将 [`train-by-exemplars.md`](./agent/train-by-exemplars.md) 写入需求/故事/AC；排入 **M09**；决策 ADR-019/023 |
+| 2026-08-10 | **M09 产品确认完工**：自定义图 + `suggest_condition` + 有图估价闭环；`smoke:m09` / `e2e/m09`；收尾含结构损伤扫描（ADR-021）、印刷语言八池（ADR-020，搜卡连带）、OCR 错号→仅名回退；AGT-COND-002 few-shot 续 **M10** |
+| 2026-08-09 | **M09 Done（实现）**：`suggest_condition`（真实 VL）+ `smoke:m09`（14 卡金标 100%）+ 自定义图上传/替换/恢复 + 有图估价（AGT-VAL-002）；ADR-017/018 |
+| 2026-08-09 | **M09 Doing**：测试策略加 Condition smoke（`smoke:m09` + `condition-gold.json` + 邻档容差）；品相金标待产品负责人提供 |
+| 2026-08-09 | **M08 产品确认完工**：含识别中图鉴扫描收尾、再上传清空、CDN 补图；ADR-012…016；下一期 **M09** |
+| 2026-08-09 | **M08 Ready†**：`image_search` + `test-cards/gold.json` + `smoke:m08`；待产品确认 |
+| 2026-08-09 | **M08 UX**：识别条原型 `18` 确认；Agent 404→`error.agent.unavailable`；Doing 实现中 |
+| 2026-08-09 | **M08 Done**：自动搜 + × 清空（ADR-013）；产品确认可用 |
 | 2026-08-09 | **M07 标记 Done**；产品负责人确认闭环；筛选选项 i18n + 英文芯片疏朗（ADR-011） |
 | 2026-08-09 | APP-PRNT-003 变更：详情卡名 UI 拼 `{印刷原名}/{译文}`；translate API 仍纯译文；四入口共用 |
 | 2026-08-09 | **M07 Ready†**：有过生命周期 + 角标 + 到手清想要；待产品确认 |

@@ -39,10 +39,11 @@ npx serve specs/ui-mockup
 | `01-catalog.html` | 官方全集 · 导航第二行居中；语言三钮常显；控件 navy+pill | APP-I18N-001, APP-NAV-001, APP-CAT-001 |
 | `02-catalog-guest.html` | 官方全集（访客） | APP-NAV-002/003 |
 | `03-search.html` | 搜索「喷火龙」+ 三枚筛选芯片（可点选缩小结果） | APP-SRCH-001/002, APP-CAT-001 |
+| `18-image-search-recognize.html` | 图片找卡 · 识别结果；`?phase=loading` 图鉴扫描识别中 | APP-SRCH-002, AGT-VISION-001 |
 | `04-set.html` | 系列总览 | APP-SET-001 |
 | `05-print-detail.html` | 官方卡片 · 点击左侧图放大（`?zoom=1`） | APP-PRNT-001/003, AGT-TR-001, APP-I18N-001 |
-| `17-image-lightbox.html` | 卡片大图预览（右上关闭；四入口共用） | APP-PRNT-001, APP-BIND-002, APP-PREV-004 |
-| `06-own-condition.html` | 加入已有 · 品相编辑；上传成功后 AI 品相甄别提示（`?demo=upload`） | APP-OWN-001/004, AGT-COND-001, APP-COND-001 |
+| `17-image-lightbox.html` | 卡片大图预览（右上关闭；四入口共用） | APP-PRNT-001, APP-OWN-001, APP-BIND-002, APP-PREV-004 |
+| `06-own-condition.html` | 加入已有 · 品相编辑；左侧缩略图 lightbox（官方/上传）；上传后 AI 品相甄别（`?demo=upload`） | APP-OWN-001/004, AGT-COND-001, APP-COND-001 |
 | `07-success.html` | 烟花成功：已有 / 有过（`?flow=previous`）/ 想要（`?flow=want`）；主 CTA 均为返回卡片详情 | APP-OWN-001, APP-PREV-001, APP-WANT-001 |
 | `08-binder.html` | 我的卡册 · 已拥有 | APP-BIND-001 |
 | `09-binder-previous.html` | 有过的卡 Tab（卡片网格 · 无列表内按钮） | APP-PREV-002 |

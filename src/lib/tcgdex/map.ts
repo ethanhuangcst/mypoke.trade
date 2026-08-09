@@ -14,6 +14,48 @@ export function imageUrlFromBase(image?: string): string | undefined {
   return `${image}/high.webp`;
 }
 
+/**
+ * TCGdex list/detail sometimes omit `image` (esp. Mega-era ja `M1S`) while CDN
+ * still serves art at assets.tcgdex.net/{lang}/{series}/{setId}/{localId}.
+ */
+export function synthesizeCatalogImageBase(
+  lang: TcgdexPrintLang,
+  tcgdexId: string,
+  localId: string,
+): string | undefined {
+  const lid = displayLocalId(localId).trim();
+  if (!lid || !tcgdexId.trim()) return undefined;
+  const setId = tcgdexId.includes("-")
+    ? tcgdexId.slice(0, tcgdexId.lastIndexOf("-"))
+    : tcgdexId;
+  const series = setId.match(/^([A-Za-z]+)/)?.[1];
+  if (!series) return undefined;
+  return `https://assets.tcgdex.net/${lang}/${series}/${setId}/${encodeURIComponent(lid)}`;
+}
+
+export function resolveCatalogImage(
+  lang: TcgdexPrintLang,
+  tcgdexId: string,
+  localId: string,
+  image?: string,
+): string | undefined {
+  const fromApi = imageUrlFromBase(image);
+  if (fromApi) return fromApi;
+  return imageUrlFromBase(
+    synthesizeCatalogImageBase(lang, tcgdexId, localId),
+  );
+}
+
+/** Fill brief.image from CDN convention when the API omits it. */
+export function withResolvedCatalogImage(
+  brief: CardBrief,
+  lang: TcgdexPrintLang,
+): CardBrief {
+  if (brief.image?.trim()) return brief;
+  const synth = synthesizeCatalogImageBase(lang, brief.id, brief.localId);
+  return synth ? { ...brief, image: synth } : brief;
+}
+
 /** TCGdex may return URL-encoded localIds (e.g. "%3F" for Unown ?). */
 export function displayLocalId(localId: string): string {
   try {
@@ -57,7 +99,7 @@ export function toListItem(
     id: formatCardRef(lang, brief.id),
     name: brief.name,
     localId: displayLocalId(brief.localId),
-    imageUrl: imageUrlFromBase(brief.image),
+    imageUrl: resolveCatalogImage(lang, brief.id, brief.localId, brief.image),
     rarity: brief.rarity,
     priceUsd: null,
     printLanguage: lang,
@@ -75,7 +117,12 @@ export function toDetailDto(
     localId: displayLocalId(detail.localId),
     setId: detail.set?.id,
     setName: detail.set?.name,
-    imageUrl: imageUrlFromBase(detail.image),
+    imageUrl: resolveCatalogImage(
+      lang,
+      detail.id,
+      detail.localId,
+      detail.image,
+    ),
     rarity: detail.rarity,
     description: detail.description,
     category: detail.category,

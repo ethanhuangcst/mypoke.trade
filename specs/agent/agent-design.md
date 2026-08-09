@@ -344,10 +344,12 @@ sources: {
 | `architecture.md` §4.4 | 系统摘要 |
 | `rag/rag-design.md` | C3 实现 |
 | `tech-spec.md` | LLM/时延/密钥 |
-| AGT-VISION-001 … AGT-PRMPT-001 | Agent 故事 |
+| AGT-VISION-001 … AGT-PRMPT-001 · AGT-QUAL-001 | Agent 故事（含非功能样例训练） |
 | [`agent-ac.md`](./agent-ac.md) | Gherkin 验收标准 |
+| [`train-by-exemplars.md`](./train-by-exemplars.md) | AGT-QUAL-001 离线训练计划 |
 | [`../test-strategy.md`](../test-strategy.md) §7 | Agent 自动化测试策略 |
 | [`../adr/ADR-006-three-independent-services.md`](../adr/ADR-006-three-independent-services.md) | 三服务边界 |
+| [`../adr/ADR-019-few-shot-visual-exemplars-condition-grading.md`](../adr/ADR-019-few-shot-visual-exemplars-condition-grading.md) · [`../adr/ADR-023-few-shot-visual-exemplars-image-search.md`](../adr/ADR-023-few-shot-visual-exemplars-image-search.md) | few-shot 样例决策 |
 | APP-SRCH-002 · APP-OWN-003/004 · APP-VAL-001 · APP-PRNT-003 | App 调用方 |
 
 验收标准见 [`agent-ac.md`](./agent-ac.md)；测试策略见 [`../test-strategy.md`](../test-strategy.md)；本文不预设交付顺序。

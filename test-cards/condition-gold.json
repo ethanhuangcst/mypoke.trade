@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "asOf": "2026-08-10",
+  "notes": "Gold condition labels for M09 suggest_condition Live smoke (smoke:m09), provided by the product owner. Neighbor-grade tolerance is opt-in per card via acceptNeighbor.",
+  "passCriteria": {
+    "fullPackMinHitRate": 0.7,
+    "smokeCoreMustAllHit": true,
+    "acceptNeighbor": true
+  },
+  "grades": [
+    "NM",
+    "LP",
+    "MP",
+    "HP",
+    "DMG"
+  ],
+  "neighbor": {
+    "NM": [
+      "LP"
+    ],
+    "LP": [
+      "NM",
+      "MP"
+    ],
+    "MP": [
+      "LP",
+      "HP"
+    ],
+    "HP": [
+      "MP",
+      "DMG"
+    ],
+    "DMG": [
+      "HP"
+    ]
+  },
+  "cards": [
+    {
+      "file": "exemplars/LP-001.jpg",
+      "smokeCore": true,
+      "expectedConditionCode": "LP",
+      "acceptNeighbor": true,
+      "notes": "左上角和右下角轻微磨损，表面细微划痕"
+    },
+    {
+      "file": "exemplars/LP-002.jpg",
+      "smokeCore": true,
+      "expectedConditionCode": "LP",
+      "acceptNeighbor": true,
+      "notes": "轻微划痕和边缘磨损，无明显折痕"
+    },
+    {
+      "file": "exemplars/LP-003.jpg",
+      "smokeCore": false,
+      "expectedConditionCode": "LP",
+      "acceptNeighbor": true,
+      "notes": "轻微光泽变化，边缘细微磨损"
+    },
+    {
+      "file": "exemplars/LP-004.jpg",
+      "smokeCore": false,
+      "expectedConditionCode": "LP",
+      "acceptNeighbor": true,
+      "notes": "轻微边缘磨损，左上/右下轻微折痕"
+    },
+    {
+      "file": "exemplars/LP-005.jpg",
+      "smokeCore": false,
+      "expectedConditionCode": "LP",
+      "acceptNeighbor": true,
+      "notes": "轻微磨损，边缘细微毛边"
+    },
+    {
+      "file": "exemplars/LP-006.jpg",
+      "smokeCore": false,
+      "expectedConditionCode": "LP",
+      "acceptNeighbor": true,
+      "notes": "轻微边缘磨损，轻微折痕"
+    },
+    {
+      "file": "exemplars/LP-007.jpg",
+      "smokeCore": false,
+      "expectedConditionCode": "LP",
+      "acceptNeighbor": true,
+      "notes": "轻微磨损，表面细微划痕（holo glare）"
+    },
+    {
+      "file": "exemplars/NM-001.jpg",
+      "smokeCore": true,
+      "expectedConditionCode": "NM",
+      "acceptNeighbor": true,
+      "notes": "near mint, sharp corners, clean surface"
+    },
+    {
+      "file": "exemplars/LP-008.jpg",
+      "smokeCore": false,
+      "expectedConditionCode": "LP",
+      "acceptNeighbor": true,
+      "notes": "轻微边缘磨损和少量白点"
+    },
+    {
+      "file": "exemplars/NM-002.jpg",
+      "smokeCore": true,
+      "expectedConditionCode": "NM",
+      "acceptNeighbor": true,
+      "notes": "pristine, sharp corners, vibrant colors"
+    },
+    {
+      "file": "exemplars/LP-009.jpg",
+      "smokeCore": false,
+      "expectedConditionCode": "LP",
+      "acceptNeighbor": true,
+      "notes": "轻微磨损，边缘细微毛边（holo glare）"
+    },
+    {
+      "file": "exemplars/LP-010.jpg",
+      "smokeCore": false,
+      "expectedConditionCode": "LP",
+      "acceptNeighbor": true,
+      "notes": "轻微磨损，表面细微划痕"
+    },
+    {
+      "file": "exemplars/LP-011.jpg",
+      "smokeCore": false,
+      "expectedConditionCode": "LP",
+      "acceptNeighbor": true,
+      "notes": "轻微磨损，表面细微划痕"
+    },
+    {
+      "file": "exemplars/NM-003.jpg",
+      "smokeCore": true,
+      "expectedConditionCode": "NM",
+      "acceptNeighbor": true,
+      "notes": "状态极佳，边缘和角落锐利"
+    }
+  ],
+  "renameMap": {
+    "LP-001.jpg": "IMG_4420.JPG",
+    "LP-002.jpg": "IMG_4421.JPG",
+    "LP-003.jpg": "IMG_4422.JPG",
+    "LP-004.jpg": "IMG_4423.JPG",
+    "LP-005.jpg": "IMG_4424.JPG",
+    "LP-006.jpg": "IMG_4425.JPG",
+    "LP-007.jpg": "IMG_4426.JPG",
+    "LP-008.jpg": "IMG_4428.JPG",
+    "LP-009.jpg": "IMG_4430.JPG",
+    "LP-010.jpg": "IMG_4431.JPG",
+    "LP-011.jpg": "IMG_4432.JPG",
+    "NM-001.jpg": "IMG_4427.JPG",
+    "NM-002.jpg": "IMG_4429.JPG",
+    "NM-003.jpg": "IMG_4433.JPG"
+  }
+}

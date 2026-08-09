@@ -25,11 +25,15 @@ On every card detail surface (official print, owned copy, previously owned, own/
 
 ## Implementation
 
-- Mockup: `specs/ui-mockup/assets/image-lightbox.css` + `image-lightbox.js`; demo `17-image-lightbox.html`
-- App: shared `ImageLightbox` client component; wire on `OfficialCard` (M01); reuse on binder/previous detail when those screens ship
+- Mockup: `specs/ui-mockup/assets/image-lightbox.css` + `image-lightbox.js`; demo `17-image-lightbox.html` · owned edit `06-own-condition.html`
+- App: shared `ImageLightbox` client component
+  - `OfficialCard` (M01) — official art
+  - `OwnEdit` (APP-OWN-001 / APP-BIND-002) — official art **or** `customImageUrl` when uploaded; Escape closes lightbox before dismissing own edit
+  - Image-search recognize thumb (`ImageSearchUpload`) — upload preview
+- Previously owned detail (APP-PREV-004) reuses the same component when that surface ships / is wired
 
 ## References
 
 - [`ui-guideline.md`](../../ui-guideline.md) §4.4
 - [`requirement.md`](../../requirement.md) 官方卡片 · 卡片大图预览
-- APP-PRNT-001 scenario in [`app-ac.md`](../../app/app-ac.md)
+- APP-PRNT-001 · APP-OWN-001 · APP-BIND-002 scenarios in [`app-ac.md`](../../app/app-ac.md)

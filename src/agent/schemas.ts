@@ -13,12 +13,29 @@ export const uiLocaleSchema = z.enum(UI_LOCALES);
 
 export const agentTaskSchema = z.enum(AGENT_TASKS);
 
+export const bilingualClueSchema = z.object({
+  original: z.string().min(1),
+  translated: z.string().optional(),
+});
+
+export const imageSearchAttackClueSchema = bilingualClueSchema.extend({
+  damage: z.string().optional(),
+});
+
 export const imageSearchCluesSchema = z.object({
   name: z.string().optional(),
+  /** UI-locale translation of `name` for the recognize panel. */
+  nameTranslated: z.string().optional(),
   localId: z.string().optional(),
   setHint: z.string().nullable().optional(),
   rarityHint: z.string().nullable().optional(),
   finishHint: z.string().nullable().optional(),
+  /** Market print pool inferred from card text/script. The VL model may return
+   *  any language code it reads (e.g. `fr`, `it`); downstream maps unsupported
+   *  codes to `all`/`en`, so accept a free string here rather than crashing. */
+  printLanguage: z.string().optional(),
+  ability: bilingualClueSchema.nullish(),
+  attack: imageSearchAttackClueSchema.nullish(),
   rawText: z.array(z.string()).optional(),
   confidence: z.number().min(0).max(1).optional(),
 });

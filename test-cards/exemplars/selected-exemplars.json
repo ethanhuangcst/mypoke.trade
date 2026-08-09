@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "asOf": "2026-08-09",
+  "image_search": {
+    "files": []
+  },
+  "suggest_condition": {
+    "perGrade": {
+      "NM": [
+        "NM-004.jpg"
+      ],
+      "LP": [
+        "LP-012.jpg"
+      ],
+      "MP": [
+        "MP-001.jpg"
+      ],
+      "HP": [
+        "HP-001.jpg"
+      ],
+      "DMG": [
+        "DMG-001.jpg"
+      ]
+    }
+  },
+  "notes": "Chosen by train:exemplars; suggest_condition gate below bar / not stable — keep behind env flag (default off)."
+}

@@ -13,6 +13,7 @@ import { useCardTranslation } from "@/lib/catalog/use-card-translation";
 import { formatUsd } from "@/lib/tcgdex/map";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
 import { useRouter } from "@/i18n/navigation";
+import { ImageLightbox } from "@/components/catalog/ImageLightbox";
 import { SuccessOverlay } from "./SuccessOverlay";
 
 async function fetchCard(id: string): Promise<CardDetailDto> {
@@ -44,11 +45,22 @@ type Props = {
   /** When set, edit existing owned copy (BIND-002). */
   copyId?: string;
   initialCondition?: ConditionCode;
+  initialCustomImageUrl?: string | null;
+};
+
+type SuggestResult = {
+  condition_code: ConditionCode;
+  rationale?: string | null;
 };
 
 const SOFT_WAIT_MS = 10_000;
 
-export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
+export function OwnEdit({
+  cardId,
+  copyId,
+  initialCondition,
+  initialCustomImageUrl,
+}: Props) {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
@@ -65,6 +77,18 @@ export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
   const [valuateErrorKey, setValuateErrorKey] = useState<string | null>(null);
   const [retryUsed, setRetryUsed] = useState(false);
   const requestSeq = useRef(0);
+
+  const [customImageUrl, setCustomImageUrl] = useState<string | null>(
+    initialCustomImageUrl ?? null,
+  );
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
+  const [suggestError, setSuggestError] = useState(false);
+  const [aiSuggested, setAiSuggested] = useState(false);
+  const [aiResuggestNotice, setAiResuggestNotice] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const suggestSeq = useRef(0);
 
   const query = useQuery({
     queryKey: ["card", cardId],
@@ -90,15 +114,16 @@ export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
+      if (lightboxOpen) return;
       if (success) return;
       dismissToBrowse();
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [dismissToBrowse, success]);
+  }, [dismissToBrowse, lightboxOpen, success]);
 
   const runValuate = useCallback(
-    async (code: ConditionCode) => {
+    async (code: ConditionCode, imageRef?: string | null) => {
       const seq = ++requestSeq.current;
       setValuating(true);
       setSoftWait(false);
@@ -115,6 +140,7 @@ export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
             tcgdexCardId: cardId,
             conditionCode: code,
             locale,
+            ...(imageRef ? { imageRef } : {}),
           }),
         });
         if (requestSeq.current !== seq) return;
@@ -143,11 +169,89 @@ export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
     [cardId, locale],
   );
 
+  const runSuggestCondition = useCallback(
+    async (file: File, isReplace: boolean) => {
+      const seq = ++suggestSeq.current;
+      setSuggesting(true);
+      setSuggestError(false);
+      if (isReplace) setAiResuggestNotice(false);
+      try {
+        const form = new FormData();
+        form.append("image", file);
+        form.append("locale", locale);
+        const res = await fetch("/api/agent/suggest-condition", {
+          method: "POST",
+          body: form,
+        });
+        if (suggestSeq.current !== seq) return;
+        if (!res.ok) {
+          setSuggestError(true);
+          return;
+        }
+        const body = (await res.json()) as SuggestResult & { ok: boolean };
+        if (!body.ok || !body.condition_code) {
+          setSuggestError(true);
+          return;
+        }
+        setCondition(body.condition_code);
+        setAiSuggested(true);
+        setRetryUsed(false);
+        if (isReplace) setAiResuggestNotice(true);
+        // Trigger valuation with the stored photo URL for AGT-VAL-002.
+        void runValuate(body.condition_code, customImageUrl);
+      } catch {
+        if (suggestSeq.current !== seq) return;
+        setSuggestError(true);
+      } finally {
+        if (suggestSeq.current === seq) setSuggesting(false);
+      }
+    },
+    [locale, runValuate, customImageUrl],
+  );
+
+  async function onUploadPhoto(file: File) {
+    setUploading(true);
+    setUploadError(false);
+    const isReplace = customImageUrl != null;
+    try {
+      const form = new FormData();
+      form.append("image", file);
+      const res = await fetch("/api/me/copies/upload-image", {
+        method: "POST",
+        body: form,
+      });
+      if (!res.ok) {
+        setUploadError(true);
+        return;
+      }
+      const body = (await res.json()) as { ok: boolean; url: string };
+      if (!body.ok || !body.url) {
+        setUploadError(true);
+        return;
+      }
+      setCustomImageUrl(body.url);
+      void runSuggestCondition(file, isReplace);
+    } catch {
+      setUploadError(true);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function onRestoreOfficial() {
+    setCustomImageUrl(null);
+    setAiSuggested(false);
+    setAiResuggestNotice(false);
+    setSuggestError(false);
+    // Keep the user's current condition; do not auto-change grade.
+  }
+
   function onSelectCondition(code: ConditionCode) {
     setCondition(code);
     setRetryUsed(false);
+    setAiResuggestNotice(false);
     if (!isEdit) {
-      void runValuate(code);
+      void runValuate(code, customImageUrl);
     }
   }
 
@@ -166,7 +270,20 @@ export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
         ? await fetch(`/api/me/copies/${copyId}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ conditionCode: condition }),
+            body: JSON.stringify({
+              conditionCode: condition,
+              customImageUrl,
+              ...(valuation
+                ? {
+                    valuation: {
+                      valueUsd: valuation.value_usd,
+                      summary: valuation.summary,
+                      sources: valuation.sources,
+                      disclaimerKey: "agent.disclaimer.valuation" as const,
+                    },
+                  }
+                : {}),
+            }),
           })
         : await fetch("/api/me/copies", {
             method: "POST",
@@ -175,6 +292,7 @@ export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
               tcgdexCardId: cardId,
               status: "owned",
               conditionCode: condition,
+              customImageUrl,
               ...(valuation
                 ? {
                     valuation: {
@@ -259,6 +377,7 @@ export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
   const cardHref = `/cards/${encodeURIComponent(cardId)}`;
   const valueDisplay =
     valuation != null ? formatUsd(valuation.value_usd) : null;
+  const photoSrc = customImageUrl ?? card.imageUrl ?? null;
 
   return (
     <div className="own-edit-root" data-testid="own-edit">
@@ -286,17 +405,77 @@ export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
         <div className="card-panel-body">
           <div className="card-panel-info-row">
             <aside className="card-panel-left">
-              <figure className="card-panel-photo" data-photo-state="official">
-                {card.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={card.imageUrl} alt="" />
+              <figure
+                className="card-panel-photo"
+                data-photo-state={customImageUrl ? "custom" : "official"}
+                data-testid="own-photo"
+              >
+                {photoSrc ? (
+                  <button
+                    type="button"
+                    className="card-panel-photo__zoom"
+                    data-testid="own-photo-trigger"
+                    aria-label={t("card.viewLargeImage")}
+                    onClick={() => setLightboxOpen(true)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photoSrc} alt="" />
+                  </button>
                 ) : (
                   <div className="card-art" />
                 )}
                 <span className="card-panel-badge card-panel-badge--official">
                   {t("own.officialBadge")}
                 </span>
+                {customImageUrl ? (
+                  <span className="card-panel-badge card-panel-badge--custom">
+                    {t("own.customBadge")}
+                  </span>
+                ) : null}
               </figure>
+              <div className="card-panel-links">
+                <label>
+                  {t("own.uploadPhoto")}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    data-testid="own-photo-input"
+                    disabled={uploading || suggesting}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void onUploadPhoto(f);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  data-testid="own-photo-restore"
+                  disabled={!customImageUrl || uploading || suggesting}
+                  onClick={onRestoreOfficial}
+                >
+                  {t("own.restoreOfficial")}
+                </button>
+              </div>
+              {uploading ? (
+                <p
+                  className="card-panel-upload-status"
+                  data-testid="own-photo-uploading"
+                  role="status"
+                >
+                  {t("own.condSuggesting")}
+                </p>
+              ) : null}
+              {uploadError ? (
+                <p
+                  className="field-error"
+                  data-testid="own-photo-error"
+                  role="alert"
+                >
+                  {t("own.uploadFailed")}
+                </p>
+              ) : null}
             </aside>
 
             <section className="card-panel-info" aria-label={t("card.info")}>
@@ -360,6 +539,56 @@ export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
 
           <hr className="card-panel-split" />
 
+          {customImageUrl ? (
+            <div
+              className="own-ai-notice"
+              role="status"
+              aria-live="polite"
+              data-testid="own-ai-notice"
+            >
+              {suggesting ? (
+                <p>
+                  <strong>{t("own.aiNoticeUploaded")}</strong>
+                  <span className="own-ai-notice-sub">
+                    {t("own.condSuggesting")}
+                  </span>
+                </p>
+              ) : suggestError ? (
+                <p>
+                  <strong>{t("own.aiNoticeUploaded")}</strong>
+                  <span className="own-ai-notice-sub">
+                    {t("own.aiNoticeSub")}
+                  </span>
+                </p>
+              ) : (
+                <p>
+                  <strong>{t("own.aiNotice")}</strong>
+                  <span className="own-ai-notice-sub">
+                    {t("own.aiNoticeSub")}
+                  </span>
+                </p>
+              )}
+              {aiResuggestNotice ? (
+                <p
+                  className="own-ai-resuggest"
+                  data-testid="own-ai-resuggest"
+                  role="status"
+                >
+                  {t("own.aiResuggest")}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {suggestError ? (
+            <p
+              className="field-error own-suggest-error"
+              data-testid="own-suggest-error"
+              role="alert"
+            >
+              {t("own.condSuggestFailed")}
+            </p>
+          ) : null}
+
           <div className="card-panel-edit-row">
             <section
               className="card-panel-conditions"
@@ -367,7 +596,21 @@ export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
             >
               <div className="own-cond-head">
                 <h2 id="cond-title">{t("own.conditionTitle")}</h2>
+                {aiSuggested ? (
+                  <span className="own-ai-badge" data-testid="own-ai-badge">
+                    {t("own.aiBadge")}
+                  </span>
+                ) : null}
               </div>
+              {suggesting ? (
+                <p
+                  className="own-cond-loading"
+                  data-testid="own-cond-loading"
+                  role="status"
+                >
+                  {t("own.condSuggesting")}
+                </p>
+              ) : null}
               <div
                 role="radiogroup"
                 aria-label={t("own.conditionTitle")}
@@ -520,6 +763,15 @@ export function OwnEdit({ cardId, copyId, initialCondition }: Props) {
           </button>
         </footer>
       </article>
+
+      {photoSrc ? (
+        <ImageLightbox
+          src={photoSrc}
+          alt={displayName}
+          open={lightboxOpen}
+          onClose={() => setLightboxOpen(false)}
+        />
+      ) : null}
 
       <SuccessOverlay
         cardHref={cardHref}

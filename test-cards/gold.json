@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "asOf": "2026-08-10",
+  "notes": "Draft gold labels from photo OCR + TCGdex /ja verification. Stable refs use ja.{tcgdexId}. Review before treating as locked.",
+  "passCriteria": {
+    "fullPackMinHitRate": 0.7,
+    "smokeCoreMustAllHit": true
+  },
+  "cards": [
+    {
+      "file": "exemplars/LP-001.jpg",
+      "smokeCore": true,
+      "printLanguage": "ja",
+      "expectedName": "ネイティオ",
+      "expectedLocalId": "079",
+      "expectedSetHint": "SV4a",
+      "acceptableCardIds": [
+        "ja.SV4a-079"
+      ],
+      "notes": "Xatu / Shiny Treasure ex"
+    },
+    {
+      "file": "exemplars/LP-002.jpg",
+      "smokeCore": true,
+      "printLanguage": "ja",
+      "expectedName": "パピモッチ",
+      "expectedLocalId": "089",
+      "expectedSetHint": "SV4a",
+      "acceptableCardIds": [
+        "ja.SV4a-089"
+      ],
+      "notes": "Fidough / Shiny Treasure ex"
+    },
+    {
+      "file": "exemplars/LP-003.jpg",
+      "smokeCore": false,
+      "printLanguage": "ja",
+      "expectedName": "ネイティ",
+      "expectedLocalId": "060",
+      "expectedSetHint": "SV8a",
+      "acceptableCardIds": [
+        "ja.SV8a-060",
+        "ja.SV4a-078"
+      ],
+      "notes": "Natu; photo set digit may read as 050 — TCGdex Terastal Festival is 060"
+    },
+    {
+      "file": "exemplars/LP-004.jpg",
+      "smokeCore": false,
+      "printLanguage": "ja",
+      "expectedName": "ボチ",
+      "expectedLocalId": "047",
+      "expectedSetHint": "M1S",
+      "acceptableCardIds": [
+        "ja.M1S-047"
+      ],
+      "notes": "Greavard; attacks ふむ / とっしん"
+    },
+    {
+      "file": "exemplars/LP-005.jpg",
+      "smokeCore": false,
+      "printLanguage": "ja",
+      "expectedName": "キルリア",
+      "expectedLocalId": "041",
+      "expectedSetHint": "M1S",
+      "acceptableCardIds": [
+        "ja.M1S-041"
+      ],
+      "notes": "Kirlia; Call Sign + Psychoshot"
+    },
+    {
+      "file": "exemplars/LP-006.jpg",
+      "smokeCore": false,
+      "printLanguage": "ja",
+      "expectedName": "ユンゲラー",
+      "expectedLocalId": "037",
+      "expectedSetHint": "M1S",
+      "acceptableCardIds": [
+        "ja.M1S-037"
+      ],
+      "notes": "Kadabra; Psychic Draw"
+    },
+    {
+      "file": "exemplars/LP-007.jpg",
+      "smokeCore": false,
+      "printLanguage": "ja",
+      "expectedName": "フーディン",
+      "expectedLocalId": "038",
+      "expectedSetHint": "M1S",
+      "acceptableCardIds": [
+        "ja.M1S-038"
+      ],
+      "notes": "Alakazam; Hand Power; holo glare"
+    },
+    {
+      "file": "exemplars/NM-001.jpg",
+      "smokeCore": true,
+      "printLanguage": "ja",
+      "expectedName": "ケーシィ",
+      "expectedLocalId": "036",
+      "expectedSetHint": "M1S",
+      "acceptableCardIds": [
+        "ja.M1S-036"
+      ],
+      "notes": "Abra"
+    },
+    {
+      "file": "exemplars/LP-008.jpg",
+      "smokeCore": false,
+      "printLanguage": "ja",
+      "expectedName": "ハカドッグ",
+      "expectedLocalId": "048",
+      "expectedSetHint": "M1S",
+      "acceptableCardIds": [
+        "ja.M1S-048"
+      ],
+      "notes": "Houndstone; Horror Bite + Push Down"
+    },
+    {
+      "file": "exemplars/NM-002.jpg",
+      "smokeCore": true,
+      "printLanguage": "ja",
+      "expectedName": "マホイップ",
+      "expectedLocalId": "044",
+      "expectedSetHint": "SV7",
+      "acceptableCardIds": [
+        "ja.SV7-044"
+      ],
+      "notes": "Alcremie / Stellar Miracle"
+    },
+    {
+      "file": "exemplars/LP-009.jpg",
+      "smokeCore": false,
+      "printLanguage": "ja",
+      "expectedName": "クレッフィ",
+      "expectedLocalId": "087",
+      "expectedSetHint": "SV4a",
+      "acceptableCardIds": [
+        "ja.SV4a-087"
+      ],
+      "notes": "Klefki; holo glare"
+    },
+    {
+      "file": "exemplars/LP-010.jpg",
+      "smokeCore": false,
+      "printLanguage": "ja",
+      "expectedName": "ベラカス",
+      "expectedLocalId": "092",
+      "expectedSetHint": "SV4a",
+      "acceptableCardIds": [
+        "ja.SV4a-092"
+      ],
+      "notes": "Rabsca"
+    },
+    {
+      "file": "exemplars/LP-011.jpg",
+      "smokeCore": false,
+      "printLanguage": "ja",
+      "expectedName": "ナカヌチャン",
+      "expectedLocalId": "095",
+      "expectedSetHint": "SV4a",
+      "acceptableCardIds": [
+        "ja.SV4a-095"
+      ],
+      "notes": "Tinkatuff"
+    },
+    {
+      "file": "exemplars/NM-003.jpg",
+      "smokeCore": true,
+      "printLanguage": "ja",
+      "expectedName": "ピィ",
+      "expectedLocalId": "077",
+      "expectedSetHint": "SV4a",
+      "acceptableCardIds": [
+        "ja.SV4a-077"
+      ],
+      "notes": "Cleffa"
+    }
+  ],
+  "renameMap": {
+    "LP-001.jpg": "IMG_4420.JPG",
+    "LP-002.jpg": "IMG_4421.JPG",
+    "LP-003.jpg": "IMG_4422.JPG",
+    "LP-004.jpg": "IMG_4423.JPG",
+    "LP-005.jpg": "IMG_4424.JPG",
+    "LP-006.jpg": "IMG_4425.JPG",
+    "LP-007.jpg": "IMG_4426.JPG",
+    "LP-008.jpg": "IMG_4428.JPG",
+    "LP-009.jpg": "IMG_4430.JPG",
+    "LP-010.jpg": "IMG_4431.JPG",
+    "LP-011.jpg": "IMG_4432.JPG",
+    "NM-001.jpg": "IMG_4427.JPG",
+    "NM-002.jpg": "IMG_4429.JPG",
+    "NM-003.jpg": "IMG_4433.JPG"
+  }
+}

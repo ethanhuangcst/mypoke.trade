@@ -1,5 +1,5 @@
 /**
- * poketrade-agent — translate + valuate HTTP server (ADR-006).
+ * poketrade-agent — translate + valuate + image_search + suggest_condition HTTP server (ADR-006).
  * Usage from repo root: npm run agent
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -10,6 +10,8 @@ import {
 } from "../../../src/agent/schemas";
 import { isAuthorized } from "./auth";
 import { loadRepoEnv } from "./load-env";
+import { runImageSearch } from "./image-search";
+import { runSuggestCondition } from "./suggest-condition";
 import { runTranslate } from "./translate";
 import { runValuate } from "./valuate";
 
@@ -29,6 +31,23 @@ const valuateBodySchema = z.object({
   condition_code: conditionCodeSchema,
   locale: uiLocaleSchema.optional(),
   corpus_version: z.number().int().optional(),
+  image_ref: z.string().min(1).optional(),
+});
+
+const imageSearchBodySchema = z.object({
+  image_ref: z.string().min(1),
+  locale: uiLocaleSchema.optional(),
+  // Optional: omit a specific exemplar file from the few-shot set (used by
+  // leave-one-out eval so a card is never recognized against itself).
+  exclude_exemplar_file: z.string().min(1).optional(),
+});
+
+const suggestConditionBodySchema = z.object({
+  image_ref: z.string().min(1),
+  locale: uiLocaleSchema.optional(),
+  // Optional: omit a specific exemplar file from the few-shot set (used by
+  // smoke:grading leave-one-out so a card is never graded against itself).
+  exclude_exemplar_file: z.string().min(1).optional(),
 });
 
 function readBody(req: IncomingMessage): Promise<string> {
@@ -137,6 +156,122 @@ async function handleValuate(req: IncomingMessage, res: ServerResponse) {
   }
 }
 
+async function handleImageSearch(req: IncomingMessage, res: ServerResponse) {
+  if (!requireAuth(req, res)) return;
+  try {
+    const raw = await readBody(req);
+    const json = raw ? (JSON.parse(raw) as unknown) : {};
+    const body = imageSearchBodySchema.parse(json);
+    const result = await runImageSearch(body);
+    sendJson(res, 200, { ok: true, task: "image_search", result });
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      sendJson(res, 400, {
+        ok: false,
+        error_code: "SCHEMA_INVALID",
+        retryable: false,
+        message_key: "error.invalid_request",
+      });
+      return;
+    }
+    const msg = err instanceof Error ? err.message : "";
+    if (msg === "VISION_FAILED") {
+      sendJson(res, 422, {
+        ok: false,
+        error_code: "VISION_FAILED",
+        retryable: true,
+        message_key: "error.agent.image_search_failed",
+      });
+      return;
+    }
+    if (msg === "NO_MATCH") {
+      const result =
+        err instanceof Error &&
+        "result" in err &&
+        (err as { result?: unknown }).result
+          ? (err as { result: unknown }).result
+          : { candidates: [], clues: { confidence: 0 } };
+      sendJson(res, 200, {
+        ok: true,
+        task: "image_search",
+        result,
+        empty: true,
+      });
+      return;
+    }
+    if (msg === "MCP_FAILED") {
+      // Prefer clues-only 200 from runImageSearch; keep 502 only if no clues attached.
+      const clues =
+        err instanceof Error &&
+        "clues" in err &&
+        (err as { clues?: unknown }).clues
+          ? (err as { clues: unknown }).clues
+          : null;
+      if (clues) {
+        sendJson(res, 200, {
+          ok: true,
+          task: "image_search",
+          result: { candidates: [], clues },
+          empty: true,
+        });
+        return;
+      }
+      sendJson(res, 502, {
+        ok: false,
+        error_code: "MCP_FAILED",
+        retryable: true,
+        message_key: "error.agent.image_search_failed",
+      });
+      return;
+    }
+    console.error("[agent] image_search failed", err);
+    sendJson(res, 502, {
+      ok: false,
+      error_code: "LLM_FAILED",
+      retryable: true,
+      message_key: "error.agent.image_search_failed",
+    });
+  }
+}
+
+async function handleSuggestCondition(req: IncomingMessage, res: ServerResponse) {
+  if (!requireAuth(req, res)) return;
+  try {
+    const raw = await readBody(req);
+    const json = raw ? (JSON.parse(raw) as unknown) : {};
+    const body = suggestConditionBodySchema.parse(json);
+    const result = await runSuggestCondition(body);
+    sendJson(res, 200, { ok: true, task: "suggest_condition", result });
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      sendJson(res, 400, {
+        ok: false,
+        error_code: "SCHEMA_INVALID",
+        retryable: false,
+        message_key: "error.invalid_request",
+      });
+      return;
+    }
+    const msg = err instanceof Error ? err.message : "";
+    if (msg === "VISION_FAILED") {
+      sendJson(res, 422, {
+        ok: false,
+        error_code: "VISION_FAILED",
+        retryable: true,
+        message_key: "error.agent.suggest_condition_failed",
+      });
+      return;
+    }
+    console.error("[agent] suggest_condition failed", err);
+    sendJson(res, 502, {
+      ok: false,
+      error_code: "LLM_FAILED",
+      retryable: true,
+      message_key: "error.agent.suggest_condition_failed",
+    });
+  }
+}
+
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
   const method = req.method ?? "GET";
@@ -156,11 +291,21 @@ const server = createServer((req, res) => {
     return;
   }
 
+  if (method === "POST" && url.pathname === "/v1/tasks/image_search") {
+    void handleImageSearch(req, res);
+    return;
+  }
+
+  if (method === "POST" && url.pathname === "/v1/tasks/suggest_condition") {
+    void handleSuggestCondition(req, res);
+    return;
+  }
+
   sendJson(res, 404, {
     ok: false,
-    error_code: "NO_MATCH",
-    retryable: false,
-    message_key: "error.invalid_request",
+    error_code: "LLM_FAILED",
+    retryable: true,
+    message_key: "error.agent.unavailable",
   });
 });
 

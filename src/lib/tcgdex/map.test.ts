@@ -5,8 +5,11 @@ import {
   formatUsd,
   hasCatalogArt,
   imageUrlFromBase,
+  resolveCatalogImage,
+  synthesizeCatalogImageBase,
   toDetailDto,
   toListItem,
+  withResolvedCatalogImage,
 } from "./map";
 import type { CardDetail } from "./types";
 
@@ -21,6 +24,26 @@ describe("imageUrlFromBase", () => {
     expect(imageUrlFromBase("https://example.com/a.webp")).toBe(
       "https://example.com/a.webp",
     );
+  });
+});
+
+describe("synthesizeCatalogImageBase", () => {
+  it("should_build_ja_M1S_cdn_base_when_api_omits_image", () => {
+    expect(synthesizeCatalogImageBase("ja", "M1S-041", "041")).toBe(
+      "https://assets.tcgdex.net/ja/M/M1S/041",
+    );
+    expect(resolveCatalogImage("ja", "M1S-041", "041")).toBe(
+      "https://assets.tcgdex.net/ja/M/M1S/041/high.webp",
+    );
+  });
+
+  it("should_fill_brief_image_for_hasCatalogArt", () => {
+    const brief = withResolvedCatalogImage(
+      { id: "M1S-041", localId: "041", name: "キルリア" },
+      "ja",
+    );
+    expect(hasCatalogArt(brief)).toBe(true);
+    expect(toListItem(brief, "ja").imageUrl).toContain("M1S/041/high.webp");
   });
 });
 

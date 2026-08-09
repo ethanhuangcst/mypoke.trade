@@ -179,9 +179,9 @@ Agent 测试目标是 **契约正确、边界不破、可降级**——不是在
 
 | Task | 自动化重点 | 断言 |
 | --- | --- | --- |
-| `image_search` | stub VL 线索 → stub MCP 候选；无匹配；MCP 挂 | 候选形状；`NO_MATCH` / `MCP_FAILED`；无编造 id |
-| `suggest_condition` | stub VL → `finish_condition_suggestion` | `condition_code` ∈ 五档；失败可空建议 |
-| `valuate` | stub MCP 价 + stub RAG + stub finish | `value_usd`；`sources` 三分；**不**改写用户 `condition_code`；RAG 不可用时 `rag.unavailable` 且仍可成功或明确失败 |
+| `image_search` | stub VL 线索 → stub MCP 候选；无匹配；MCP 挂；**Live** 见 §7.6 + `test-cards/gold.json` | 候选形状；`NO_MATCH` / `MCP_FAILED`；无编造 id；Live：候选 ∩ acceptable ids |
+| `suggest_condition` | stub VL → `finish_condition_suggestion`；空建议；**Live** 见 §7.6 + `test-cards/exemplars/exemplars-split.json`（50 held-out） | `condition_code` ∈ 五档；失败可空建议；Live：命中金标或邻档（`acceptNeighbor`） |
+| `valuate` | stub MCP 价 + stub RAG + stub finish；有图（AGT-VAL-002）传 `image_ref` | `value_usd`；`sources` 三分；**不**改写用户 `condition_code`；RAG 不可用时 `rag.unavailable` 且仍可成功或明确失败 |
 | `estimate_listing`（M11） | stub「无挂牌」MCP + stub RAG + finish | `price_source=ai`；有挂牌 fixture → `LISTING_EXISTS`；禁止像 marketplace 表述 |
 | `translate` | stub 译文字段 | 数字/卡号/URL 不变；失败回退策略由 Orch 测 |
 
@@ -208,20 +208,40 @@ Agent 测试目标是 **契约正确、边界不破、可降级**——不是在
 
 ### 7.5.1 真实卡图测试包（`test-cards/`）
 
-仓库根目录 [`test-cards/`](../test-cards/) 含 **14** 张实拍宝可梦卡照片（`IMG_4420.JPG`–`IMG_4433.JPG`，iPhone JPEG，约 3–4 MiB / 张）。清单与用法见 [`test-cards/README.md`](../test-cards/README.md)。
+仓库根目录 [`test-cards/`](../test-cards/) 的所有实拍/下载卡图统一放在 [`test-cards/exemplars/`](../test-cards/exemplars/)（224 张，文件名 `{CONDITION}-{nnn}.jpg` 标注品相，覆盖五档 NM/LP/MP/HP/DMG；其中 14 张为项目自有的实拍日文卡，10 张为 TCGrader 人工核验样片，200 张为 TCGrader 下载样例池，缩至 ≤1024px，约 38 MiB）。每张卡在 [`exemplars/manifest.json`](../test-cards/exemplars/manifest.json) 中以 `origin` 字段标记来源（`card-search`/`grading`/`exemplars`）。M08 身份金标 [`test-cards/gold.json`](../test-cards/gold.json) 与 M09 品相金标 [`test-cards/condition-gold.json`](../test-cards/condition-gold.json) 指向 `exemplars/` 下对应的 14 张实拍卡。生产 few-shot 样例（ADR-019）与 `smoke:grading` 仅取 `origin=grading` 的 10 张。清单与用法见 [`test-cards/README.md`](../test-cards/README.md)·[`knowledge/testing/test-cards-pack.md`](./knowledge/testing/test-cards-pack.md)。
 
 | 用途 | 是否默认 CI |
 | --- | --- |
 | 手工：以图搜 / 自定义图品相与有图估价 | 否 |
-| Opt-in Live / Vision·Condition smoke（§7.6） | 否（单独 job 或本机） |
-| Vitest / 默认 Playwright 契约 | **否**（继续 stub `image_ref`） |
+| Opt-in Live / Vision·Condition smoke（§7.6） | 否（`npm run smoke:m08`） |
+| Vitest / 默认 Playwright 契约 | **否**（继续 stub `image_ref` / stub Agent） |
+
+**M08 分层（APP-SRCH-002 / AGT-VISION-001）：**
+
+| 层 | 输入 | 断言 | 默认 CI |
+| --- | --- | --- | --- |
+| Unit | stub clues / stub search | schema、`NO_MATCH`/`VISION_FAILED`、无编造 id | 是 |
+| Integration | stub VL + fixture TCGdex | Agent HTTP / BFF 契约与 `message_key` | 是（无真实大图） |
+| E2E | stub Agent 固定线索 | 上传→识别条→回填「名 号」+系列/印刷语言筛选→点搜索；× 保留结果 | 是 |
+| Vision smoke | `test-cards/` + `gold.json` | 见 §7.6 | **否** |
+
+**M09 分层（APP-OWN-001 补 / APP-OWN-004 / AGT-COND-001 / AGT-VAL-002）：**
+
+| 层 | 输入 | 断言 | 默认 CI |
+| --- | --- | --- | --- |
+| Unit | stub VL → `finish_condition_suggestion`；容差工具 | `condition_code` ∈ 五档；邻档映射；空建议不抛 | 是 |
+| Integration | stub Agent + fixture 图 | BFF `POST /api/agent/suggest-condition` 契约、`message_key`、鉴权；`valuate` 带 `image_ref` 不改写 `condition_code` | 是（无真实大图） |
+| E2E | stub BFF 固定建议 | 上传→AI 提示→预填品相→可改→保存；失败可手选；恢复官方图；自定义图持久化 | 是 |
+| Condition smoke | `test-cards/exemplars/` 50 held-out + `manifest.json` | 见 §7.6 | **否** |
 
 ### 7.6 Opt-in Eval（质量，非 PR 默认）
 
 | 套件 | 输入 | 指标（示例） |
 | --- | --- | --- |
-| Vision smoke | [`test-cards/`](../test-cards/) 实拍（及后续金标标注） | 线索含期望 name/number 比例 |
-| Condition smoke | 同上或金标品相图 | 建议档与标签一致率（允许邻档策略另定） |
+| Vision smoke (`smoke:m08`) | [`test-cards/`](../test-cards/) + [`gold.json`](../test-cards/gold.json) | 全包候选命中率 ≥70%；`smokeCore` 子集 100%；线索 name/number 记录；P95≤20s |
+| Condition smoke (`smoke:m09`) | [`test-cards/exemplars/exemplars-split.json`](../test-cards/exemplars/exemplars-split.json) 50 held-out（10/档）+ `manifest.json` | 全包建议档命中 ≥70%（`acceptNeighbor` 时邻档也算命中）；`condition_code` ∈ 五档且 `rationale` 非空；P95≤20s。无 split 时回退 [`condition-gold.json`](../test-cards/condition-gold.json) 14 张（LP/NM 单调，非真实品相闸门） |
+| Exemplars tuning smoke (`smoke:exemplars`) | [`test-cards/exemplars/`](../test-cards/exemplars/) 150 tuning 池 + `selected-exemplars.json` | 150 张 leave-one-out 建议档/认卡命中 ≥70%（tuning 信号，**非**泛化闸门）；P95≤30s |
+| Grading exemplar smoke (`smoke:grading`) | [`test-cards/exemplars/`](../test-cards/exemplars/) (`origin=grading` 10 张) + `manifest.json` | 10 张真图（NM/LP/MP/HP/DMG 各 2）leave-one-out 建议档命中 ≥70%（邻档容差）；校验 few-shot 视觉示例对评级的校准效果；P95≤25s |
 | Valuation smoke | 固定 card_id + condition | schema 合法；相对 MCP 锚的合理区间（宽边界） |
 | Latency | 各 task | P95 对照 tech-spec ≤20s 就绪目标 |
 
@@ -231,11 +251,13 @@ Agent 测试目标是 **契约正确、边界不破、可降级**——不是在
 
 | 故事 | 自动化落点 |
 | --- | --- |
-| AGT-VISION-001 | Unit clues schema + harness stub VL |
+| AGT-VISION-001 | Unit clues schema + harness stub VL；Live → `smoke:m08` |
 | AGT-MCP-001 | Adapter contract + failure |
 | AGT-RAG-001 | 见 §8；Agent 侧断言注入片段与 `unavailable` |
-| AGT-COND-001 | Harness `suggest_condition` |
-| AGT-VAL-001/002 | Harness `valuate` ± image |
+| AGT-COND-001 | Harness `suggest_condition`；Live → `smoke:m09` |
+| AGT-COND-002 | Unit exemplar loader（选样/缩放/缓存/缺目录降级）；Harness few-shot 注入；Live → `smoke:grading`（leave-one-out） |
+| AGT-QUAL-001 | Unit：split helpers / loaders；脚本契约；Live opt-in：`train:exemplars` → `selected-exemplars.json` + delta；闸门 `smoke:m08`（14）· `smoke:m09`（50 held-out）· tuning `smoke:exemplars`（150） |
+| AGT-VAL-001/002 | Harness `valuate` ± image；有图 Live → `smoke:m09`（估价段） |
 | AGT-VAL-003/004 | 错误码、免责、违禁语 |
 | AGT-TR-001 | Translate schema + 保留数字 |
 | AGT-PRMPT-001 | 仓库存在 `src/prompts/` 文件；`src/agent/prompts.test.ts` + 可选 bundle fingerprint |
@@ -350,7 +372,11 @@ RAG 测试目标是 **索引正确、检索可复现、失败可降级**——�
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-09 | M09：§7.2 扩 `suggest_condition`/`valuate` 行；新增 M09 分层表；§7.6 充实 Condition smoke（`smoke:m09` + `condition-gold.json` + 邻档容差）；§7.7 补 Live 映射 |
 | 2026-08-09 | §7.5.1：登记 `test-cards/` 14 张实拍卡图（Live/手工；非默认 CI） |
+| 2026-08-10 | AGT-COND-002：§7.6 新增 `smoke:grading`（`test-cards/exemplars/` `origin=grading` 10 张真图 leave-one-out）；§7.7 补 AGT-COND-002 映射 |
+| 2026-08-10 | train-by-exemplars：`smoke:m09` 重指向 50 held-out（10/档，`exemplars-split.json`，跨档泛化闸门），无 split 时回退 `condition-gold.json` 14 张（LP/NM 单调）；§7.6 新增 `smoke:exemplars`（150 tuning 池 leave-one-out，tuning 信号非闸门）；§7.2/M09 分层表同步 |
+| 2026-08-10 | §7.7 映射 **AGT-QUAL-001**（非功能 train-by-exemplars） |
 | 2026-08-09 | §0 对齐十期 MVP：闭环按路径依赖必真 |
 | 2026-08-09 | 增加 §0：MVP 功能闭环验收与 CI fixture 硬性分离 |
 | 2026-08-09 | 对齐 ADR-006：三服务分测包与 HTTP stub 契约 |

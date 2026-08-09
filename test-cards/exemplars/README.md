@@ -1,52 +1,63 @@
-# exemplars pack (200-card few-shot visual pool)
+# exemplars pack (unified real-card photo pool)
 
-Two hundred real Pokémon TCG card front photos covering all five TCGplayer condition tiers, used as a **few-shot visual exemplar pool** for `poketrade-agent`:
+Two hundred twenty-four real Pokémon TCG card front photos covering all five TCGplayer condition tiers, merged from three prior packs into one directory named by condition. Used as:
 
-- **M08 image search** — exemplars of what real card photos look like (so the VL model can recognize prints from a photo).
-- **M09 suggest condition** — exemplars of each condition tier (NM/LP/MP/HP/DMG) so the VL model has visual references for grading.
+- **M08 image search** — gold identity labels for 14 physical cards (`gold.json`) + visual exemplars of real card photos.
+- **M09 suggest condition** — production few-shot VL exemplars (10 hand-verified TCGrader samples, `origin=grading`, per [ADR-019](../../specs/adr/ADR-019-few-shot-visual-exemplars-condition-grading.md)) + a 200-card few-shot pool + condition gold for 14 physical cards (`condition-gold.json`).
 
-This is **not** model-training data. Per [ADR-019](../../specs/adr/ADR-019-few-shot-visual-exemplars-condition-grading.md), exemplars are supplied in-context to the VL model at inference time. Default CI does not load these binaries.
+This is **not** model-training data. Exemplars are supplied in-context to the VL model at inference time. Default CI does not load these binaries.
 
 ## Inventory
 
-200 JPEGs, named `{CONDITION}-{nnn}.jpg`, resized to ≤1024px longest side (JPEG q88). Total ~38 MiB.
+224 JPEGs, named `{CONDITION}-{nnn}.jpg`. Cards are numbered sequentially per condition, ordered by origin: `card-search` → `grading` → `exemplars`.
 
-| Condition | Count | TCGrader grade range | Bucket rule |
+| Condition | Count | Grade range | Of which card-search | grading | exemplars |
+| --- | --- | --- | --- | --- | --- |
+| NM  | 84 | 8.5–10.0 | 3 | 2 | 79 |
+| LP  | 53 | 7.3–8.4  | 11 | 2 | 40 |
+| MP  | 32 | 6.5–7.1 | 0 | 2 | 30 |
+| HP  | 28 | 5.5–6.4  | 0 | 2 | 26 |
+| DMG | 27 | 3.0–5.3  | 0 | 2 | 25 |
+| **Total** | **224** | | **14** | **10** | **200** |
+
+## Origins (the `origin` field in `manifest.json`)
+
+| origin | count | what it is | role |
 | --- | --- | --- | --- |
-| NM  | 79 | 8.5–10.0 | grade ≥ 8.5 |
-| LP  | 40 | 7.3–8.4  | 7.3 ≤ grade < 8.5 |
-| MP  | 30 | 6.5–7.1  | 6.5 ≤ grade < 7.3 |
-| HP  | 26 | 5.5–6.4  | 5.5 ≤ grade < 6.5 |
-| DMG | 25 | 3.0–5.3  | grade < 5.5 |
+| `card-search` | 14 | Photos of physical cards owned by the project (Japanese, SV era) | M08 identity gold (`gold.json`) + M09 condition gold (`condition-gold.json`); held-out eval set |
+| `grading` | 10 | Downloaded TCGrader photos, two per tier, hand-verified visible condition, with `visibleConditionNotes` | Production few-shot exemplars injected into `suggest_condition` (ADR-019); `smoke:grading` leave-one-out eval |
+| `exemplars` | 200 | Downloaded TCGrader photos, weighted by availability across tiers, resized to ≤1024px | Few-shot VL exemplar pool for M08/M09 |
 
-Distribution is **weighted by availability with a floor**: every tier gets at least 25 exemplars (so condition recognition has enough references for the rare tiers), and the remainder is split proportional to availability, so the abundant tiers (NM/LP) still dominate — matching what the agent will see in production.
+The production loader (`apps/agent/src/grading-exemplars.ts`) and `smoke:grading` select only `origin === "grading"` cards, so the 10 hand-verified samples remain the injected exemplars — the other 214 cards do not change production behavior.
 
 ## Source
 
-- Site: https://www.tcgrader.com (AI card-grading service).
-- Method: bulk-scanned the 71 TCGrader graded-Pokémon sitemaps (~70k card pages), sampled 5000 pages, extracted each card's TCGrader numeric grade and front-of-card S3 image URL, then selected 200 by the distribution above. Each image was downloaded and resized to ≤1024px.
-- Per-card provenance (grade, card name, source front URL, source page URL) is in [`manifest.json`](./manifest.json).
+- `card-search`: physical cards owned by the project (Japanese, Scarlet & Violet era).
+- `grading` + `exemplars`: https://www.tcgrader.com (AI card-grading service). Bulk-scanned sitemaps, extracted each card's TCGrader numeric grade and front-of-card S3 image URL, downloaded and (for `exemplars`) resized to ≤1024px.
+- Per-card provenance (origin, old filename, grade, card name, source URLs) is in [`manifest.json`](./manifest.json). The `renameMap` in `gold.json` / `condition-gold.json` traces the 14 `card-search` cards back to their original `IMG_44xx` capture names.
 
 ## Evidence boundary
 
-TCGrader grades reflect the **whole card** (front + back + corners). A single front photo may not show all wear that determined the grade (e.g. back whitening, corner dings). The condition label here is **bucketed from the TCGrader numeric grade**, not from re-grading the front photo. Treat these as condition *exemplars* (visual references), not as hard gold labels. Verify in hand before using any single card as a gold label for automated tests.
+TCGrader grades reflect the **whole card** (front + back + corners). A single front photo may not show all wear that determined the grade. Condition labels for `grading`/`exemplars` cards are **bucketed from the TCGrader numeric grade**; `card-search` labels are product-owner gold. Treat `grading`/`exemplars` as condition *exemplars* (visual references), not as hard gold labels. Verify in hand before using any single card as a gold label for automated tests.
 
 ## License / privacy
 
-Photos are © TCGrader / their respective owners, used here as **internal development exemplar assets only**. Do not redistribute or ship in production user-facing bundles. The binaries are committed to this repo for reproducibility of agent evals; if that becomes a concern, move them to an external object store and keep only `manifest.json` + `README.md` in the repo.
+`card-search` photos are of physical cards owned by the project. `grading` + `exemplars` photos are © TCGrader / their respective owners, used here as **internal development exemplar assets only**. Do not redistribute or ship in production user-facing bundles.
 
 ## Intended use
 
 | Flow | How |
 | --- | --- |
-| Few-shot exemplars (M08/M09) | Sample N exemplars per tier from this pack and include them in the VL prompt context per ADR-019 |
-| Opt-in eval | Use as a larger condition pool alongside [`../grading/`](../grading/README.md) for `smoke:m09` and manual checks |
-| Not for default CI | Do not load these 200 binaries in PR Vitest/Playwright by default |
+| Few-shot exemplars (M09) | `grading-exemplars.ts` injects one labeled `origin=grading` photo per grade into the VL prompt (ADR-019) |
+| Opt-in eval M08 | `npm run smoke:m08` — Vision smoke against `gold.json` (14 `card-search` cards) |
+| Opt-in eval M09 | `npm run smoke:m09` — Condition smoke against `condition-gold.json` (14 `card-search` cards) |
+| Opt-in eval grading | `npm run smoke:grading` — leave-one-out on the 10 `origin=grading` cards |
+| Not for default CI | Do not load these binaries in PR Vitest/Playwright by default |
 
 ## Related
 
-- [`manifest.json`](./manifest.json) — per-card metadata
-- [`../card-search/`](../card-search/README.md) — 14 physical-card pack (M08 gold)
-- [`../grading/`](../grading/README.md) — 10 hand-verified condition samples
+- [`manifest.json`](./manifest.json) — per-card metadata (origin, grade, source)
+- [`../gold.json`](../gold.json) — M08 identity gold (14 `card-search` cards)
+- [`../condition-gold.json`](../condition-gold.json) — M09 condition gold (14 `card-search` cards)
 - [`../../specs/adr/ADR-019-few-shot-visual-exemplars-condition-grading.md`](../../specs/adr/ADR-019-few-shot-visual-exemplars-condition-grading.md)
 - [`../../specs/knowledge/testing/test-cards-pack.md`](../../specs/knowledge/testing/test-cards-pack.md)

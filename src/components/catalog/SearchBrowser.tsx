@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { useMemo, useState } from "react";
 import {
   DEFAULT_FILTERS,
@@ -11,6 +12,7 @@ import {
 import type { CardListItemDto } from "@/lib/tcgdex/types";
 import { CardGrid } from "./CardGrid";
 import { FilterChips } from "./FilterChips";
+import { ImageSearchUpload } from "./ImageSearchUpload";
 
 type ListResult = {
   items: CardListItemDto[];
@@ -41,10 +43,12 @@ type Props = {
 
 export function SearchBrowser({ initialQuery, initialFilters }: Props) {
   const t = useTranslations();
+  const router = useRouter();
   const [filters, setFilters] = useState<CatalogFilters>({
     ...DEFAULT_FILTERS,
     ...initialFilters,
   });
+  const [qInput, setQInput] = useState(initialQuery);
   const [q, setQ] = useState(initialQuery);
 
   const query = useInfiniteQuery({
@@ -60,22 +64,23 @@ export function SearchBrowser({ initialQuery, initialFilters }: Props) {
     [query.data],
   );
 
+  const textSearchActive = q.trim().length > 0;
+
   return (
     <section>
       <h1 data-testid="search-title">{t("search.title")}</h1>
       <form
         className="search-row"
-        style={{ justifyContent: "flex-start" }}
         onSubmit={(e) => {
           e.preventDefault();
-          const next = new FormData(e.currentTarget).get("q");
-          if (typeof next === "string") setQ(next.trim());
+          setQ(qInput.trim());
         }}
       >
         <input
           name="q"
           type="search"
-          defaultValue={initialQuery}
+          value={qInput}
+          onChange={(e) => setQInput(e.target.value)}
           placeholder={t("search.placeholder")}
           aria-label={t("search.queryLabel")}
           data-testid="search-input"
@@ -83,6 +88,27 @@ export function SearchBrowser({ initialQuery, initialFilters }: Props) {
         <button type="submit" className="btn btn-primary" data-testid="search-submit">
           {t("search.submit")}
         </button>
+        <ImageSearchUpload
+          textSearchActive={textSearchActive}
+          onRecognizeStart={() => {
+            setQInput("");
+            setQ("");
+            setFilters({ ...DEFAULT_FILTERS });
+            router.replace("/search");
+          }}
+          onRecognized={({ query: nextQ, filters: nextFilters }) => {
+            const next = { ...DEFAULT_FILTERS, ...nextFilters };
+            setQInput(nextQ);
+            setFilters(next);
+            setQ(nextQ.trim());
+          }}
+          onDismissed={() => {
+            setQInput("");
+            setQ("");
+            setFilters({ ...DEFAULT_FILTERS });
+            router.replace("/search");
+          }}
+        />
       </form>
       <FilterChips value={filters} onChange={setFilters} />
 

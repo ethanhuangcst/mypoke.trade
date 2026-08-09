@@ -21,7 +21,7 @@
 | **M05** | 卡片翻译 | **真实** Agent `translate` | **Done** |
 | **M06** | 估价+RAG | **真实** valuate + RAG retrieve | **Done** |
 | **M07** | 有过生命周期 | 有过状态机与角标 | **Done** |
-| **M08** | 以图搜卡 | **真实** `image_search` | ToDo |
+| **M08** | 以图搜卡 | **真实** `image_search` | Done |
 | **M09** | 建议品相 | 自定义图 + **真实** C4/C5 有图 | ToDo |
 | **M10** | 增智与体验 | prefetch、估值合计、系列/重置/DQ·PERF | ToDo |
 | **M11** | AI 市价补全（未来） | TCGdex 无挂牌 → **真实** `estimate_listing` + AI 标注 | Future |
@@ -46,8 +46,8 @@
 | 8 | WebApp | ACCT | APP-ACCT-003 | 通过邮箱重置密码 | [AC](./app/app-ac.md) | M10 | ToDo |
 | 9 | WebApp | CAT | APP-CAT-001 | 官方全集网格、筛选芯片（`printLang`=`en`/`zh-tw`/`ja`/`all`）、分段加载、官方图与 USD | [`app/app-ac.md`](./app/app-ac.md) | M01 | Done |
 | 10 | WebApp | CAT | APP-CAT-002 | 登录用户布尔角标：已有 / 有过 / 想要（不显示 ×N） | [AC](./app/app-ac.md) | M07 | Done |
-| 11 | WebApp | SRCH | APP-SRCH-001 | 文字搜索 + 筛选芯片；`printLang`=`en`/`zh-tw`/`ja`/`all`（未登录可用） | [AC](./app/app-ac.md) | M01 | Done |
-| 12 | WebApp | SRCH | APP-SRCH-002 | 以图搜卡：上传 → Agent `image_search`（C1、C2）→ 候选网格、消歧、失败空态 | [AC](./app/app-ac.md) | M08 | ToDo |
+| 11 | WebApp | SRCH | APP-SRCH-001 | 文字搜索 + 筛选；空格/`+` 组合多条件；placeholder 按 locale 示例 | [AC](./app/app-ac.md) | M01 / M08 | Done |
+| 12 | WebApp | SRCH | APP-SRCH-002 | 以图搜卡：识别中图鉴扫描；自动搜；再上传清空；× 清空全部条件 | [AC](./app/app-ac.md) · 原型 `18` · ADR-013…016 | M08 | Done |
 | 13 | WebApp | SET | APP-SET-001 | 系列总览：系列内网格、稀有度/印刷语言筛选、分段加载 | [AC](./app/app-ac.md) | M10 | ToDo |
 | 14 | WebApp | PRNT | APP-PRNT-001 | 官方卡片：官方图、描述+信息、价格摘要与来源时间、可关闭（无免责声明条） | [AC](./app/app-ac.md) | M01 | Done |
 | 15 | WebApp | PRNT | APP-PRNT-002 | 官方卡片操作入口：已有 / 有过 / 想要（与我的卡片分离） | [AC](./app/app-ac.md) | M02 | Done |
@@ -70,7 +70,7 @@
 | 28a | WebApp | PRICE | APP-PRICE-001 | TCGdex 无 USD 挂牌时异步 AI 市价补全；UI 标明 AI 提供；失败保持占位 | [AC](./app/app-ac.md) | M11 | ToDo |
 | 29 | WebApp | DQ | APP-DQ-001 | 价格/图鉴展示来源时间；缺数据占位；USD 默认；非官方免责文案；区分 tcgdex/ai 来源 | [AC](./app/app-ac.md) | M10 | ToDo |
 | 30 | WebApp | PERF | APP-PERF-001 | 列表分段加载；价格刷新时先展示已存收藏；遵守时延目标展示 | [AC](./app/app-ac.md) | M10 | ToDo |
-| 30a | Agent | VISION | AGT-VISION-001 | C1：LLM 从卡片照片读取可检索线索（名/号/系列等） | [AC](./agent/agent-ac.md) | M08 | ToDo |
+| 30a | Agent | VISION | AGT-VISION-001 | C1：LLM 从卡片照片读取可检索线索（名/号/系列等） | [AC](./agent/agent-ac.md) | M08 | Done |
 | 31 | Agent | VAL | AGT-VAL-001 | C5：无自定义图 — 用户品相 + TCGdex + **真实 RAG** → 结构化估值 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 32 | Agent | VAL | AGT-VAL-002 | C5：有自定义图 — 用户最终品相 + 照片 + TCGdex + RAG → 估值 | [AC](./agent/agent-ac.md) | M09 | ToDo |
 | 32a | Agent | COND | AGT-COND-001 | C4：分析自定义照片，映射五档品相枚举，返回建议稳定码供 UI 预填 | [AC](./agent/agent-ac.md) | M09 | ToDo |
@@ -82,6 +82,7 @@
 | 36 | Agent | RAG | AGT-RAG-001 | C3：调用 Poke-RAG 检索片段并纳入估价 / 市价估算语境 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 37 | Agent | PRMPT | AGT-PRMPT-001 | 智能体提示词独立文件并纳入版本控制 | [AC](./agent/agent-ac.md) | M05 | Done |
 | 37a | Agent | TR | AGT-TR-001 | C6：卡片相关文本在 en / zh-CN / ja 间互译 | [AC](./agent/agent-ac.md) | M05 | Done |
+| 37b | Agent | QUAL | AGT-QUAL-001 | **非功能**：以图样例离线训练作业（train-by-exemplars）— 标注/切分/A/B/写 `selected-exemplars.json`；生产仅加载固定集；闸门见 `smoke:m08`/`m09` | [AC](./agent/agent-ac.md) | M09 | Done |
 | 38 | RAG | CORP | RAG-CORP-001 | 版本化知识语料（品相标准、估价注意、免责等） | [AC](./rag/rag-ac.md) | M06 | Done |
 | 39 | RAG | IDX | RAG-IDX-001 | 语料切块、嵌入与索引构建/更新流水线 | [AC](./rag/rag-ac.md) | M06 | Done |
 | 40 | RAG | RET | RAG-RET-001 | 按查询检索 top-k 片段并返回可追溯 source_id | [AC](./rag/rag-ac.md) | M06 | Done |
@@ -196,7 +197,7 @@
 #### APP-SRCH-001 — 文字搜索
 
 **As a** 访客或收藏者  
-**I want to** 按卡名、系列代码或卡号搜索并看到匹配印刷版，且能用与全集相同的三枚筛选芯片缩小结果（含印刷语言：英文 / 繁体中文 / 日语 / 全部）  
+**I want to** 按卡名、系列代码或卡号搜索（可用空格或 + 组合多条件），且能用与全集相同的三枚筛选芯片缩小结果（含印刷语言：英文 / 繁体中文 / 日语 / 全部）  
 **So that** 我能用中文或日文名找到对应市场印刷，或用英文池别名找到英文印刷  
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)  
@@ -205,11 +206,12 @@
 #### APP-SRCH-002 — 以图搜卡
 
 **As a** 访客或收藏者  
-**I want to** 上传卡片照片，经智能体读卡并在 TCGdex 中匹配，获得候选并在多版本中选择正确印刷版  
+**I want to** 上传卡片照片，看到 AI 识别内容（含印刷语言），回填「卡名 卡号」并带上系列/稀有度/印刷语言筛选后**自动文字搜**；关闭识别条时清空全部搜索条件  
 **So that** 我不记得编号时也能找到卡  
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)  
-依赖：AGT-VISION-001 · AGT-MCP-001
+依赖：AGT-VISION-001 · AGT-MCP-001  
+决策：[`ADR-013`](./adr/ADR-013-image-recognize-auto-search-clear.md) · [`ADR-014`](./adr/ADR-014-image-recognize-reupload-clears-search.md)
 
 ---
 
@@ -570,6 +572,30 @@ MVP：M11
 
 ---
 
+### 模块 QUAL（质量 / 非功能）
+
+#### AGT-QUAL-001 — 以图样例离线训练与质量闸门（train-by-exemplars）
+
+**类型：** 非功能需求（Agent VL 准确率运维；**无**用户可见 UI）
+
+**As a** Agent 维护者  
+**I want to** 通过离线背景作业，用 `test-cards/exemplars/` 真图池标注金标、分层切分、对候选 few-shot 样例集做 A/B，并只在闸门通过时写出版本化 `selected-exemplars.json`  
+**So that** 生产推理可注入经测量的固定样例集以校准 C1/C4，而不在用户请求路径上训练、不暴露训练 UI、也不用过拟合的评测冒充泛化  
+
+**约束：**
+- 作业离线（`npm run label:clue-gold` · `split:exemplars` · `train:exemplars`）；生产仅读配置
+- `image_search` 闸门：14 `origin=card-search`（`smoke:m08`）；`suggest_condition` 闸门：50 held-out 10/档（`smoke:m09`）
+- 仅允许改样例选择（及可选 prompt/rubric）；禁止按卡硬编码、禁止写模型权重
+- 配置缺失 → 无示例基线降级；TCGrader 资产不进生产用户包
+
+验收条件：[`agent/agent-ac.md`](./agent/agent-ac.md)  
+计划：[`agent/train-by-exemplars.md`](./agent/train-by-exemplars.md)  
+决策：ADR-019 · ADR-023  
+协作：AGT-VISION-001 · AGT-COND-001 · AGT-COND-002（运行时注入）  
+MVP：**M09** · 状态：**Done**（2026-08-10 产品确认完工）
+
+---
+
 ## 第四部分：用户故事清单 — RAG
 
 ### 模块 CORP（语料）
@@ -639,6 +665,7 @@ MVP：M11
 | MCP | 第三方目录/价格工具（Agent 侧） |
 | RAG | Agent 对 RAG 的调用 / RAG 组件模块前缀 |
 | PRMPT | Agent 提示词 |
+| QUAL | Agent 质量 / 非功能（离线评测与样例校准） |
 | CORP | RAG 语料 |
 | IDX | RAG 索引 |
 | RET | RAG 检索 |

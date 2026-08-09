@@ -19,6 +19,7 @@ export const createOwnedCopySchema = z.object({
   tcgdexCardId: z.string().trim().min(1).max(128),
   status: z.literal("owned"),
   conditionCode: conditionCodeSchema,
+  customImageUrl: z.string().trim().min(1).max(2048).nullable().optional(),
   valuation: ownedValuationSchema.optional(),
 });
 
@@ -55,9 +56,12 @@ export const leaveReasonBodySchema = z.object({
 export const patchCopySchema = z.union([
   z.object({
     conditionCode: conditionCodeSchema,
+    customImageUrl: z.string().trim().min(1).max(2048).nullable().optional(),
+    valuation: ownedValuationSchema.optional(),
   }),
   leaveReasonBodySchema,
 ]);
+
 
 export const listCopiesQuerySchema = z.object({
   status: z.enum(["owned", "wanted", "previously_owned"]).default("owned"),

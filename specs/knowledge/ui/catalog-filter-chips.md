@@ -18,6 +18,8 @@
 | 交互 | 点芯片 → popover 选值 → 更新 `.chip-dim` / `.chip-val` + 缩小网格 |
 | 视觉（2026-08-09） | **方案 C**：分隔线「筛选条件」；三枚同行等宽；芯片内 **`维度：值` 同行横排** |
 | 拉丁文疏朗 | 英文冒号两侧加 `margin-inline`；字重 700；条带略宽；维度短标签 `Print`（选项仍用全称） |
+| 搜索行（相关） | 文案「图片找卡」；搜索框+搜索+图片找卡同行，宽与卡牌网格左右对齐（见 ui-guideline §3.1） |
+| 图片找卡识别条 | 原型 `18`：成功后自动搜；「卡名 卡号」+ 系列/稀有度/印刷语言跟识别；× 清空全部条件（[ADR-013](../../adr/ADR-013-image-recognize-auto-search-clear.md)）；再上传识别中亦清空（[ADR-014](../../adr/ADR-014-image-recognize-reupload-clears-search.md)） |
 | 与排序 | 独立；搜索默认按名排序（含繁中时用 zh-Hant collator） |
 | 选项文案 | **稀有度**用 `filter.rarity*`（筛选值仍为 TCGdex 英文）；**系列名**随 UI locale 从 TCGdex 对应语言池取（`zh-CN`→`zh-tw` 名称） |
 

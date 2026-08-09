@@ -12,6 +12,7 @@ import {
 import type { CardListItemDto } from "@/lib/tcgdex/types";
 import { CardGrid } from "./CardGrid";
 import { FilterChips } from "./FilterChips";
+import { ImageSearchUpload } from "./ImageSearchUpload";
 
 type ListResult = {
   items: CardListItemDto[];
@@ -96,17 +97,30 @@ export function CatalogBrowser({ initialFilters }: Props) {
           >
             {t("search.submit")}
           </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            disabled
-            aria-disabled="true"
-            title={t("search.uploadDisabled")}
-            aria-label={t("search.uploadDisabled")}
-            data-testid="upload-search-disabled"
-          >
-            {t("search.uploadFind")}
-          </button>
+          <ImageSearchUpload
+            restoreSession={false}
+            onRecognizeStart={() => {
+              setQ("");
+              setFilters({ ...DEFAULT_FILTERS });
+            }}
+            onRecognized={({ query: nextQ, filters: nextFilters }) => {
+              const nextFiltersMerged: CatalogFilters = {
+                ...DEFAULT_FILTERS,
+                ...nextFilters,
+              };
+              setQ(nextQ);
+              setFilters(nextFiltersMerged);
+              if (!nextQ.trim()) return;
+              const sp = filtersToSearchParams(nextFiltersMerged, {
+                q: nextQ.trim(),
+              });
+              router.push(`/search?${sp.toString()}`);
+            }}
+            onDismissed={() => {
+              setQ("");
+              setFilters({ ...DEFAULT_FILTERS });
+            }}
+          />
         </form>
         <FilterChips value={filters} onChange={setFilters} />
       </div>

@@ -24,6 +24,7 @@ Agent AC 验证 **独立 Agent 服务**（HTTP Task API + harness + 工具）的
 | AGT-LIST-002 | 合规 | C7：AI 市价标记；有挂牌则拒绝覆盖 |
 | AGT-TR-001 | C6 | `translate` · `finish_translation` |
 | AGT-PRMPT-001 | 提示词 | Git `src/prompts/` · 加载 `src/agent/prompts.ts` |
+| AGT-QUAL-001 | **非功能** · 样例离线训练 | `train:exemplars` · `selected-exemplars.json` · Live smokes |
 
 ---
 
@@ -54,6 +55,8 @@ Scenario: Extract searchable clues from card photo
   When the agent runs read_card_from_image on a resized server-side image reference
   Then the result includes structured clues such as name and/or collector number and/or set hint
   And a confidence or rawText field is present for downstream search
+  And when UI locale is zh-CN or ja, translated display fields are included for the recognize panel
+    (e.g. nameTranslated and optional ability/attack bilingual pairs — original print language + UI locale)
 
 Scenario: Unreadable photo returns vision failure
   Given a blank or non-card image
@@ -61,6 +64,8 @@ Scenario: Unreadable photo returns vision failure
   Then the agent returns VISION_FAILED or an empty clue set mapped to NO_MATCH
   And no fabricated card identity is returned
 ```
+
+**HTTP 错误约定（2026-08-09）：** 未知路由 / 404 使用 `error_code: LLM_FAILED`（或非 `NO_MATCH`）与 `message_key: error.agent.unavailable`，**禁止**再用 `error.invalid_request`（避免 WebApp 显示「请求无效」误导为客户端坏请求）。
 
 ---
 
@@ -308,23 +313,74 @@ Scenario: System prompt enforces finish tools and source separation
 
 ---
 
+## AGT-QUAL-001 — 以图样例离线训练与质量闸门（非功能）
+
+**类型：** 非功能需求（质量 / 运维）  
+**计划：** [`train-by-exemplars.md`](./train-by-exemplars.md)  
+**决策：** [ADR-019](../adr/ADR-019-few-shot-visual-exemplars-condition-grading.md) · [ADR-023](../adr/ADR-023-few-shot-visual-exemplars-image-search.md)  
+**排期：** [`mvp-plan.md`](../mvp-plan.md) **M09**
+
+```gherkin
+Scenario: Training is offline and never user-triggered
+  Given a collector uploads a card photo for image_search or suggest_condition
+  When the Agent request completes
+  Then no training job runs in the request path
+  And no training UI or toggle is exposed
+  And the Agent does not write model weights or per-request exemplar search results
+
+Scenario: Background job writes a versioned exemplar config
+  Given test-cards/exemplars has origin=exemplars photos and a stratified exemplars-split.json
+  And exemplars-clue-gold.json covers the image_search clue gold for that pool
+  When a maintainer runs npm run train:exemplars with live VL credentials
+  Then the job evaluates candidate exemplar sets against the identity gate (14 origin=card-search) and the condition gate (50 held-out, 10 per tier)
+  And it writes test-cards/exemplars/selected-exemplars.json with image_search.files and suggest_condition.perGrade
+  And it publishes a measurable delta vs the no-exemplar baseline under specs/knowledge/testing/
+
+Scenario: Production loaders inject only the selected fixed set
+  Given selected-exemplars.json lists files for image_search and/or suggest_condition
+  When runImageSearch or runSuggestCondition runs
+  Then grading-exemplars.ts and image-search-exemplars.ts load only those files (respecting exclude_exemplar_file for leave-one-out)
+  And if the config is absent or a section is empty the handler degrades to the text rubric / single-image baseline without throwing
+
+Scenario: Gates stay honest (no eval leakage)
+  Given the 50 held-out files from exemplars-split.json
+  When smoke:m09 runs as the suggest_condition generalization gate
+  Then those held-out files are never used as few-shot exemplars
+  And smoke:m08 uses the 14 origin=card-search cards as the image_search identity gate only
+  And smoke:exemplars leave-one-out on the 150 tuning pool is a tuning signal and not the ship gate
+
+Scenario: Ship bar for default exemplar injection
+  Given a candidate selected-exemplars.json from train:exemplars
+  When Live smokes smoke:m08 and smoke:m09 are measured
+  Then each gate hit rate is at least 70 percent (neighbor tolerance allowed for condition)
+  And P95 stays within the agreed budget for that smoke
+  And the job only promotes a set that beats the no-exemplar baseline with a measured lift
+  And if the bar is not met the config notes keep the set behind env flag or empty sections (baseline)
+```
+
+**Scripts：** `npm run label:clue-gold` · `split:exemplars` · `train:exemplars` · `smoke:m08` · `smoke:m09` · `smoke:exemplars` · `smoke:grading`  
+**测试策略：** [`test-strategy.md`](../test-strategy.md) §7.6
+
+---
+
 ## Task: image_search（端到端）
 
 ```gherkin
-Scenario: Photo to candidate printings
-  Given a photo of Base Set Charizard
+Scenario: Photo to candidates and bilingual clues
+  Given a photo of a readable Pokémon TCG card
   When orchestrator runs task image_search
-  Then candidates include tcgdex ids with names and images
-  And clues from C1 are included for UI debugging if needed
-  And the agent does not auto-select a single printing for the user
+  Then candidates may include tcgdex ids with names and images (for smoke / ranking)
+  And clues from C1 include print-language originals plus UI-locale translations for the WebApp recognize panel
+  And the agent does not auto-select a single printing as the final user choice
 
 Scenario: No match after search
   Given read_card_from_image returns weak clues
   And tcgdex_search_cards returns empty
   Then the agent returns NO_MATCH or empty candidates with retryable false
+  And clues are still returned when available so the UI can prefill text search
 ```
 
-**WebApp：** APP-SRCH-002
+**WebApp：** APP-SRCH-002（主路径：识别条 + 回填文字搜；见原型 `18`）
 
 ---
 
@@ -350,5 +406,7 @@ Scenario: No match after search
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-10 | **AGT-QUAL-001 Done**：train-by-exemplars 产品确认完工 |
+| 2026-08-10 | 新增 **AGT-QUAL-001**（非功能）：train-by-exemplars 离线作业、`selected-exemplars.json`、诚实闸门与 ship bar |
 | 2026-08-09 | AGT-TR-001：明确 `fields.name` 为纯译文；`印刷原名/译文` 复合展示属 WebApp APP-PRNT-003 |
 | 2026-08-09 | 初版：对齐 agent-design；整合原 AGT-TR-001 acceptance |

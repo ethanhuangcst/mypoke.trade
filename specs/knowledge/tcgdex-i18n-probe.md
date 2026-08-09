@@ -50,7 +50,7 @@
    - `printLang=en`：中文/日文物种名 → 英文别名后再查（`resolve-search-name.ts`）
    - `printLang=zh-tw`：中文名直查；英文/日文 → 繁中别名
    - `printLang=ja`：假名直查；英文/中文 → 日文别名
-   - `printLang=all`：三池分别解析后合并
+   - `printLang=all`：八池（en/fr/it/de/es/pt/zh-tw/ja）分别解析后合并（ADR-020）
 8. 官方卡片信息行「语言」= **印刷语言**（EN / 繁中 / 日），不是 UI locale。
 9. 副本绑定需能区分印刷池（稳定 card ref）；自定义图与品相不受 UI locale 影响。
 

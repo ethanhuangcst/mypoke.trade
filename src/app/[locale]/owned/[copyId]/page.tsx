@@ -31,6 +31,7 @@ export default async function OwnedEditPage({ params }: Props) {
       cardId={copy.tcgdexCardId}
       copyId={copy.id}
       initialCondition={copy.conditionCode ?? undefined}
+      initialCustomImageUrl={copy.customImageUrl}
     />
   );
 }

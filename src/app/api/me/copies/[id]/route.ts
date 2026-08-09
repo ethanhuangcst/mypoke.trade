@@ -42,7 +42,10 @@ export async function PATCH(request: Request, { params }: Params) {
     const body = patchCopySchema.parse(await request.json());
     const copy =
       "conditionCode" in body
-        ? await updateOwnedCopy(user.id, id, body.conditionCode)
+        ? await updateOwnedCopy(user.id, id, body.conditionCode, {
+            customImageUrl: body.customImageUrl,
+            valuation: body.valuation,
+          })
         : await updatePreviousLeaveReason(
             user.id,
             id,

@@ -16,10 +16,10 @@ Updated: 2026-08-09
 
 | ID | 能力 | 实现要点 | 故事 |
 | --- | --- | --- | --- |
-| C1 | 读卡（视觉抽取） | 多模态 LLM 从照片读出可检索线索 | AGT-VISION-001 |
+| C1 | 读卡（视觉抽取） | 多模态 LLM 从照片读出可检索线索 | AGT-VISION-001 · 非功能校准 AGT-QUAL-001 |
 | C2 | 目录定位 | TCGdex MCP：匹配印刷版 / 图鉴 / USD 市价 | AGT-MCP-001 |
 | C3 | 知识检索 | Poke-RAG top-k 片段 | AGT-RAG-001 |
-| C4 | 品相识别 | 多模态 LLM → 五档稳定码（建议） | AGT-COND-001 |
+| C4 | 品相识别 | 多模态 LLM → 五档稳定码（建议） | AGT-COND-001 · 非功能校准 AGT-QUAL-001 |
 | C5 | 副本估价 | LLM + **用户品相** + TCGdex + RAG（可选照片） | AGT-VAL-001/002 |
 | C6 | 翻译 | en ↔ zh-CN ↔ ja | AGT-TR-001 |
 | C7 | 缺挂牌市价估算 | 无 TCGdex USD 挂牌时 LLM + RAG → 参考市价；`price_source=ai`；见 [ai-listing-estimate.md](./ai-listing-estimate.md) | AGT-LIST-001/002 |

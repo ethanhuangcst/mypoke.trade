@@ -11,6 +11,7 @@ export default defineConfig({
       "src/**/*.{test,spec}.{ts,tsx}",
       "apps/agent/**/*.{test,spec}.{ts,tsx}",
       "apps/rag/**/*.{test,spec}.{ts,tsx}",
+      "scripts/**/*.{test,spec}.{ts,tsx}",
     ],
     coverage: {
       provider: "v8",

@@ -329,6 +329,15 @@ Scenario: Catalog tile shows four labeled lines in a four-column grid
     | number | catalog.numberLine with localId or localId/total |
     | price | catalog.price or catalog.priceUnavailable |
   And rarity is not shown on the tile text
+
+Scenario: Grid excludes printings without real art
+  Given TCGdex returns briefs that omit image and whose CDN object 404s
+    (e.g. Unseen Forces Unown Collection exu-! / exu-?)
+  When the visitor opens the official catalog default English grid
+  Then those printings do not appear as tiles
+  And every visible tile has a resolvable official art URL
+  And briefs that omit image but have a live CDN object may still appear
+    (synthesized assets.tcgdex.net URL after existence check — ADR-015 / ADR-022)
 ```
 
 **原型：** `01-catalog.html`, `02-catalog-guest.html`
@@ -389,16 +398,24 @@ Scenario: Search available while signed out
   Given the visitor is not signed in
   When the visitor searches by set code or collector number
   Then results are shown without requiring sign-in
+
+Scenario: Combined keywords with space or plus (AND)
+  Given the visitor is on the search entry
+  When the visitor searches for "ネイティオ 079" or "ネイティオ+079"
+  Then results satisfy both the name token and the collector-number token
+  And the search input placeholder explains that space or + combines conditions
 ```
 
 **说明：**
 
-- **印刷语言**决定 TCGdex 卡池：`en`（默认）· `zh-tw` · `ja` · `all`（三池合并）。见 [`knowledge/ui/print-language-pools.md`](../knowledge/ui/print-language-pools.md)。
+- **印刷语言**决定 TCGdex 卡池：`en`（默认）· `fr` · `it` · `de` · `es` · `pt` · `zh-tw` · `ja` · `all`（全部卡池合并）。见 [`knowledge/ui/print-language-pools.md`](../knowledge/ui/print-language-pools.md) 与 [`adr/ADR-020-expand-print-language-pools.md`](../adr/ADR-020-expand-print-language-pools.md)。
 - 查英文池时：中文/日文物种名经别名表映射为英文（`src/lib/pokemon/resolve-search-name.ts`）。
 - 查繁中池时：中文名直查 `/zh-tw`；英文/日文物种名映射为繁中后再查。
 - 查日语池时：假名直查 `/ja`；英文/中文物种名映射为日文后再查。
+- **组合查询：** 以空格或 `+` 分隔多条件（AND）。卡号形态 token → `localId`；其余 → `name`（可多词拼接）。实现：`src/lib/tcgdex/parse-search-query.ts` + `searchCards`。
 - **不**用 `/zh-cn` 当产品卡池；**不**用换 `{lang}` 代替 UI i18n。
 - 非英文印刷稳定引用：`zh-tw.{tcgdexId}` · `ja.{tcgdexId}`。
+- Placeholder i18n：`search.placeholder` 须含组合规则说明，且**示例卡名随 locale 变化**（zh-CN / ja / en 各用本语言例子）。
 
 **原型：** `03-search.html`
 
@@ -406,23 +423,84 @@ Scenario: Search available while signed out
 
 ## APP-SRCH-002 — 以图搜卡
 
+~~旧：上传后直接展示 Agent 候选印刷版网格消歧。~~（已变更 · 2026-08-09）
+
+**现行：** 上传 → **AI 识别条**（卡名仅印刷原文；标签「印刷语言」；技能/招式可译文）→ **回填「卡名 卡号」并自动文字搜**；系列 / 稀有度 / 印刷语言筛选跟识别；识别条保留；圆形 × **关闭并清空**搜索条件与结果。
+
 ```gherkin
-Scenario: Image search shows candidate grid
-  Given the visitor uploaded a card photo on the search screen
-  When image recognition and catalog lookup complete
-  Then a grid of candidate printings is shown
-  And the visitor can open one candidate as the official card
+Scenario: Recognizing state shows dex scan progress (not static text only)
+  Given the visitor uploaded a card photo via「图片找卡」
+  When recognition is in progress
+  Then the loading panel shows the upload preview with a scanning motion cue
+  And an indeterminate progress indicator is visible (data-testid image-search-progress)
+  And the status copy uses i18n search.imageLoading
+  And after about 10s a soft-wait message appears (search.imageStillWorking)
+  And the panel is not a static text-only box without motion (except prefers-reduced-motion)
+
+Scenario: Image recognition fills search and shows dex scan slip
+  Given the visitor uploaded a card photo via「图片找卡」
+  When Agent image_search returns clues (and optional candidates)
+  Then a centered AI recognize panel shows the upload thumbnail and card facts
+  And the print-language field label is i18n「印刷语言」(not「印刷」)
+  And the card name field shows the print-language original only (no translation)
+  And the search box is filled with recognized name and collector number joined by space
+  And set / rarity / print-language filters follow the recognized clues when mappable
+  And a text search runs automatically without requiring another click on「搜索」
+  And the recognize panel remains visible above results
+
+Scenario: Search keeps hits when TCGdex omits image field but CDN has art
+  Given clues identify a printing whose TCGdex brief has no image URL
+  And the TCGdex CDN still serves that printing's art
+  When text search runs (including after image recognize)
+  Then the hit remains in the result grid
+  And the tile may use a synthesized assets.tcgdex.net image URL
+
+Scenario: Search drops hits when neither API nor CDN has art
+  Given a printing has no TCGdex image field and the CDN object 404s
+  When text search or catalog list runs
+  Then that printing does not appear in the result grid
+  And the grid does not show broken-image placeholders for it
+
+Scenario: Set and rarity clues are normalized before filtering
+  Given VL returns setHint SV1S with collector total 063 (or regulation I Mega-era card)
+  Then the set filter is corrected toward M1S when applicable
+  And Japanese rarity letters C/U/R map to Common/Uncommon/Rare
+  And unknown / None / missing rarity does not force rarity=Rare
+
+Scenario: Close recognize panel clears search state
+  Given the AI recognize panel is visible with an active text search
+  When the visitor clicks the panel close control (circle ×)
+  Then the recognize panel is dismissed
+  And the search box is cleared
+  And filters reset to defaults
+  And search results are cleared
+
+Scenario: Re-upload clears prior search while recognizing
+  Given a prior image search has filled the query, filters, and result grid
+  When the visitor uploads another photo via「图片找卡」
+  Then the UI shows the recognizing / loading state
+  And the search box is cleared
+  And filters reset to defaults
+  And prior search results are cleared
+  And only after the new recognition succeeds are query/filters/results applied again
+
+Scenario: Thumbnail opens lightbox
+  Given the recognize panel shows an upload thumbnail
+  When the visitor activates the thumbnail
+  Then a lightbox shows the larger photo
+  And Escape or close dismisses the lightbox without dismissing the recognize panel
 
 Scenario: Image search failure allows text search fallback
-  Given the uploaded photo cannot be matched
+  Given the uploaded photo cannot be read or the Agent is unavailable
   When processing completes
-  Then an empty or error state explains the failure via i18n
-  And the visitor can switch to text search without leaving the app
+  Then an error or empty state explains the failure via i18n
+    (prefer error.agent.image_search_failed / error.agent.unavailable — not error.invalid_request)
+  And the visitor can retry or use text search without leaving the app
 ```
 
 **依赖：** Agent `image_search`（见 [`agent/agent-ac.md`](../agent/agent-ac.md)）
 
-**原型：** `03-search.html` upload box
+**原型：** [`ui-mockup/18-image-search-recognize.html`](../ui-mockup/18-image-search-recognize.html) · 识别中：`?phase=loading`
 
 ---
 
@@ -499,7 +577,7 @@ Scenario: Clicking the card image opens a large preview
 
 **原型：** `05-print-detail.html`, `17-image-lightbox.html`
 
-**Rules：** 同一大图预览行为适用于我的卡片 / 有过的卡片 / 已有编辑（APP-BIND-002、APP-PREV-004）；M01 先交付官方卡片入口。
+**Rules：** 同一大图预览行为适用于我的卡片 / 有过的卡片 / 加入已有与已有编辑（APP-BIND-002、APP-PREV-004、APP-OWN-001）；已有编辑须对**官方图鉴**与**用户上传自定义图**均可触发；M01 先交付官方卡片入口。
 
 ---
 
@@ -621,9 +699,28 @@ Scenario: Owned edit uses stacked panel layout
   Given the collector is in the owned edit surface
   Then the layout shows image and facts above a divider and condition rows below
   And the primary save action is clearly labeled via i18n key
+
+Scenario: Official thumbnail opens lightbox
+  Given the collector is on the owned edit surface showing official art
+  When the collector activates the left card thumbnail
+  Then the shared large image overlay opens with the official art
+  And a close control is visible in the top-right (i18n card.close)
+  When the collector activates close or presses Escape or activates the backdrop
+  Then the lightbox closes
+  And the owned edit surface remains open
+
+Scenario: Custom upload thumbnail opens lightbox
+  Given the collector uploaded a custom card photo on the owned edit surface
+  When the collector activates the left card thumbnail
+  Then the shared large image overlay opens with the custom photo (not official art)
+  And Escape closes the lightbox without dismissing the owned edit surface
+
+Scenario: No image thumbnail is not interactive
+  Given the owned edit surface has neither official art nor a custom photo
+  Then the left photo area is not a lightbox trigger
 ```
 
-**原型：** `06-own-condition.html`, `07-success.html`
+**原型：** `06-own-condition.html`, `07-success.html`, `17-image-lightbox.html`
 
 ---
 
@@ -1002,6 +1099,7 @@ Scenario: Stored collection visible during price refresh
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-09 | APP-SRCH-002：识别中改为图鉴扫描（缩略图 + 黄光带 + 不定进度轨），禁静态文案 |
 | 2026-08-09 | 🔄 需求变更 — APP-PRNT-003：详情卡名 `{印刷原名}/{译文}`（UI 拼名）；四入口；API 仍纯译文；ADR-010；产品确认可用 |
 | 2026-08-09 | 关闭回流：binder/want 可 stash；不再拥有→返回卡片详情→关闭 → 我的卡册 |
 | 2026-08-09 | APP-PREV-001/004：原因行同排；说明始终可见、非 other 禁用；other 必填说明 |

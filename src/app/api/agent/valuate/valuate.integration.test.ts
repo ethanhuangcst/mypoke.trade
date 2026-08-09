@@ -84,4 +84,42 @@ describe("POST /api/agent/valuate", () => {
     const body = (await res.json()) as { message_key: string };
     expect(body.message_key).toBe("error.agent.valuate_failed");
   });
+
+  it("should_forward_image_ref_to_agent_when_provided", async () => {
+    process.env.AGENT_BASE_URL = "http://agent.test";
+    process.env.AGENT_SERVICE_TOKEN = "test-token";
+
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        ok: true,
+        task: "valuate",
+        result: {
+          value_usd: 90,
+          currency: "USD",
+          summary: "Reference estimate with photo",
+          sources: {
+            mcp: { card_id: "base1-4", price_usd: 120 },
+            rag: { source_ids: [], unavailable: true },
+          },
+          disclaimer_key: "agent.disclaimer.valuation",
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const res = await POST(
+      makeRequest({
+        tcgdexCardId: "base1-4",
+        conditionCode: "LP",
+        locale: "zh-CN",
+        imageRef: "data:image/jpeg;base64,AAAA",
+      }) as never,
+    );
+    expect(res.status).toBe(200);
+    const sent = JSON.parse(
+      (fetchMock.mock.calls[0][1] as RequestInit).body as string,
+    ) as { image_ref?: string; condition_code: string };
+    expect(sent.image_ref).toBe("data:image/jpeg;base64,AAAA");
+    expect(sent.condition_code).toBe("LP");
+  });
 });
