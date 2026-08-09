@@ -1,0 +1,81 @@
+{
+  "brand": {
+    "product": "MyPoke.Trade",
+    "hero": "Find cards, collect cards — like flipping your own Pokédex."
+  },
+  "nav": {
+    "catalog": "Official catalog",
+    "binder": "My binder",
+    "want": "Want list",
+    "account": "Account",
+    "main": "Main navigation",
+    "locale": "Interface language"
+  },
+  "header": {
+    "guest": "Guest"
+  },
+  "search": {
+    "placeholder": "Search name, set code, or number",
+    "submit": "Search",
+    "title": "Search results",
+    "queryLabel": "Query",
+    "uploadDisabled": "Photo search comes later",
+    "empty": "No printings match this search.",
+    "relax": "Try a different name or relax filters."
+  },
+  "catalog": {
+    "title": "Official catalog",
+    "filters": "Filters",
+    "loadMore": "Load more",
+    "loading": "Loading cards…",
+    "empty": "No printings match these filters.",
+    "relax": "Try widening set, rarity, or print language.",
+    "error": "Could not load the catalog. Please try again.",
+    "priceUnavailable": "USD —",
+    "price": "USD {amount}",
+    "setLine": "Set: {name}",
+    "numberLine": "No.: {number}"
+  },
+  "filter": {
+    "set": "Set",
+    "rarity": "Rarity",
+    "printLang": "Print language",
+    "all": "All",
+    "printEn": "English",
+    "printZhTw": "Traditional Chinese",
+    "printJa": "Japanese",
+    "chip": "{dimension} · {value}"
+  },
+  "card": {
+    "close": "Close",
+    "viewLargeImage": "View larger image",
+    "lightboxLabel": "Card image",
+    "description": "Description",
+    "info": "Card info",
+    "set": "Set",
+    "number": "Number",
+    "rarity": "Rarity",
+    "printLang": "Language",
+    "printEn": "EN",
+    "printZhTw": "ZH-TW",
+    "printJa": "JA",
+    "market": "Market",
+    "updated": "Updated {time}",
+    "updatedUnknown": "Update time unavailable",
+    "error": "Could not load this card.",
+    "notFound": "Card not found."
+  },
+  "placeholder": {
+    "title": "Sign-in required",
+    "body": "This area needs an account. Sign-in arrives in a later release.",
+    "back": "Back to catalog"
+  },
+  "error": {
+    "generic": "Something went wrong.",
+    "tcgdex_failed": "Card data is temporarily unavailable.",
+    "invalid_request": "Invalid request."
+  },
+  "common": {
+    "retry": "Retry"
+  }
+}

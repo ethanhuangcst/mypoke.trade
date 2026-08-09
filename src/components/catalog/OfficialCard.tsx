@@ -1,0 +1,161 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { useCallback, useEffect, useState } from "react";
+import type { CardDetailDto } from "@/lib/tcgdex/types";
+import { formatUsd } from "@/lib/tcgdex/map";
+import { ImageLightbox } from "./ImageLightbox";
+
+async function fetchCard(id: string): Promise<CardDetailDto> {
+  const res = await fetch(`/api/cards/${encodeURIComponent(id)}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as {
+      message_key?: string;
+    };
+    const err = new Error(body.message_key ?? "card.error") as Error & {
+      messageKey?: string;
+    };
+    err.messageKey = body.message_key;
+    throw err;
+  }
+  return res.json();
+}
+
+type Props = { cardId: string };
+
+export function OfficialCard({ cardId }: Props) {
+  const t = useTranslations();
+  const router = useRouter();
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const closeLightbox = useCallback(() => setLightboxOpen(false), []);
+
+  const query = useQuery({
+    queryKey: ["card", cardId],
+    queryFn: () => fetchCard(cardId),
+  });
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      if (lightboxOpen) return; // ImageLightbox handles Escape first (capture)
+      router.back();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [router, lightboxOpen]);
+
+  if (query.isLoading) {
+    return (
+      <p className="loading-state" data-testid="card-loading">
+        {t("catalog.loading")}
+      </p>
+    );
+  }
+
+  if (query.isError || !query.data) {
+    const key =
+      (query.error as { messageKey?: string } | null)?.messageKey ??
+      "card.error";
+    return (
+      <div className="error-state" data-testid="card-error">
+        <p>{t(key as "card.error")}</p>
+        <button type="button" className="btn btn-secondary" onClick={() => router.back()}>
+          {t("card.close")}
+        </button>
+      </div>
+    );
+  }
+
+  const card = query.data;
+  const price = formatUsd(card.priceUsd);
+
+  return (
+    <article
+      className="card-panel"
+      data-testid="official-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="official-card-title"
+    >
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          data-testid="card-close"
+          onClick={() => router.back()}
+        >
+          {t("card.close")}
+        </button>
+      </div>
+      <div className="card-panel-grid">
+        {card.imageUrl ? (
+          <button
+            type="button"
+            className="card-art card-art--zoomable"
+            data-testid="card-image-trigger"
+            aria-label={t("card.viewLargeImage")}
+            onClick={() => setLightboxOpen(true)}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={card.imageUrl} alt="" />
+          </button>
+        ) : (
+          <div className="card-art" />
+        )}
+        <div>
+          <h1 id="official-card-title">{card.name}</h1>
+          <section aria-label={t("card.description")}>
+            <h2 style={{ fontSize: "1rem", margin: "0 0 0.35rem" }}>
+              {t("card.description")}
+            </h2>
+            <p data-testid="card-description">
+              {card.description ?? "—"}
+            </p>
+          </section>
+          <section aria-label={t("card.info")}>
+            <h2 style={{ fontSize: "1rem", margin: "1rem 0 0.35rem" }}>
+              {t("card.info")}
+            </h2>
+            <dl>
+              <dt>{t("card.set")}</dt>
+              <dd data-testid="card-set">{card.setName ?? "—"}</dd>
+              <dt>{t("card.number")}</dt>
+              <dd data-testid="card-number">{card.localId}</dd>
+              <dt>{t("card.rarity")}</dt>
+              <dd>{card.rarity ?? "—"}</dd>
+              <dt>{t("card.printLang")}</dt>
+              <dd>
+                {card.printLanguage === "zh-tw"
+                  ? t("card.printZhTw")
+                  : card.printLanguage === "ja"
+                    ? t("card.printJa")
+                    : t("card.printEn")}
+              </dd>
+              <dt>{t("card.market")}</dt>
+              <dd data-testid="card-price">
+                {price ? t("catalog.price", { amount: price }) : t("catalog.priceUnavailable")}
+              </dd>
+            </dl>
+            <p data-testid="card-updated" style={{ fontSize: "0.85rem", color: "var(--ink-muted)" }}>
+              {card.priceUpdatedAt
+                ? t("card.updated", {
+                    time: new Date(card.priceUpdatedAt).toLocaleString(),
+                  })
+                : t("card.updatedUnknown")}
+            </p>
+          </section>
+        </div>
+      </div>
+      {card.imageUrl ? (
+        <ImageLightbox
+          src={card.imageUrl}
+          alt={card.name}
+          open={lightboxOpen}
+          onClose={closeLightbox}
+        />
+      ) : null}
+    </article>
+  );
+}

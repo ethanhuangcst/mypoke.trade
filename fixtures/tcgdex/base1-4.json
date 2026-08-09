@@ -1,0 +1,26 @@
+{
+  "category": "Pokemon",
+  "id": "base1-4",
+  "illustrator": "Mitsuhiro Arita",
+  "image": "https://assets.tcgdex.net/en/base/base1/4",
+  "localId": "4",
+  "name": "Charizard",
+  "rarity": "Rare",
+  "set": {
+    "cardCount": { "official": 102, "total": 102 },
+    "id": "base1",
+    "name": "Base Set"
+  },
+  "description": "Spits fire that is hot enough to melt boulders. Known to unintentionally cause forest fires.",
+  "variants_detailed": [
+    {
+      "pricing": {
+        "tcgplayer": {
+          "unit": "USD",
+          "updated": "2026-08-08T08:03:01.524Z",
+          "holofoil": { "marketPrice": 818.65 }
+        }
+      }
+    }
+  ]
+}

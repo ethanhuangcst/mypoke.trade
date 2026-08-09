@@ -74,7 +74,7 @@ LOOP:
 
 ## 3. 能力与工具映射
 
-需求能力（C1–C6）映射为 **可调用工具**。工具是原子的；一次 Agent 运行可调用零到多次。
+需求能力（C1–C7）映射为 **可调用工具**。工具是原子的；一次 Agent 运行可调用零到多次。
 
 | 能力 | 工具名（建议） | 类型 | 输入（要点） | 输出（要点） |
 | --- | --- | --- | --- | --- |
@@ -85,11 +85,13 @@ LOOP:
 | C4 | （推理 +）`finish_condition_suggestion` | 结束工具 | — | `condition_code`, `rationale`, `disclaimer_key` |
 | C5 | （推理 +）`finish_valuation` | 结束工具 | — | `value_usd`, `summary`, `sources`（mcp/rag/llm）, `disclaimer_key` |
 | C6 | `finish_translation` | 结束工具（或单次 chat） | 字段 map + locales | 译文字段 map；保留数字/码/URL |
+| C7 | （推理 +）`finish_listing_estimate` | 结束工具 | — | `value_usd`, `currency: "USD"`, `summary`, `sources`（rag/llm；mcp 仅作「确认无挂牌」）, `price_source: "ai"`, `disclaimer_key` |
 | — | `finish_image_search` | 结束工具 | — | `candidates[]`, `clues`（`image_search`） |
 
 说明：
 
-- **C4 / C5 / C6** 的「结束工具」强制模型交付 **可校验 JSON**，避免自由散文充当 API 契约。
+- **C4 / C5 / C6 / C7** 的「结束工具」强制模型交付 **可校验 JSON**，避免自由散文充当 API 契约。
+- **C5 vs C7：** C5（`valuate`）面向**用户副本品相**；C7（`estimate_listing`）面向**印刷版挂牌缺失**。二者不得混用同一结束工具语义。
 - **C1** 可作为显式工具，或由 harness 在 `image_search` / `suggest_condition` 任务开头注入一次 VL 结果（仍算能力 C1，不剥夺模型后续再读图的可能——若模型请求且预算允许）。
 - **不要**再拆「规划子 Agent / 多 Agent 联邦」，除非实测上下文被探索污染。
 
@@ -126,14 +128,28 @@ WebApp 每次 HTTP 调用传入一个 **task**。下列任务与需求「App 调
 | 项 | 内容 |
 | --- | --- |
 | 触发 | 加入已有 / 我的卡片 · 品相已确定（含用户修改后刷新） |
-| 目标 | 非官方参考估值 USD |
+| 目标 | 非官方参考估值 USD（**副本**，含品相） |
 | 必含输入 | `tcgdex_card_id`, **用户最终** `condition_code`；可选自定义图 |
 | 典型工具 | `tcgdex_get_card`, `poke_rag_retrieve`, （可选再看图）、`finish_valuation` |
 | 成功输出 | `{ value_usd, currency: "USD", summary, sources: { mcp, rag, llm }, updated_at?, disclaimer_key }` |
 | 失败 | 可重试一次；副本可无估值保存 |
 | 硬约束 | **不得**在结果中要求 UI 改写用户品相；冲突时以用户品相 + MCP 价锚为准 |
+| 排期 | **M06** / 有图 **M09** |
 
-### 4.4 `translate`
+### 4.4 `estimate_listing`（未来 M11）
+
+| 项 | 内容 |
+| --- | --- |
+| 触发 | Web 确认 TCGdex **无** USD 挂牌后（目录/官方卡片市价位）；异步，不阻塞首屏 |
+| 目标 | 印刷版 **参考市价 USD**，并固定 `price_source: "ai"` |
+| 必含输入 | `tcgdex_card_id`；**不传** `condition_code`（与 `valuate` 区分） |
+| 典型工具 | `tcgdex_get_card`（核对仍无挂牌）、`poke_rag_retrieve`（市价/可比卡语境）、`finish_listing_estimate` |
+| 成功输出 | `{ value_usd, currency: "USD", summary, sources: { rag, llm, mcp_listing: null }, price_source: "ai", disclaimer_key }` |
+| 失败 | 可重试一次；UI 保持「暂无价格」 |
+| 硬约束 | 若 C2 读到非空 USD 挂牌 → **拒绝估算**（错误码如 `LISTING_EXISTS`），由 Web 改用挂牌价；表述不得像市场挂牌/官方价；**不得**用本结果覆盖已有 `priceSource=tcgdex` |
+| 排期 | **M11**（依赖 M06 RAG 基线） |
+
+### 4.5 `translate`
 
 | 项 | 内容 |
 | --- | --- |
@@ -190,6 +206,7 @@ function run_agent(task, input, tools, limits):
 | `src/prompts/task-image-search.md` | `image_search` |
 | `src/prompts/task-suggest-condition.md` | `suggest_condition` |
 | `src/prompts/task-valuate.md` | `valuate` |
+| `src/prompts/task-estimate-listing.md` | `estimate_listing`（M11） |
 | `src/prompts/task-translate.md` | `translate` |
 
 运行时由 `src/agent/prompts.ts` 加载并组装 harness messages；finish payload 由 `src/agent/schemas.ts`（Zod）校验。
@@ -208,8 +225,9 @@ function run_agent(task, input, tools, limits):
 | TCGdex 结构化事实与 USD | **`tcgdex_*`（C2）**；不以 RAG 替代牌价 |
 | 翻译术语习惯 | Task prompt + 少量 glossary；不整本塞入 |
 
-原则：**可用、非强制**。RAG 空结果或超时 → 估价可降级为 MCP 锚 + LLM，并标记 `rag: unavailable`。  
-**MVP 闭环：** 须真实调用 poke-rag；禁止用 stub 检索冒充 C3 已接通（[`mvp-plan.md`](../mvp-plan.md) §0）。运行时真实空/超时降级仍合法。
+原则：**可用、非强制**。RAG 空结果或超时 → 估价（C5）可降级为 MCP 锚 + LLM，并标记 `rag: unavailable`；市价估算（C7）在无挂牌且无 RAG 时可仅 LLM，但须标记 `rag: unavailable` 且仍带 `price_source: "ai"`。  
+**MVP 闭环：** 须真实调用 poke-rag；禁止用 stub 检索冒充 C3 已接通（[`mvp-plan.md`](../mvp-plan.md) §0）。运行时真实空/超时降级仍合法。  
+**C7 补充：** RAG 语料应逐步覆盖「稀有度/年代可比」「无挂牌卡注意事项」等主题；不以 RAG 伪造 TCGdex 挂牌 ID。
 
 ---
 
@@ -219,11 +237,11 @@ function run_agent(task, input, tools, limits):
 
 ```text
 {
-  task: "image_search" | "suggest_condition" | "valuate" | "translate",
+  task: "image_search" | "suggest_condition" | "valuate" | "estimate_listing" | "translate",
   locale: "zh-CN" | "ja" | "en",
   image_ref?: string,          // 对象存储 key 或临时 URL（服务端可访问）
   tcgdex_card_id?: string,
-  condition_code?: string,     // valuate：用户最终品相
+  condition_code?: string,     // valuate：用户最终品相；estimate_listing 禁止传
   fields?: Record<string, string>,  // translate
   copy_id?: string,            // 仅供 Orch 写库；可不注入模型
   corpus_version?: string      // RAG 对齐

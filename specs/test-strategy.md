@@ -11,7 +11,7 @@
 
 ## 0. MVP 功能闭环验收 vs CI（硬性分离）
 
-依据 [`mvp-plan.md`](./mvp-plan.md) §0（**十期** M01–M10）：
+依据 [`mvp-plan.md`](./mvp-plan.md) §0（**M01–M10**；未来 **M11** AI 市价补全同闭环原则）：
 
 | 活动 | stub / fixture / mock | 该期演示路径上的真实依赖 |
 | --- | --- | --- |
@@ -76,7 +76,8 @@
 - 副本状态机（已有多条；有过/想要各 ≤1；到手移除想要）
 - 品相稳定码映射与校验
 - 价格合计（缺估值不计；有过官方价合计）
-- 筛选芯片查询参数拼装（系列 / 稀有度 / 印刷语言）
+- 筛选芯片查询参数拼装（系列 / 稀有度 / 印刷语言 `en`|`zh-tw`|`ja`|`all`）
+- 物种名别名：`resolveSearchNameForLang`（跨 en/zh-tw/ja）；卡引用 `zh-tw.{id}` / `ja.{id}`
 - i18n key 解析与缺 key 回退
 - Zod schema（API 入参）；Agent/RAG **客户端** 错误映射
 - 回流 `returnUrl` 白名单（防开放重定向）
@@ -90,7 +91,7 @@
 **必测：**
 
 - Auth：注册/登录/会话；未登录访问卡册/想要 → 挑战；登录回流
-- Catalog / Search API：分页、筛选、官方卡片 en 字段契约
+- Catalog / Search API：分页、筛选（含 `printLang=zh-tw`/`ja`/`all`）、官方卡片字段契约（en 裸 id / `zh-tw.` / `ja.` 前缀）
 - Collection CRUD：已有 / 有过 / 想要；权限 `user_id` 强制
 - 估值写入：成功落库 / 失败占位可保存
 - BFF **不**把 LLM/MCP/DB 密钥暴露给客户端响应
@@ -137,7 +138,7 @@
 | lint | ESLint | 是 |
 | unit+integration | `vitest run`（含 Agent/RAG fixture 测） | 是 |
 | e2e | Playwright（fixture BFF / MSW 或 test server） | 是 |
-| coverage | 变更关键路径 100%；整体 ≥80%（可测模块） | 是（达标后） |
+| coverage | 变更关键路径 100%；整体 ≥80%（可测模块）；M01 闸门见 `vitest.config.ts` include（catalog libs）+ Playwright 覆盖 UI | 是（达标后） |
 | live-ai（opt-in） | 真实 LLM/MCP/RAG 冒烟 | **否**（默认） |
 
 发布前建议跑一遍 live 冒烟（人工或受控流水线）。
@@ -150,7 +151,7 @@
 
 - [ ] 三流烟花成功 CTA 同构（主「返回卡片详情」）
 - [ ] 页头语言三钮常显；控件 navy+pill chrome
-- [ ] 筛选芯片 `维度 · 当前值`；印刷语言 ≠ UI locale
+- [ ] 筛选芯片 `维度 · 当前值`；印刷语言 ≠ UI locale；繁中「皮卡丘」/ 日语「ピカチュウ」可见对应印刷
 - [ ] 有过路径无 AI 品相/估值
 - [ ] AI 估值 / 译文失败不静默成功、不展示假价
 
@@ -181,6 +182,7 @@ Agent 测试目标是 **契约正确、边界不破、可降级**——不是在
 | `image_search` | stub VL 线索 → stub MCP 候选；无匹配；MCP 挂 | 候选形状；`NO_MATCH` / `MCP_FAILED`；无编造 id |
 | `suggest_condition` | stub VL → `finish_condition_suggestion` | `condition_code` ∈ 五档；失败可空建议 |
 | `valuate` | stub MCP 价 + stub RAG + stub finish | `value_usd`；`sources` 三分；**不**改写用户 `condition_code`；RAG 不可用时 `rag.unavailable` 且仍可成功或明确失败 |
+| `estimate_listing`（M11） | stub「无挂牌」MCP + stub RAG + finish | `price_source=ai`；有挂牌 fixture → `LISTING_EXISTS`；禁止像 marketplace 表述 |
 | `translate` | stub 译文字段 | 数字/卡号/URL 不变；失败回退策略由 Orch 测 |
 
 ### 7.3 Stub / Fixture 约定

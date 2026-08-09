@@ -56,7 +56,7 @@ Agent 输出必须标注信息类型：**MCP 市价** / **RAG 摘录** / **LLM �
 | `condition.standard` | NM/LP/MP/HP/DMG 及 marketplace conditioning 定义 | C4/C5 |
 | `condition.defects` | 白边、centering、print line、水损等对档位的影响 | C4/C5 |
 | `condition.psa-bridge` | Raw 五档 vs PSA/CGC 10 点尺度、最低项定档 | C5 |
-| `condition.regional-ja` | 日本店 S/A/B/C、美品/並品 与 TCGPlayer 五档映射 | C5（`printLang=jp`） |
+| `condition.regional-ja` | 日本店 S/A/B/C、美品/並品 与 TCGPlayer 五档映射 | C5（目录印刷池码为 `ja`；retrieve 上下文可传 `printLang=ja`） |
 | `pricing.semantics` | Market Price、Listed Median、成交 vs 挂牌、按品相分价 | C5 |
 | `pricing.liquidity` | 低成交量、更新滞后、波动率 | C5 置信度 |
 | `variant.rarity` | 稀有度符号、Secret Rare、SV 新稀有度 | 消歧、检索 filter |
@@ -173,6 +173,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | 用户打开 **官方卡片** / Web `GET /api/cards/:tcgdexId` | WebApp **异步 HTTP** 调 RAG `prefetch` | 不阻塞详情；内部 ≤3s | 静默；无缓存 |
 | **估价** `POST .../valuate` | **同步** C3；先查 prefetch 缓存 | 与 Agent 编排共享 ≤20s 目标 | 降级：仅 C2+LLM；标记 `rag_unavailable` |
+| **缺挂牌市价估算** `estimate_listing`（M11） | **同步** C3（Agent 内）；可复用同卡 prefetch 缓存 | 与 Agent ≤20s 目标 | 降级：仅 LLM；标记 `rag_unavailable`；结果仍 `price_source=ai` |
 | 运维 / 重建后 smoke | 同步 | — | 告警 |
 
 **Prefetch 流程**
@@ -196,7 +197,7 @@ query_text =
   card_name + set_name + rarity + finish_hints
   + condition_code (NM|LP|...)
   + print_lang (en|jp)
-  + optional: "valuation" | "condition" | "variant"
+  + optional: "valuation" | "listing_estimate" | "condition" | "variant"
 ```
 
 **混合检索（实现建议）**
@@ -244,7 +245,7 @@ source_url: https://mktg-assets.tcgplayer.com/web/seller/guides/Card-Conditionin
 source_type: official-third-party   # official | marketplace | wiki | self | blog
 locale: en
 topics: [condition.standard, condition.defects]
-print_langs: [en]                   # 适用印刷语言；[any] 表示通用
+print_langs: [en]                   # 适用印刷语言码：en|zh-tw|ja|[any]；与目录 printLang 对齐
 tcgdex_set_tags: []                 # 可选：base1, sv1, … 空=全系列
 ingested_at: 2026-08-09
 corpus_version: 1

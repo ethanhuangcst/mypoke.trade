@@ -1,0 +1,90 @@
+/* Full-size card image viewer — shared by official / owned / previous / want detail panels */
+
+.card-panel-photo {
+  cursor: zoom-in;
+}
+
+.card-panel-photo:focus-visible {
+  outline: 3px solid var(--poke-yellow, #ffcb05);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+.image-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 32, 64, 0.72);
+  backdrop-filter: blur(4px);
+  animation: lightbox-in 0.18s ease both;
+}
+
+.image-lightbox[hidden] {
+  display: none !important;
+}
+
+.image-lightbox__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2px solid var(--poke-navy, #003a70);
+  background: #fff;
+  color: var(--poke-navy, #003a70);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(0, 58, 112, 0.08), 0 6px 16px rgba(0, 58, 112, 0.2);
+}
+
+.image-lightbox__close:hover {
+  background: #fff9e6;
+}
+
+.image-lightbox__close:focus-visible {
+  outline: 3px solid var(--poke-yellow, #ffcb05);
+  outline-offset: 2px;
+}
+
+.image-lightbox__figure {
+  margin: 0;
+  max-width: min(520px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  display: grid;
+  place-items: center;
+}
+
+.image-lightbox__figure img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 48px);
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  background: #fff;
+}
+
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-lightbox {
+    animation: none;
+  }
+}

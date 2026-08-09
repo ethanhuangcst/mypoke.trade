@@ -32,9 +32,10 @@
       defaultValue: "en",
       defaultLabel: "英文版",
       options: [
-        { value: "all", label: "全部" },
         { value: "en", label: "英文版" },
-        { value: "jp", label: "日文版" },
+        { value: "zh-tw", label: "繁体中文版" },
+        { value: "ja", label: "日语版" },
+        { value: "all", label: "全部" },
       ],
     },
   };
@@ -85,8 +86,16 @@
     return Object.keys(state).every(function (key) {
       var value = state[key];
       var cfg = CONFIG[key];
-      if (!cfg || value === cfg.defaultValue) return true;
-      return tile.getAttribute("data-" + key) === value;
+      if (!cfg) return true;
+      // "全部" = no restriction for that dimension
+      if (value === "all") return true;
+      var attr = tile.getAttribute("data-" + key);
+      // Print language default is English pool — hide other printings until用户选全部/对应池
+      if (key === "print") {
+        return (attr || "en") === value;
+      }
+      if (value === cfg.defaultValue) return true;
+      return attr === value;
     });
   }
 

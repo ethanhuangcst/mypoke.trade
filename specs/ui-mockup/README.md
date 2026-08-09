@@ -28,7 +28,9 @@ npx serve specs/ui-mockup
 - 无左侧原型导航、无顶部状态说明条；跳转靠索引与页内链接
 - 正文默认**简体中文**；页头 中 / 日 / EN 只切换选中态，**不改写页面文案**（`locale-demo.js`）
 - 变体入口：`07-success.html?flow=previous`、`07-success.html?flow=want`、`16-previous-detail.html?mode=create`、`06-own-condition.html?demo=upload`
-- **筛选芯片：** 全站统一 `系列 · 全部` / `稀有度 · 全部` / `印刷语言 · 英文版`（`维度 · 当前值`）；点芯片弹出选项（`filter-demo.js`）。`03-search.html` 含可交互筛选与空结果提示。验收见 [`app/app-ac.md`](../app/app-ac.md) · APP-CAT-001。
+- **筛选芯片：** `维度 · 当前值`；印刷语言选项与生产一致：`英文版` / `繁体中文版` / `日语版` / `全部`（`en`/`zh-tw`/`ja`/`all`，见 `filter-demo.js`）。验收见 APP-CAT-001 · APP-SRCH-001；印刷池见 [`knowledge/ui/print-language-pools.md`](../knowledge/ui/print-language-pools.md)。
+- **卡牌瓦片：** 桌面 **4 列** / 窄屏 **2 列**；缩略图下固定四行——**印刷名**（随印刷池）、`系列: …`、`卡号：…`、`USD …`（见 [`ui-guideline.md`](../ui-guideline.md) §4.1、[`knowledge/ui/catalog-card-tile.md`](../knowledge/ui/catalog-card-tile.md)）。
+- **详情大图：** 官方卡片 / 我的卡片 / 有过的卡 / 已有编辑（及想要→官方卡片）点击左侧图打开大图层，右上角「关闭」；静态示意 `17-image-lightbox.html`；交互试用 `?zoom=1`。
 
 ## 屏幕清单与故事映射
 
@@ -38,7 +40,8 @@ npx serve specs/ui-mockup
 | `02-catalog-guest.html` | 官方全集（访客） | APP-NAV-002/003 |
 | `03-search.html` | 搜索「喷火龙」+ 三枚筛选芯片（可点选缩小结果） | APP-SRCH-001/002, APP-CAT-001 |
 | `04-set.html` | 系列总览 | APP-SET-001 |
-| `05-print-detail.html` | 官方卡片 · AI 译无角标/无原文按钮 | APP-PRNT-001/003, AGT-TR-001, APP-I18N-001 |
+| `05-print-detail.html` | 官方卡片 · 点击左侧图放大（`?zoom=1`） | APP-PRNT-001/003, AGT-TR-001, APP-I18N-001 |
+| `17-image-lightbox.html` | 卡片大图预览（右上关闭；四入口共用） | APP-PRNT-001, APP-BIND-002, APP-PREV-004 |
 | `06-own-condition.html` | 加入已有 · 品相编辑；上传成功后 AI 品相甄别提示（`?demo=upload`） | APP-OWN-001/004, AGT-COND-001, APP-COND-001 |
 | `07-success.html` | 烟花成功：已有 / 有过（`?flow=previous`）/ 想要（`?flow=want`）；主 CTA 均为返回卡片详情 | APP-OWN-001, APP-PREV-001, APP-WANT-001 |
 | `08-binder.html` | 我的卡册 · 已拥有 | APP-BIND-001 |

@@ -505,7 +505,7 @@ input:focus-visible {
   border: 3px solid rgba(0, 58, 112, 0.1);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  padding: 12px;
+  padding: 14px;
   text-align: left;
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
@@ -541,12 +541,12 @@ input:focus-visible {
     linear-gradient(205deg, rgba(61, 125, 202, 0.45), rgba(0, 58, 112, 0.85));
   display: grid;
   place-items: center;
-  color: #fff;
+  color: rgba(255, 255, 255, 0.55);
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: 0.85rem;
   text-align: center;
   padding: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   border: 2px solid rgba(255, 255, 255, 0.35);
   position: relative;
   overflow: hidden;
@@ -597,25 +597,61 @@ input:focus-visible {
 .card-name {
   font-weight: 800;
   color: var(--poke-navy);
-  font-size: 1rem;
-  margin: 0 0 2px;
+  font-size: 1.12rem;
+  margin: 0 0 6px;
+  line-height: 1.25;
 }
 
+.card-set,
+.card-number {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin: 0 0 4px;
+  line-height: 1.35;
+}
+
+.card-set a,
+.card-number a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.card-set a:hover,
+.card-number a:hover {
+  color: var(--poke-blue);
+  text-decoration: underline;
+}
+
+/* legacy dense meta (unused on catalog tiles) */
 .card-meta {
-  font-size: 0.8rem;
+  font-family: var(--font-data);
+  font-size: 0.78rem;
+  font-weight: 500;
   color: var(--ink-muted);
   margin: 0 0 6px;
+  line-height: 1.35;
+}
+
+.card-meta .meta-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: var(--ink-muted);
 }
 
 .card-meta a {
-  font-weight: 800;
+  font-weight: 700;
+  font-family: var(--font-data);
 }
 
 .card-price {
   font-family: var(--font-data);
-  font-size: 0.92rem;
+  font-size: 1rem;
+  font-weight: 700;
   color: var(--ink);
-  margin: 0 0 10px;
+  margin: 4px 0 10px;
 }
 
 .card-price .muted {
@@ -1480,7 +1516,8 @@ input:focus-visible {
 
   .card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
+    max-width: none;
   }
 
   .modal-body {

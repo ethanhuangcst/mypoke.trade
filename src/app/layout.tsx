@@ -1,19 +1,6 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { ReactNode } from "react";
 
-export const metadata: Metadata = {
-  title: "MyPoke.Trade",
-  description: "AI-assisted Pokémon TCG collection and trade helper",
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
+/** Root layout required by Next.js; locale layout sets html lang. */
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return children;
 }

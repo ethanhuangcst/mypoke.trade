@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   agentErrorSchema,
-  finishConditionSuggestionSchema,
-  finishImageSearchSchema,
-  finishTranslationSchema,
-  finishValuationSchema,
   parseFinishPayload,
   safeParseFinishPayload,
 } from "./schemas";

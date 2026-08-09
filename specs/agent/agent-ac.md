@@ -20,6 +20,8 @@ Agent AC 验证 **独立 Agent 服务**（HTTP Task API + harness + 工具）的
 | AGT-VAL-001 / 002 | C5 | `valuate` · `finish_valuation` |
 | AGT-VAL-003 | 失败策略 | 全部 task |
 | AGT-VAL-004 | 合规 | C5 |
+| AGT-LIST-001 | C7 | `estimate_listing` · `finish_listing_estimate`（M11） |
+| AGT-LIST-002 | 合规 | C7：AI 市价标记；有挂牌则拒绝覆盖 |
 | AGT-TR-001 | C6 | `translate` · `finish_translation` |
 | AGT-PRMPT-001 | 提示词 | Git `src/prompts/` · 加载 `src/agent/prompts.ts` |
 
@@ -188,6 +190,47 @@ Scenario: Valuation output excludes official claims
 
 ---
 
+## AGT-LIST-001 — 缺挂牌市价估算（C7，M11）
+
+**Task：** `estimate_listing`  
+**排期：** [`mvp-plan.md`](../mvp-plan.md) **M11**
+
+```gherkin
+Scenario: Estimate listing when TCGdex has no USD market price
+  Given tcgdex_get_card returns no usable TCGPlayer USD listing for the card
+  When estimate_listing completes with real poke_rag_retrieve
+  Then finish_listing_estimate includes value_usd in USD
+  And price_source is "ai"
+  And sources include rag and llm contributions (or rag marked unavailable)
+  And condition_code is not required or used
+
+Scenario: Uses RAG context for comparable market knowledge
+  Given estimate_listing runs for a known tcgdex_card_id
+  When poke_rag_retrieve returns snippets
+  Then the finish payload may cite those source_ids in summary or sources
+  And the agent does not invent TCGplayer product IDs as proof of a listing
+```
+
+---
+
+## AGT-LIST-002 — AI 市价合规与挂牌优先（C7，M11）
+
+```gherkin
+Scenario: Refuse to override an existing marketplace listing
+  Given tcgdex_get_card returns a non-null TCGPlayer USD market price
+  When estimate_listing is invoked
+  Then the agent returns a structured error such as LISTING_EXISTS
+  And does not return finish_listing_estimate with an AI price
+
+Scenario: AI listing estimate is labeled non-marketplace
+  Given a successful finish_listing_estimate payload
+  Then price_source is "ai"
+  And disclaimer_key references AI reference market price copy
+  And summary does not claim TCGplayer, Cardmarket, or Pokémon Company official listing
+```
+
+---
+
 ## AGT-TR-001 — 卡片内容互译（C6）
 
 **Task：** `translate`
@@ -237,7 +280,7 @@ Scenario: Task prompts live in version control
   Given the repository contains src/prompts/agent-system.md and task-specific prompt files
   When a maintainer changes valuation or translation behavior
   Then changes occur in those prompt files under Git review
-  And runtime loads prompts via src/agent/prompts.ts by task name image_search|suggest_condition|valuate|translate
+  And runtime loads prompts via src/agent/prompts.ts by task name image_search|suggest_condition|valuate|estimate_listing|translate
 
 Scenario: System prompt enforces finish tools and source separation
   Given any agent task runs

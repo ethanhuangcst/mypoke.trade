@@ -42,6 +42,7 @@
 | APP-BIND-002 | 我的卡片 | M07 | `10` |
 | APP-COND-001 | 品相五档 UI | M03 | `06`, `10` |
 | APP-VAL-001 | 估值 UX | M06 | `15` |
+| APP-PRICE-001 | AI 市价补全（缺挂牌） | M11 | 目录 / `05` |
 | APP-DQ-001 | 数据质量展示 | M10 | `05`, `08` |
 | APP-PERF-001 | 分段加载 | M10 | `01`, `08` |
 
@@ -268,6 +269,16 @@ Scenario: Combined filters intersect
   When the grid refreshes
   Then only items matching both filters are shown
 
+Scenario: Print language offers Traditional Chinese, Japanese, and All
+  Given a visitor opens the print-language chip
+  Then options include English, Traditional Chinese (zh-tw), Japanese (ja), and All
+  When the visitor selects Traditional Chinese
+  Then the chip label uses filter.printZhTw (e.g. "印刷语言 · 繁体中文版")
+  And the grid loads from the TCGdex zh-tw pool
+  When the visitor selects Japanese
+  Then the chip label uses filter.printJa (e.g. "印刷语言 · 日语版")
+  And the grid loads from the TCGdex ja pool
+
 Scenario: No matches shows empty state
   Given filters exclude every item in the current list
   When the grid refreshes
@@ -282,6 +293,17 @@ Scenario: Catalog paginates results
   Then the first page of cards is interactive quickly
   When the visitor requests more results
   Then additional cards append without reloading the entire catalog
+
+Scenario: Catalog tile shows four labeled lines in a four-column grid
+  Given a visitor opens the official catalog on a desktop viewport
+  Then the card grid uses four columns
+  And each card tile shows four text lines below the art:
+    | line | i18n / data |
+    | name | TCGdex print-pool name (en / zh-tw / ja) |
+    | set | catalog.setLine with set name |
+    | number | catalog.numberLine with localId or localId/total |
+    | price | catalog.price or catalog.priceUnavailable |
+  And rarity is not shown on the tile text
 ```
 
 **原型：** `01-catalog.html`, `02-catalog-guest.html`
@@ -318,12 +340,40 @@ Scenario: Search by card name with shared filter chips
   Then matching printings appear in a grid sorted by name A–Z
   And the same three filter chips as the catalog are available above results
   And applying filters reduces the visible count
+  And each result tile uses the same four-line layout as the official catalog
+
+Scenario: Localized species name resolves against English TCGdex pool
+  Given the visitor is on the search entry with print language English
+  When the visitor searches for "皮卡丘"
+  Then matching English-pool printings for "Pikachu" appear
+  And result tile names remain the TCGdex English print names
+
+Scenario: Traditional Chinese print pool search by Chinese name
+  Given the visitor sets print language to Traditional Chinese or All
+  When the visitor searches for "皮卡丘"
+  Then Traditional Chinese (zh-tw) printings with Chinese names and art appear
+  And opening a result loads the zh-tw official card (stable ref zh-tw.{id})
+
+Scenario: Japanese print pool search by Japanese or Chinese name
+  Given the visitor sets print language to Japanese
+  When the visitor searches for "ピカチュウ" or "皮卡丘"
+  Then Japanese (ja) printings with Japanese names and art appear
+  And opening a result loads the ja official card (stable ref ja.{id})
 
 Scenario: Search available while signed out
   Given the visitor is not signed in
   When the visitor searches by set code or collector number
   Then results are shown without requiring sign-in
 ```
+
+**说明：**
+
+- **印刷语言**决定 TCGdex 卡池：`en`（默认）· `zh-tw` · `ja` · `all`（三池合并）。见 [`knowledge/ui/print-language-pools.md`](../knowledge/ui/print-language-pools.md)。
+- 查英文池时：中文/日文物种名经别名表映射为英文（`src/lib/pokemon/resolve-search-name.ts`）。
+- 查繁中池时：中文名直查 `/zh-tw`；英文/日文物种名映射为繁中后再查。
+- 查日语池时：假名直查 `/ja`；英文/中文物种名映射为日文后再查。
+- **不**用 `/zh-cn` 当产品卡池；**不**用换 `{lang}` 代替 UI i18n。
+- 非英文印刷稳定引用：`zh-tw.{tcgdexId}` · `ja.{tcgdexId}`。
 
 **原型：** `03-search.html`
 
@@ -379,13 +429,38 @@ Scenario: Official card shows encyclopedia and market summary
   And price source or last-updated time is visible
   And the surface can be closed via control, Escape, or outside click
 
+Scenario: Traditional Chinese printing opens via stable ref
+  Given a search or catalog result with id "zh-tw.SVC-001"
+  When the visitor opens that official card
+  Then the BFF loads TCGdex /zh-tw/cards/SVC-001
+  And the visible print language is Traditional Chinese (card.printZhTw)
+  And the name and art match the zh-tw printing
+
+Scenario: Japanese printing opens via stable ref
+  Given a search or catalog result with id "ja.SV2D-017"
+  When the visitor opens that official card
+  Then the BFF loads TCGdex /ja/cards/SV2D-017
+  And the visible print language is Japanese (card.printJa)
+  And the name and art match the ja printing
+
 Scenario: Official card always uses official art
   Given a signed-in collector has a custom photo on an owned copy
   When the collector opens the official card for that printing
   Then the image shown is the official TCGdex art, not the owned copy photo
+
+Scenario: Clicking the card image opens a large preview
+  Given the visitor has an official card open with art available
+  When the visitor activates the card image
+  Then a large image overlay is shown
+  And a close control is visible in the top-right (i18n card.close)
+  When the visitor activates the close control or presses Escape or activates the backdrop
+  Then the large image closes
+  And the official card detail remains open
 ```
 
-**原型：** `05-print-detail.html`
+**原型：** `05-print-detail.html`, `17-image-lightbox.html`
+
+**Rules：** 同一大图预览行为适用于我的卡片 / 有过的卡片 / 已有编辑（APP-BIND-002、APP-PREV-004）；M01 先交付官方卡片入口。
 
 ---
 
@@ -541,9 +616,14 @@ Scenario: Previously owned detail matches owned edit shell without valuation
 Scenario: Same page for create view and list view
   Given entry from official card "有过" or from the previously owned list
   Then the same previously owned detail surface is used
+
+Scenario: Clicking the photo opens large preview
+  Given previously owned detail shows a photo
+  When the collector activates the photo
+  Then the shared large image overlay opens with top-right close
 ```
 
-**原型：** `16-previous-detail.html`, `10-copy-detail.html` (layout reference)
+**原型：** `16-previous-detail.html`, `17-image-lightbox.html`
 
 ---
 
@@ -685,9 +765,14 @@ Scenario: Remove from my binder
   Given the collector is on my card
   When the collector confirms remove from my binder
   Then the owned copy is deleted
+
+Scenario: Clicking the copy photo opens large preview
+  Given my card shows a photo
+  When the collector activates the photo
+  Then the shared large image overlay opens with top-right close
 ```
 
-**原型：** `10-copy-detail.html`
+**原型：** `10-copy-detail.html`, `17-image-lightbox.html`
 
 ---
 
@@ -727,6 +812,33 @@ Scenario: Explicit retry once after failure
 
 ---
 
+## APP-PRICE-001 — AI 市价补全（缺 TCGdex 挂牌，M11）
+
+```gherkin
+Scenario: Catalog shows AI estimate when TCGdex listing is absent
+  Given a printing has no usable TCGdex TCGPlayer USD listing
+  When the catalog or official card loads
+  Then the price slot may first show the unavailable placeholder
+  And after Agent estimate_listing succeeds the price shows USD amount
+  And an i18n marker indicates the price is AI-provided (not a marketplace listing)
+
+Scenario: Do not replace a real TCGdex listing with AI
+  Given a printing has a TCGdex USD listing
+  When the grid or official card renders price
+  Then the displayed amount is the marketplace listing
+  And no AI-provided marker is shown for that price
+
+Scenario: AI listing estimate failure keeps placeholder
+  Given estimate_listing fails or times out
+  Then the price remains an explicit unavailable placeholder via i18n
+  And the UI may offer an explicit retry without blocking browse
+```
+
+**依赖：** AGT-LIST-001 · AGT-LIST-002  
+**排期：** M11
+
+---
+
 ## APP-DQ-001 — 数据质量展示
 
 ```gherkin
@@ -739,6 +851,11 @@ Scenario: AI valuation disclaimer
   Given an AI valuation is shown
   Then non-official disclaimer copy is available via i18n
   And the UI does not claim Pokémon Company or marketplace official valuation
+
+Scenario: Price source distinguishes marketplace vs AI listing estimate
+  Given a price is shown from TCGdex listing or from AI estimate_listing
+  Then the UI exposes source semantics (tcgdex vs ai) via i18n-visible cue or equivalent
+  And AI listing estimates are never labeled as TCGplayer market price
 ```
 
 ---

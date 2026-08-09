@@ -1,0 +1,81 @@
+{
+  "brand": {
+    "product": "MyPoke.Trade",
+    "hero": "找卡、收卡，像翻自己的图鉴。"
+  },
+  "nav": {
+    "catalog": "官方全集",
+    "binder": "我的卡册",
+    "want": "想要的卡",
+    "account": "用户管理",
+    "main": "主导航",
+    "locale": "界面语言"
+  },
+  "header": {
+    "guest": "访客"
+  },
+  "search": {
+    "placeholder": "搜卡名、系列代码或卡号",
+    "submit": "搜索",
+    "title": "搜索结果",
+    "queryLabel": "关键词",
+    "uploadDisabled": "以图搜卡即将推出",
+    "empty": "没有匹配的印刷版。",
+    "relax": "试试换个关键词，或放宽筛选。"
+  },
+  "catalog": {
+    "title": "官方全集",
+    "filters": "筛选",
+    "loadMore": "加载更多",
+    "loading": "正在加载卡片…",
+    "empty": "没有符合筛选条件的印刷版。",
+    "relax": "试试放宽系列、稀有度或印刷语言。",
+    "error": "无法加载目录，请重试。",
+    "priceUnavailable": "USD —",
+    "price": "USD {amount}",
+    "setLine": "系列: {name}",
+    "numberLine": "卡号：{number}"
+  },
+  "filter": {
+    "set": "系列",
+    "rarity": "稀有度",
+    "printLang": "印刷语言",
+    "all": "全部",
+    "printEn": "英文版",
+    "printZhTw": "繁体中文版",
+    "printJa": "日语版",
+    "chip": "{dimension} · {value}"
+  },
+  "card": {
+    "close": "关闭",
+    "viewLargeImage": "查看大图",
+    "lightboxLabel": "卡片大图",
+    "description": "描述",
+    "info": "卡片信息",
+    "set": "系列",
+    "number": "卡号",
+    "rarity": "稀有度",
+    "printLang": "语言",
+    "printEn": "EN",
+    "printZhTw": "繁中",
+    "printJa": "日",
+    "market": "价格",
+    "updated": "更新于 {time}",
+    "updatedUnknown": "更新时间暂缺",
+    "error": "无法加载该卡片。",
+    "notFound": "未找到该卡片。"
+  },
+  "placeholder": {
+    "title": "需要登录",
+    "body": "此功能需要账户。登录将在后续版本提供。",
+    "back": "返回官方全集"
+  },
+  "error": {
+    "generic": "出了点问题。",
+    "tcgdex_failed": "卡牌数据暂时不可用。",
+    "invalid_request": "请求无效。"
+  },
+  "common": {
+    "retry": "重试"
+  }
+}

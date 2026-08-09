@@ -1,9 +1,9 @@
-# MyPoke.trade — 十期 MVP 实现规划
+# MyPoke.trade — MVP 实现规划（M01–M10 + 未来 M11）
 
-**状态：** 2026-08-09（十期细粒度）  
-**依据：** [`ADR-006`](./adr/ADR-006-three-independent-services.md) · [`architecture.md`](./architecture.md) · [`story-mapping.md`](./story-mapping.md) · [`test-strategy.md`](./test-strategy.md)
+**状态：** 2026-08-09（十期细粒度 + 未来期 M11）· **M01 闭环完成**  
+**依据：** [`ADR-006`](./adr/ADR-006-three-independent-services.md) · [`ADR-007`](./adr/ADR-007-print-language-pools.md) · [`architecture.md`](./architecture.md) · [`story-mapping.md`](./story-mapping.md) · [`test-strategy.md`](./test-strategy.md)
 
-本文件定义 **十期各交付什么、闭环演示、真实依赖、明确不做**。故事批次以本文为准；与 story-mapping 冲突时回写后者。
+本文件定义 **各期交付什么、闭环演示、真实依赖、明确不做**（主链 **M01–M10**，未来 **M11** AI 市价补全）。故事批次以本文为准；与 story-mapping 冲突时回写后者。
 
 ---
 
@@ -22,8 +22,8 @@
 | **TCGdex API / MCP** | 凡目录、文字搜、官方卡片、市价锚点 |
 | **App PostgreSQL** | 凡账户、副本、会话 |
 | **DashScope LLM**（Chat / Vision） | 凡 Agent task 在路径内 |
-| **poketrade-agent** | 凡翻译 / 估价 / 以图搜 / 建议品相 |
-| **poke-rag**（语料 + embedding + 索引 + retrieve） | 凡估价 C3 / prefetch 在路径内 |
+| **poketrade-agent** | 凡翻译 / 估价 / 以图搜 / 建议品相 /（M11）缺挂牌市价估算 |
+| **poke-rag**（语料 + embedding + 索引 + retrieve） | 凡估价 C3 / prefetch /（M11）`estimate_listing` 在路径内 |
 | **Resend**（或约定邮件提供方） | 凡密码重置邮件在路径内 |
 
 4. 浏览器仍只访问 Web；「真实」指 **服务端出站真实**。
@@ -36,46 +36,60 @@
 | health-only / 501 骨架冒充 Agent·RAG | **运行时真实降级**（曾真实调用后超时/空结果） |
 | 伪造牌价、估值、译文 | 范围裁剪：未列入该期的故事可不做 |
 
-### 0.3 十期总览
+### 0.3 期次总览（M01–M11）
 
-| 期 | 名称 | 闭环一句话 | 该期必真依赖 |
-| --- | --- | --- | --- |
-| **M01** | 浏览查卡 | 访客查 TCGdex 目录并打开官方卡片 | TCGdex |
-| **M02** | 账户回流 | 注册登录后回流到浏览/操作入口 | TCGdex · DB |
-| **M03** | 已有收藏 | 手选品相收进已有并在卡册看见 | TCGdex · DB |
-| **M04** | 想要清单 | 加入想要并在想要列表看见 | TCGdex · DB |
-| **M05** | 卡片翻译 | 官方卡片经真实 Agent 译为 UI locale | TCGdex · Agent · LLM |
-| **M06** | 估价与 RAG | 已有触发真实估价（MCP + LLM + RAG） | TCGdex · Agent · LLM · RAG · DB |
-| **M07** | 有过生命周期 | 有过记录与状态机闭环 | TCGdex · DB |
-| **M08** | 以图搜卡 | 上传照片 → 真实认卡候选 → 官方卡片 | TCGdex · Agent · LLM(VL) |
-| **M09** | 建议品相 | 自定义图 → 真实建议品相 → 有图估价 | TCGdex · Agent · LLM(VL) · RAG · DB |
-| **M10** | 增智与体验 | prefetch、估值合计、系列/角标/重置/DQ·PERF | 上表按路径；RAG prefetch 必真 |
+| 期 | 名称 | 闭环一句话 | 该期必真依赖 | 状态 |
+| --- | --- | --- | --- | --- |
+| **M01** | 浏览查卡 | 访客查 TCGdex 目录并打开官方卡片 | TCGdex | **Done** |
+| **M02** | 账户回流 | 注册登录后回流到浏览/操作入口 | TCGdex · DB | ToDo |
+| **M03** | 已有收藏 | 手选品相收进已有并在卡册看见 | TCGdex · DB | ToDo |
+| **M04** | 想要清单 | 加入想要并在想要列表看见 | TCGdex · DB | ToDo |
+| **M05** | 卡片翻译 | 官方卡片经真实 Agent 译为 UI locale | TCGdex · Agent · LLM | ToDo |
+| **M06** | 估价与 RAG | 已有触发真实估价（MCP + LLM + RAG） | TCGdex · Agent · LLM · RAG · DB | ToDo |
+| **M07** | 有过生命周期 | 有过记录与状态机闭环 | TCGdex · DB | ToDo |
+| **M08** | 以图搜卡 | 上传照片 → 真实认卡候选 → 官方卡片 | TCGdex · Agent · LLM(VL) | ToDo |
+| **M09** | 建议品相 | 自定义图 → 真实建议品相 → 有图估价 | TCGdex · Agent · LLM(VL) · RAG · DB | ToDo |
+| **M10** | 增智与体验 | prefetch、估值合计、系列/角标/重置/DQ·PERF | 上表按路径；RAG prefetch 必真 | ToDo |
+| **M11** | AI 市价补全（未来） | TCGdex 无 USD 挂牌时，Agent+RAG 给出参考市价并标明 AI | TCGdex · Agent · LLM · RAG | Future |
 
 ```text
 M01 浏览 → M02 账户 → M03 已有 → M04 想要
   → M05 翻译 → M06 估价+RAG → M07 有过
   → M08 以图搜 → M09 品相建议 → M10 增智体验
+  → M11 AI 市价补全（TCGdex 无挂牌时）
 ```
 
-进程约定：M01–M04 至少 **web + Postgres**（TCGdex 出站）；**M05 起** `make up` 含 **agent**；**M06 起** 含 **rag**（此后不得撤掉真实 RAG）。
+进程约定：M01–M04 至少 **web + Postgres**（TCGdex 出站）；**M05 起** `make up` 含 **agent**；**M06 起** 含 **rag**（此后不得撤掉真实 RAG）。**M11** 依赖 M06 的 Agent+RAG 基线，排在 M10 之后。
 
 ---
 
 ## M01 — 浏览查卡
 
+**状态：Done**（2026-08-09）  
 **一句话：** 未登录访客能浏览官方全集、文字搜索、打开官方卡片（真实 TCGdex）。
 
-**演示：** `全集/搜索 → 官方卡片（英文图鉴 + USD）→ 筛选芯片可用`
+**演示：** `全集/搜索 → 官方卡片（印刷池图鉴 + USD）→ 筛选芯片可用`；可选演示繁中「皮卡丘」、日语「ピカチュウ」。
 
-| 故事 | 备注 |
-| --- | --- |
-| APP-I18N-001 | 三语壳 + 语言三钮 |
-| APP-NAV-001 · APP-NAV-002 | 导航；访客可浏览 |
-| APP-CAT-001 | 全集分段 + 筛选 |
-| APP-SRCH-001 | 文字搜索 |
-| APP-PRNT-001 | 官方卡片详情（无登录操作也可看） |
+| 故事 | 备注 | 状态 |
+| --- | --- | --- |
+| APP-I18N-001 | 三语壳 + 语言三钮 | Done |
+| APP-NAV-001 · APP-NAV-002 | 导航；访客可浏览 | Done |
+| APP-CAT-001 | 全集分段 + 筛选（`printLang`=`en`/`zh-tw`/`ja`/`all`） | Done |
+| APP-SRCH-001 | 文字搜索；中文/日文名 × 对应印刷池；别名 × 跨池 | Done |
+| APP-PRNT-001 | 官方卡片详情（裸 id / `zh-tw.{id}` / `ja.{id}`）；大图预览 | Done |
 
-**不做：** 登录、收藏、Agent、RAG。
+**不做：** 登录、收藏、Agent、RAG；简中 `/zh-cn` 产品卡池。
+
+**闭环 DoD（本期待勾）：**
+
+- [x] 演示路径依赖真实（TCGdex 出站）  
+- [x] 对应 AC 可演示（i18n / 导航 / 目录 / 搜索 / 官方卡片）  
+- [x] 进程拓扑符合约定（web；M01 不强制 Postgres）  
+- [ ] 产品负责人确认闭环可用（DoD 自动化闸门已通过；见对话确认）
+
+**DoD 验证（2026-08-09）：** `npm run lint` · `tsc --noEmit` · `npm test` (64) · `npm run test:coverage`（catalog libs ≥80% lines）· `npm run test:e2e` (4) · `npm run smoke:m01`（真实 TCGdex）· ADR-007 / knowledge 已落盘  
+
+**ADR：** [`ADR-007`](./adr/ADR-007-print-language-pools.md)（印刷池与 UI locale 分离）
 
 ---
 
@@ -229,7 +243,41 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 | APP-BIND-001（规则升级） | 总价值 = 估值合计 USD |
 | RAG 扩展 + prefetch | 语料主题扩充；Web 异步真实 prefetch |
 
-**不做（产品外）：** 自训模型、Feature Store、全网爬虫、交易/支付、知识库浏览器。
+**不做（产品外）：** 自训模型、Feature Store、全网爬虫、交易/支付、知识库浏览器。  
+**不做（→ M11）：** TCGdex 无挂牌时的 AI 参考市价补全。
+
+---
+
+## M11 — AI 市价补全（未来期）
+
+**一句话：** 当 TCGdex **确实没有** TCGPlayer（等）USD 挂牌价时，由 **poketrade-agent** 结合 **poke-rag** 给出印刷版 **参考市价（USD）**，并在 UI **明确标注「AI 提供」**（非市场挂牌、非官方）。
+
+**与 M06 的区别（硬边界）：**
+
+| | M06 `valuate`（副本估价） | M11 `estimate_listing`（市价补全） |
+| --- | --- | --- |
+| 对象 | **已有副本**（含用户品相） | **印刷版**目录/详情市价行 |
+| 触发 | 品相确定后 | TCGdex 挂牌价为空之后 |
+| 输入 | `tcgdex_card_id` + `condition_code`（+可选图） | `tcgdex_card_id`（无用户品相） |
+| 展示 | 副本估值条 / 卡册估值合计 | 网格与官方卡片的「市价」位；`priceSource=ai` |
+| 禁止 | 冒充官方鉴定 | 冒充 TCGdex/TCGPlayer 挂牌；有真实挂牌时 **不得** 用 AI 覆盖 |
+
+**演示（闭环）：**  
+`打开无 TCGdex USD 的印刷版 → 先见「暂无价格」→ Agent+RAG 补全参考市价 → 可见 AI 标注 → 失败则保持占位可重试`
+
+| 故事 | 备注 |
+| --- | --- |
+| APP-PRICE-001 | Web：缺挂牌时异步请求 AI 市价；展示 AI 标记与免责 |
+| APP-DQ-001（补） | 价格来源区分 `tcgdex` / `ai` / 缺失 |
+| AGT-LIST-001 | Task `estimate_listing`（C7 + C2 + C3） |
+| AGT-LIST-002 | 合规：AI 市价免责；有 MCP 挂牌则拒绝覆盖 |
+| AGT-RAG-001（复用） | C3 retrieve 服务估价/市价语境 |
+| RAG-RET-001（复用） | 市价相关语料主题可扩展 |
+
+**必真：** TCGdex（确认无挂牌）· Agent · LLM · RAG。  
+**不做：** 用 AI 改写已有 TCGPlayer 价；批量全目录离线刷价（可后续优化）；替代 M06 品相估价。
+
+**前置：** M06（Agent+RAG 基线）完成；建议 M01/M10 已正确解析 TCGdex **顶层** `pricing`（避免「API 有价却误判为空」再走 AI）。
 
 ---
 
@@ -250,6 +298,8 @@ flowchart LR
   M08 --> M09
   M07 --> M10[M10 增智]
   M09 --> M10
+  M06 --> M11[M11 AI市价补全]
+  M10 --> M11
 ```
 
 | 规则 | 说明 |
@@ -259,7 +309,8 @@ flowchart LR
 | M05 / M06 | 皆依赖 M03；建议 M05 先于或并行 M06（Agent 基线） |
 | M07 | 依赖 M03+M04；估价展示非必须但建议 M06 已完成 |
 | M08 / M09 | 依赖 Agent；M09 依赖 M06 RAG |
-| M10 | 收尾；依赖收藏与估价基线 |
+| M10 | 十期内收尾；依赖收藏与估价基线 |
+| M11 | **未来期**；依赖 M06 RAG；建议 M10 DQ/解析完善后再做 |
 
 ---
 
@@ -297,5 +348,10 @@ flowchart LR
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-09 | **M01 标记 Done**；总览加状态列；ADR-007 |
+| 2026-08-09 | 文档/原型同步日语印刷：`filter-demo` 选项、`rag` printLang=`ja`、story CAT/SRCH |
+| 2026-08-09 | M01：印刷语言增加 `ja`；`all`=en+zh-tw+ja；稳定引用 `ja.{id}` |
+| 2026-08-09 | M01：印刷语言 `en`/`zh-tw`/`all`；中文搜索繁中池；物种别名表；文档同步 |
+| 2026-08-09 | 新增未来期 **M11**：TCGdex 无 USD 挂牌时 Agent+RAG `estimate_listing`，UI 标注 AI；与 M06 副本估价分离 |
 | 2026-08-09 | 三期初版 → 闭环须真实依赖 |
 | 2026-08-09 | **改为十期** M01–M10；闭环按「路径所用依赖必真」缩放 |

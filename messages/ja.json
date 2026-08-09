@@ -1,0 +1,81 @@
+{
+  "brand": {
+    "product": "MyPoke.Trade",
+    "hero": "カードを探して集める、自分の図鑑をめくるように。"
+  },
+  "nav": {
+    "catalog": "公式カタログ",
+    "binder": "マイバインダー",
+    "want": "ほしいカード",
+    "account": "アカウント",
+    "main": "メインナビ",
+    "locale": "表示言語"
+  },
+  "header": {
+    "guest": "ゲスト"
+  },
+  "search": {
+    "placeholder": "名前・セットコード・番号で検索",
+    "submit": "検索",
+    "title": "検索結果",
+    "queryLabel": "キーワード",
+    "uploadDisabled": "画像検索は後日公開",
+    "empty": "一致する印刷版がありません。",
+    "relax": "別のキーワードにするか、フィルタを緩めてください。"
+  },
+  "catalog": {
+    "title": "公式カタログ",
+    "filters": "フィルタ",
+    "loadMore": "さらに読み込む",
+    "loading": "カードを読み込み中…",
+    "empty": "フィルタに一致する印刷版がありません。",
+    "relax": "セット・レアリティ・印刷言語を広げてください。",
+    "error": "カタログを読み込めませんでした。再試行してください。",
+    "priceUnavailable": "USD —",
+    "price": "USD {amount}",
+    "setLine": "セット: {name}",
+    "numberLine": "番号：{number}"
+  },
+  "filter": {
+    "set": "セット",
+    "rarity": "レアリティ",
+    "printLang": "印刷言語",
+    "all": "すべて",
+    "printEn": "英語版",
+    "printZhTw": "繁体字中国語版",
+    "printJa": "日本語版",
+    "chip": "{dimension} · {value}"
+  },
+  "card": {
+    "close": "閉じる",
+    "viewLargeImage": "拡大表示",
+    "lightboxLabel": "カード画像",
+    "description": "説明",
+    "info": "カード情報",
+    "set": "セット",
+    "number": "番号",
+    "rarity": "レアリティ",
+    "printLang": "言語",
+    "printEn": "EN",
+    "printZhTw": "繁中",
+    "printJa": "日本語",
+    "market": "相場",
+    "updated": "更新 {time}",
+    "updatedUnknown": "更新時刻なし",
+    "error": "カードを読み込めませんでした。",
+    "notFound": "カードが見つかりません。"
+  },
+  "placeholder": {
+    "title": "ログインが必要です",
+    "body": "この機能にはアカウントが必要です。ログインは今後のリリースで提供します。",
+    "back": "カタログに戻る"
+  },
+  "error": {
+    "generic": "問題が発生しました。",
+    "tcgdex_failed": "カードデータは一時的に利用できません。",
+    "invalid_request": "無効なリクエストです。"
+  },
+  "common": {
+    "retry": "再試行"
+  }
+}

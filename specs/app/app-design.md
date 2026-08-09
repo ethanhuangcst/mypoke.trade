@@ -55,7 +55,7 @@ Browser (App Router UI)
 | **UI** | 页面与弹层；按组件加载态；i18n 渲染；React Query 分段加载 |
 | **BFF** | 鉴权、分页、筛选、DTO、`message_key` 错误；编排出站 |
 | **MCP Client** | 仅 Catalog / 文字 Search / 官方卡片结构化事实 |
-| **Agent Client** | `image_search` · `suggest_condition` · `valuate` · `translate` |
+| **Agent Client** | `image_search` · `suggest_condition` · `valuate` · `estimate_listing`（M11） · `translate` |
 | **RAG Client** | 打开官方卡片时 **异步** `prefetch`；永不阻塞详情 200 |
 
 建议目录（monorepo `apps/web` 或仓库根 Next 应用，与 ADR-006 对齐即可）：
@@ -86,25 +86,26 @@ server/modules/         # Auth · Catalog · Search · Collection
 
 | 信息 / 能力 | 获取路径 | 原因 |
 | --- | --- | --- |
-| 官方全集网格（图、卡名、系列、稀有度、USD 快照） | **TCGdex MCP**（Web） | 列表时延敏感；冒烟约 0.6s；可缓存分页 |
-| 文字搜索（名 / 系列代码 / 卡号）+ 筛选 | **TCGdex MCP**（Web） | 同上；无 LLM |
-| 系列总览与系列内网格 | **TCGdex MCP**（Web） | 结构化目录 |
-| 官方卡片：官方图 URL、印刷语言、卡号、系列、稀有度、价格摘要与来源时间、英文图鉴字段 | **TCGdex MCP**（Web） | 详情首屏关键路径；**始终请求 `en` 卡池** |
+| 官方全集 / 搜索网格（图 + 四行：印刷名、系列行、卡号行、USD；桌面 4 列） | **TCGdex MCP**（Web） | 按 `printLang` 查 `en` / `zh-tw` / `ja` / 合并；列表时延敏感；可缓存分页；稀有度仅筛选芯片 |
+| 文字搜索（名 / 系列代码 / 卡号）+ 筛选 | **TCGdex MCP**（Web） | 同上；繁中/日语池物种名直查或经别名；`en` 池经物种别名；无 LLM |
+| 系列总览与系列内网格 | **TCGdex MCP**（Web） | 结构化目录；系列列表可随印刷池 |
+| 官方卡片：官方图 URL、印刷语言、卡号、系列、稀有度、价格摘要与来源时间、图鉴字段；点击图 → 大图预览（客户端） | **TCGdex MCP**（Web） | 详情按卡引用：裸 id → `/en`；`zh-tw.{id}` → `/zh-tw`；`ja.{id}` → `/ja`；大图为 UI 层 |
 | 登录用户角标（已有 / 有过 / 想要） | **App DB**（Web） | 用户态；可与 MCP 页并行 |
 | 已有 / 有过 / 想要列表与副本字段 | **App DB**（Web）；列表上的官方图/价可再补 MCP 或存快照 | 收藏权威在 DB |
 | 以图搜卡候选 | **Agent** `image_search`（C1+C2） | 需 VL + MCP 搜索；非页面刷新关键路径 |
 | 官方卡片 UI locale 为 `zh-CN`/`ja` 时的图鉴译文 | **Agent** `translate`（C6） | LLM；**不得**挡英文首屏 |
 | 自定义图上传后的品相建议 | **Agent** `suggest_condition`（C4） | VL；可手选降级 |
-| 副本参考估值 | **Agent** `valuate`（C2+C5，C3 可空） | 推理；可无估值保存 |
+| 副本参考估值 | **Agent** `valuate`（C2+C5，C3 可空） | 推理；可无估值保存；**非**目录挂牌 |
+| 缺挂牌 AI 参考市价（M11） | **Agent** `estimate_listing`（C2+C7+C3） | 仅 TCGdex 无 USD 挂牌；UI 标 AI；异步 |
 | 打开官方卡片时知识预热 | **RAG** `prefetch`（Web 异步） | 不返回给用户正文；不阻塞详情 |
-| 估价用知识片段 | **Agent → RAG** `retrieve`（C3） | Web 不直调 retrieve 做估价 |
+| 估价/市价估算用知识片段 | **Agent → RAG** `retrieve`（C3） | Web 不直调 retrieve 做估价 |
 
 ### 3.2 禁止的路径
 
 | 反模式 | 替代 |
 | --- | --- |
 | 为「统一入口」把全集/文字搜也走 Agent | 列表走 MCP；Agent 只做 AI task |
-| 用 TCGdex `ja`/`zh` 卡池当 UI 本地化 | 固定 `en` 卡池 + Agent `translate`（避免 ID 分裂） |
+| 用 TCGdex `{lang}` 卡池当 UI 本地化 | UI 用 i18n；英文印刷用 `en` + Agent `translate`；繁中/日语**印刷**才用 `zh-tw`/`ja` 池（非换皮） |
 | 用 RAG 充当牌价或印刷版主数据 | 价与印刷版只信 MCP / 已存快照 |
 | 详情 SSR `await translate` 再吐 HTML | 先出英文事实；译文客户端/流式补全 |
 | 浏览器持有 MCP / Agent / RAG 凭证 | 仅 BFF 服务端环境变量 |
@@ -113,15 +114,19 @@ server/modules/         # Auth · Catalog · Search · Collection
 
 ```text
 Phase A（关键路径，刷新必达）
-  GET /api/cards/:id  → MCP get_card(en)
-  → 官方图 · USD · 英文名/描述/信息 · updated_at
+  GET /api/cards/:id
+    id 裸值     → TCGdex /en/cards/{id}
+    id=zh-tw.x  → TCGdex /zh-tw/cards/{x}
+    id=ja.x     → TCGdex /ja/cards/{x}
+  → 官方图 · USD · 印刷池原文名/描述/信息 · printLanguage · updated_at
   → 可选并行：用户角标 / 已有副本摘要（DB）
   → HTTP 200；UI 可交互
 
-Phase B（增强路径，不挡 A）
-  locale ∈ {zh-CN, ja} → Agent translate(fields, locale)
+Phase B（增强路径，不挡 A；主要针对英文印刷）
+  printLanguage=en 且 locale ∈ {zh-CN, ja} → Agent translate(fields, locale)
   → 合并译文；失败保留英文 + message_key
   fire-and-forget → RAG prefetch(card_id)
+  （zh-tw / ja 印刷：Phase A 已是印刷原文；不以 translate 覆盖印刷真相）
 ```
 
 ### 3.4 BFF ↔ 出站调用形状（逻辑）
@@ -132,6 +137,7 @@ Phase B（增强路径，不挡 A）
 | `POST /api/search/image` | Agent `image_search` |
 | `POST /api/agent/suggest-condition` | Agent `suggest_condition` |
 | `POST /api/agent/valuate` | Agent `valuate` |
+| `POST /api/agent/estimate-listing` | Agent `estimate_listing`（**M11**；仅无挂牌） |
 | `POST /api/agent/translate` | Agent `translate` |
 | （内部）官方卡片成功后 | RAG `prefetch`（无等待） |
 
@@ -270,7 +276,7 @@ sequenceDiagram
 | **L-UI** | 导航、按钮、空态、错误、a11y、筛选芯片模板 | `messages/*.json` + `t(key)` | UI locale |
 | **L-Domain codes** | `condition_code`、`leave_reason_code`、印刷语言码 | DB/API **稳定英文码**；展示用 i18n map | UI locale 只影响标签 |
 | **L-Card facts** | 卡名、描述、系列名等图鉴正文 | TCGdex **`en`** → 可选 Agent `translate` | UI locale；`en` 可直出 |
-| **L-Print filter** | 「印刷语言 · 英文版」等 | 筛选维度 ≠ UI locale | 用户筛选项 |
+| **L-Print filter** | 「印刷语言 · 英文版 / 繁体中文版 / 日语版 / 全部」 | 筛选维度 ≠ UI locale；映射 `en`/`zh-tw`/`ja`/`all` | 用户筛选项 |
 
 **禁止：** 组件内硬编码中/英/日文案；用换 TCGdex `{lang}` 卡池代替翻译；把 API 错误英文原文当唯一 UI 文案。
 
@@ -377,6 +383,7 @@ condition.lp
 | **M05–M06** | **真实** `translate`；**真实** `valuate` + RAG |
 | **M07–M09** | 有过；**真实**以图搜；自定义图 + 建议品相 |
 | **M10** | prefetch、估值合计、系列/重置/DQ·PERF |
+| **M11** | `estimate_listing`：无挂牌 AI 市价 + AI 标注 |
 
 ---
 

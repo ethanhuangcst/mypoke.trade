@@ -99,9 +99,9 @@ Scenario: Retrieve by card context returns ranked snippets
   And corpusVersion matches the active index
 
 Scenario: Hybrid filter by topic and print language
-  Given chunks tagged print_langs ["jp"] and topics condition.regional-ja
-  When retrieve is called with printLang "jp"
-  Then JP-relevant chunks may rank higher or filter applies per implementation
+  Given chunks tagged print_langs ["ja"] and topics condition.regional-ja
+  When retrieve is called with printLang "ja"
+  Then JA-relevant chunks may rank higher or filter applies per implementation
   And chunks tagged print_langs ["any"] remain eligible
 
 Scenario: Prefetch cache stores retrieve result

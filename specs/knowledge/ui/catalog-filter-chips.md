@@ -12,24 +12,26 @@
 | --- | --- |
 | 格式 | `{维度} · {当前值}`（i18n） |
 | 三维度 | 系列、稀有度、**印刷语言** |
-| 默认印刷 | 英文版（`en`） |
+| 印刷语言取值 | **英文版** `en`（默认）· **繁体中文版** `zh-tw` · **日语版** `ja` · **全部** `all` |
+| i18n 键 | `filter.printEn` · `filter.printZhTw` · `filter.printJa` · `filter.all` |
 | 系列页 | 仅稀有度 + 印刷语言 |
 | 交互 | 点芯片 → popover 选值 → 更新标签 + 缩小网格 |
-| 与排序 | 独立；搜索默认 A–Z |
+| 与排序 | 独立；搜索默认按名排序（含繁中时用 zh-Hant collator） |
 
 ## 原型
 
-- 静态可点选：`ui-mockup/assets/filter-demo.js`
-- 完整示例：`03-search.html`（搜「喷火龙」，6 条示意，默认 EN 显示 5 条）
+- 静态可点选：`ui-mockup/assets/filter-demo.js`（选项含 `en`/`zh-tw`/`ja`/`all`；默认英文池）
+- 完整示例：`03-search.html`（含 `data-print="ja"` 示意日语印刷）
 - 全站芯片：`01` `02` `08` `09` `11`；两枚：`04-set.html`
 
 ## 文档链
 
 - 需求：[`requirement.md`](../requirement.md)「目录筛选（芯片）」
 - UI：[`ui-guideline.md`](../ui-guideline.md) §4.3.1
-- 验收：[`app/app-ac.md`](../../app/app-ac.md) · APP-CAT-001
-- API：`printLang` 等 query — [`architecture.md`](../architecture.md) §7
+- 验收：[`app/app-ac.md`](../../app/app-ac.md) · APP-CAT-001 · APP-SRCH-001
+- 印刷池：[`print-language-pools.md`](./print-language-pools.md)
+- API：`printLang` — [`architecture.md`](../architecture.md) §7
 
 ## 与 TCGdex i18n 策略
 
-印刷语言筛的是 **市场印刷**（TCGdex 卡条目 / 系列归属），不是 UI locale，也不是用 `/ja/cards/{id}` 换界面语言。见 [`tcgdex-i18n-probe.md`](../tcgdex-i18n-probe.md)。
+印刷语言筛的是 **市场印刷卡池**（`/en` · `/zh-tw` · `/ja`），不是 UI locale。见 [`tcgdex-i18n-probe.md`](../tcgdex-i18n-probe.md)。

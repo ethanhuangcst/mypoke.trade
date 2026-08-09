@@ -18,6 +18,7 @@ playwright-report/
 test-results/
 .dev.pid
 .dev.log
+specs/ui-mockup/_preview/
 
 # OS / IDE
 .DS_Store

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>17 · 卡片大图预览 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+    <link rel="stylesheet" href="assets/card-panel.css" />
+    <link rel="stylesheet" href="assets/image-lightbox.css" />
+  </head>
+  <body>
+    <div class="screen-frame">
+      <header class="app-header">
+        <div class="app-header-top">
+          <a class="brand" href="01-catalog.html"
+            ><img class="brand-logo" src="assets/pokemon-logo.svg" width="148" height="54" alt="Pokémon" /><span
+              class="brand-product"
+              >MyPoke.Trade</span
+            ></a
+          >
+          <div class="user-chip"><span class="avatar">明</span></div>
+        </div>
+        <nav class="main-nav">
+          <a class="active" href="01-catalog.html">官方全集</a>
+          <a href="08-binder.html">我的卡册</a>
+          <a href="11-want.html">想要的卡</a>
+          <a href="14-register.html">用户管理</a>
+        </nav>
+      </header>
+
+      <main class="app-main" style="filter: blur(2px); opacity: 0.4; pointer-events: none" aria-hidden="true">
+        <p class="page-sub" style="text-align: center; padding: 2rem">
+          示意：官方卡片 / 我的卡片 / 有过的卡 / 想要详情内点击图片 → 大图预览
+        </p>
+      </main>
+
+      <!-- Open lightbox state (static demo; same chrome as interactive zoom) -->
+      <div
+        class="image-lightbox"
+        id="image-lightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-label="卡片大图"
+      >
+        <button
+          type="button"
+          class="image-lightbox__close"
+          aria-label="关闭"
+          onclick="location.href='05-print-detail.html'"
+        >
+          关闭
+        </button>
+        <figure class="image-lightbox__figure">
+          <img
+            src="https://assets.tcgdex.net/en/base/base1/4/high.webp"
+            alt="Charizard 大图"
+          />
+        </figure>
+      </div>
+    </div>
+    <p class="page-sub" style="text-align: center; margin: 12px">
+      交互试用：
+      <a href="05-print-detail.html?zoom=1">官方卡片</a> ·
+      <a href="10-copy-detail.html?zoom=1">我的卡片</a> ·
+      <a href="16-previous-detail.html?zoom=1">有过的卡</a> ·
+      <a href="06-own-condition.html?zoom=1">已有编辑</a>
+      （详情内也可点击左侧图片打开）
+    </p>
+  </body>
+</html>

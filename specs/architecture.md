@@ -17,7 +17,7 @@
 | 故障可降级 | Web / Agent / RAG / TCGdex / LLM 任一失败不得拖垮整站可浏览面 |
 | 时延可预期 | 软提示约 10s；组件就绪目标 ≤20s（见 tech-spec） |
 | 服务可独立演进 | 三服务独立进程、独立发布与扩缩（ADR-006） |
-| MVP 闭环须真实 | 十期交付；**该期路径所用** TCGdex / LLM / Agent / RAG 须真实，禁止 mock/stub 冒充（[`mvp-plan.md`](./mvp-plan.md) §0） |
+| MVP 闭环须真实 | M01–M10 十期 + 未来 **M11**；**该期路径所用** TCGdex / LLM / Agent / RAG 须真实，禁止 mock/stub 冒充（[`mvp-plan.md`](./mvp-plan.md) §0） |
 
 **明确不做（MVP 反模式规避）：** 自训视觉模型、完整 Model Registry / Feature Store 平台、分布式训练、实时全网爬虫 RAG、把 Agent/RAG 永久并回 Next 同进程、**用 stub/假数据宣称功能闭环完成**。
 
@@ -142,7 +142,7 @@ flowchart TB
   - **有过的卡片**（`16`）：与 **10** 共用 `card-panel--edit` 壳；下方为**不再拥有的原因**（横向 `sold` / `lost` / `other` + 说明）；无品相、无 AI 估值；**加入有过**（`05` 点「有过」· `?mode=create`）、**查看**（`09` 点卡）、**不再拥有**（`10` 点按钮）均为同一页面
 - React Query：服务端状态与分段加载；Zustand：轻量 UI 状态（弹层、回流 URL）
 - 全部用户可见文案走 i18n（`zh-CN` 默认 / `ja` / `en`）
-- 卡片图鉴正文：TCGdex **始终 `en`** → poketrade-agent 译为 UI locale（见需求「界面语言 vs 卡片内容语言」）
+- 卡片内容：按**印刷语言**查 TCGdex `en` / `zh-tw` / `ja`（或 `all` 合并）；英文印刷 + UI `zh-CN`/`ja` 时再 Agent 翻译（见需求「界面语言 vs 卡片内容语言」）
 
 ### 4.2 WebApp BFF 模块（仅 Service 1）
 
@@ -150,7 +150,7 @@ flowchart TB
 | --- | --- |
 | Auth | 注册、登录、会话、密码重置（Resend）；回流 URL 与搜索条件恢复 |
 | Catalog | 分段列表、筛选、系列总览、官方卡片；**直调** TCGdex MCP；价格默认 USD |
-| Search | 文字搜索直调 MCP；以图搜卡 → **HTTP 调 Agent** `image_search`；多候选消歧 UI |
+| Search | 文字搜索直调 MCP（`printLang`→`en`/`zh-tw`/`ja`/`all`）；以图搜卡 → **HTTP 调 Agent** `image_search`；多候选消歧 UI |
 | Collection | 副本 CRUD、状态机；收到 Agent 估价结果后写 `valuations` |
 | Agent Client | 服务间调用 poketrade-agent（超时、凭证、错误映射）；**不**内嵌 harness |
 | RAG Client | 浏览印刷版时 **异步** 调 poke-rag prefetch；失败不影响详情 200 |
@@ -181,8 +181,9 @@ Agent harness 与 RAG Retriever **不在**本进程内实现。
 | **C2** | 目录定位 | TCGdex MCP | 线索/id → 候选与 USD |
 | **C3** | 知识检索 | **RAG 服务** HTTP | 语境 → top-k 片段 |
 | **C4** | 品相识别 | LLM 多模态 | 照片 → 建议 `condition_code` |
-| **C5** | 估价 | LLM + C2 + C3 | 用户最终品相等 → 估值 USD |
+| **C5** | 副本估价 | LLM + C2 + C3 | 用户最终品相等 → 估值 USD |
 | **C6** | 翻译 | LLM | 字段 map → 译文 |
+| **C7** | 缺挂牌市价估算 | LLM + C2 + C3 | 无 TCGdex USD 挂牌 → AI 参考市价（M11） |
 
 #### App 调用矩阵（经 WebApp → Agent HTTP）
 
@@ -191,6 +192,7 @@ Agent harness 与 RAG Retriever **不在**本进程内实现。
 | 以图搜卡 | `image_search` | C1、C2 |
 | 加入已有 · 建议品相 | `suggest_condition` | C4（可选 C3） |
 | 加入已有 · 估价 | `valuate` | C2、C3、C5 |
+| 目录/详情 · AI 市价补全（M11） | `estimate_listing` | C2、C3、C7 |
 | 官方卡片正文翻译 | `translate` | C6 |
 
 ```mermaid
@@ -216,7 +218,7 @@ sequenceDiagram
   Web-->>UI: i18n keys / payload
 ```
 
-**约束：** 见 agent-design；提示词独立 Git；禁止静默成功；C5 不覆盖用户品相；估值失败仍可保存副本。
+**约束：** 见 agent-design；提示词独立 Git；禁止静默成功；C5 不覆盖用户品相；估值失败仍可保存副本；C7 不得在已有 TCGdex 挂牌时覆盖市价，且必须 `price_source=ai`。
 
 ### 4.5 RAG 服务：`poke-rag`（Service 3）
 
@@ -338,7 +340,7 @@ price_snapshots (optional cache)
 | --- | --- | --- |
 | 目录 | `GET /api/catalog/cards?cursor=&set=&rarity=&printLang=` | 公开 |
 | 搜索 | `GET /api/search?q=&set=&rarity=&printLang=` · `POST /api/search/image` | 公开 |
-| 印刷版 | `GET /api/cards/:tcgdexId` | 公开 |
+| 印刷版 | `GET /api/cards/:id`（英文裸 id，或 `zh-tw.{id}` / `ja.{id}`） | 公开 |
 | 角标 | `GET /api/me/badges?ids=` | 登录（未登录返回空） |
 | 副本 | `POST/PATCH/DELETE /api/me/copies...` | 登录 |
 | 估值 | `POST /api/me/copies/:id/valuate` | 登录 |
@@ -352,7 +354,7 @@ price_snapshots (optional cache)
 | --- | --- | --- |
 | `set` | 系列 ID 或代码 | 不限系列 |
 | `rarity` | TCGdex 稀有度码 | 不限稀有度 |
-| `printLang` | 印刷语言（如 `en`、`jp`） | 产品默认 `en`；客户端传 `all` 表示不限 |
+| `printLang` | 印刷语言（`en` · `zh-tw` · `ja` · `all`） | 默认 `en`；`all` = en+zh-tw+ja 合并 |
 
 筛选与 **排序**（如搜索 `sort=name_asc`）独立。`printLang` 与 UI locale 无关。
 
@@ -442,7 +444,8 @@ specs/                  # requirement / architecture / agent / rag / test-strate
 ## 13. 相关文档
 
 - [`adr/ADR-006-three-independent-services.md`](./adr/ADR-006-three-independent-services.md) — 三服务决策
-- [`mvp-plan.md`](./mvp-plan.md) — 十期 MVP 实现规划
+- [`adr/ADR-007-print-language-pools.md`](./adr/ADR-007-print-language-pools.md) — 印刷语言卡池 vs UI locale
+- [`mvp-plan.md`](./mvp-plan.md) — MVP 实现规划（M01–M10 + 未来 M11）
 - [`app/app-design.md`](./app/app-design.md) — WebApp 技术设计
 - [`agent/agent-design.md`](./agent/agent-design.md) · [`rag/rag-design.md`](./rag/rag-design.md)
 - [`test-strategy.md`](./test-strategy.md) — 分服务测试

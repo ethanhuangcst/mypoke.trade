@@ -9,14 +9,17 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "verify:apis": "tsx scripts/verify-apis.ts"
+    "verify:apis": "tsx scripts/verify-apis.ts",
+    "smoke:m01": "tsx scripts/smoke-m01.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "@tanstack/react-query": "5.101.1",
     "drizzle-orm": "^0.44.5",
     "next": "16.2.11",
+    "next-intl": "^4.13.5",
     "openai": "6.39.0",
     "pg": "^8.16.3",
     "react": "19.2.4",
@@ -35,6 +38,7 @@
     "@types/react": "^19.1.9",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^4.7.0",
+    "@vitest/coverage-v8": "^4.1.9",
     "drizzle-kit": "^0.31.4",
     "eslint": "^9.32.0",
     "eslint-config-next": "16.2.11",

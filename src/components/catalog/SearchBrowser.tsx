@@ -1,0 +1,122 @@
+"use client";
+
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import {
+  DEFAULT_FILTERS,
+  filtersToSearchParams,
+  type CatalogFilters,
+} from "@/lib/catalog/filters";
+import type { CardListItemDto } from "@/lib/tcgdex/types";
+import { CardGrid } from "./CardGrid";
+import { FilterChips } from "./FilterChips";
+
+type ListResult = {
+  items: CardListItemDto[];
+  page: number;
+  pageSize: number;
+  hasMore: boolean;
+};
+
+async function fetchSearch(
+  q: string,
+  filters: CatalogFilters,
+  page: number,
+): Promise<ListResult> {
+  const sp = filtersToSearchParams(filters, {
+    q,
+    page: String(page),
+    pageSize: "24",
+  });
+  const res = await fetch(`/api/search?${sp.toString()}`);
+  if (!res.ok) throw new Error("search failed");
+  return res.json();
+}
+
+type Props = {
+  initialQuery: string;
+  initialFilters?: Partial<CatalogFilters>;
+};
+
+export function SearchBrowser({ initialQuery, initialFilters }: Props) {
+  const t = useTranslations();
+  const [filters, setFilters] = useState<CatalogFilters>({
+    ...DEFAULT_FILTERS,
+    ...initialFilters,
+  });
+  const [q, setQ] = useState(initialQuery);
+
+  const query = useInfiniteQuery({
+    queryKey: ["search", q, filters],
+    queryFn: ({ pageParam }) => fetchSearch(q, filters, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
+    enabled: q.trim().length > 0,
+  });
+
+  const items = useMemo(
+    () => query.data?.pages.flatMap((p) => p.items) ?? [],
+    [query.data],
+  );
+
+  return (
+    <section>
+      <h1 data-testid="search-title">{t("search.title")}</h1>
+      <form
+        className="search-row"
+        style={{ justifyContent: "flex-start" }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const next = new FormData(e.currentTarget).get("q");
+          if (typeof next === "string") setQ(next.trim());
+        }}
+      >
+        <input
+          name="q"
+          type="search"
+          defaultValue={initialQuery}
+          placeholder={t("search.placeholder")}
+          aria-label={t("search.queryLabel")}
+          data-testid="search-input"
+        />
+        <button type="submit" className="btn btn-primary" data-testid="search-submit">
+          {t("search.submit")}
+        </button>
+      </form>
+      <FilterChips value={filters} onChange={setFilters} />
+
+      {query.isLoading && (
+        <p className="loading-state">{t("catalog.loading")}</p>
+      )}
+      {query.isError && (
+        <div className="error-state">
+          <p>{t("catalog.error")}</p>
+          <button type="button" className="btn btn-secondary" onClick={() => query.refetch()}>
+            {t("common.retry")}
+          </button>
+        </div>
+      )}
+      {!query.isLoading && !query.isError && q && items.length === 0 && (
+        <div className="empty-state" data-testid="search-empty">
+          <p>{t("search.empty")}</p>
+          <p>{t("search.relax")}</p>
+        </div>
+      )}
+      {items.length > 0 && <CardGrid items={items} />}
+      {query.hasNextPage && (
+        <div style={{ textAlign: "center", marginTop: "1.25rem" }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            data-testid="load-more"
+            disabled={query.isFetchingNextPage}
+            onClick={() => query.fetchNextPage()}
+          >
+            {t("catalog.loadMore")}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
