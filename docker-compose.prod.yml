@@ -1,0 +1,117 @@
+# Production stack for Portainer (Stack name: mypoke-trade)
+# - App Postgres: AliCloud (DATABASE_URL) — NOT started here
+# - RAG Postgres: pgvector on this node (internal network only)
+# - Images: pull from GHCR (do not build on the edge node)
+#
+# Usage (Portainer): paste this file + set env from .env.prod.example
+# Network must already exist: portainer_network
+
+name: mypoke-trade
+
+services:
+  postgres-rag:
+    image: ghcr.io/ethanhuangcst/mypoke.trade/postgres-rag:${IMAGE_TAG:-latest}
+    container_name: mypoke-postgres-rag
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${RAG_PG_USER:-mypoke}
+      POSTGRES_PASSWORD: ${RAG_PG_PASSWORD:?set RAG_PG_PASSWORD}
+      POSTGRES_DB: ${RAG_PG_DB:-mypoke_rag}
+    volumes:
+      - mypoke_rag_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # No host ports — isolation / security (portainer_network only)
+    networks:
+      - default
+
+  web:
+    image: ghcr.io/ethanhuangcst/mypoke.trade/web:${IMAGE_TAG:-latest}
+    container_name: mypoke-web
+    restart: unless-stopped
+    ports:
+      - "3002:3000"
+    volumes:
+      # Persist custom card photos across recreate (standalone does not bake these in)
+      - mypoke_web_uploads:/app/public/uploads
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
+      APP_URL: ${APP_URL:-https://mypoke.trade}
+      AGENT_BASE_URL: ${AGENT_BASE_URL:-http://mypoke-agent:6335}
+      AGENT_SERVICE_TOKEN: ${AGENT_SERVICE_TOKEN:?set AGENT_SERVICE_TOKEN}
+      TCGDEX_BASE_URL: ${TCGDEX_BASE_URL:-https://api.tcgdex.net/v2}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-mypoke.trade <noreply@mypoke.trade>}
+    depends_on:
+      - agent
+    networks:
+      - default
+
+  agent:
+    image: ghcr.io/ethanhuangcst/mypoke.trade/agent:${IMAGE_TAG:-latest}
+    container_name: mypoke-agent
+    restart: unless-stopped
+    ports:
+      - "6335:6335"
+    environment:
+      NODE_ENV: production
+      AGENT_PORT: "6335"
+      AGENT_SERVICE_TOKEN: ${AGENT_SERVICE_TOKEN:?set AGENT_SERVICE_TOKEN}
+      RAG_BASE_URL: ${RAG_BASE_URL:-http://mypoke-rag:3201}
+      RAG_SERVICE_TOKEN: ${RAG_SERVICE_TOKEN:?set RAG_SERVICE_TOKEN}
+      QWEN_API_KEY: ${QWEN_API_KEY:-}
+      QWEN_BASE_URL: ${QWEN_BASE_URL:-}
+      QWEN_NATIVE_BASE_URL: ${QWEN_NATIVE_BASE_URL:-}
+      QWEN_WORKSPACE: ${QWEN_WORKSPACE:-}
+      QWEN_CHAT_MODEL: ${QWEN_CHAT_MODEL:-}
+      QWEN_VL_MODEL: ${QWEN_VL_MODEL:-qwen-vl-plus}
+      TCGDEX_BASE_URL: ${TCGDEX_BASE_URL:-https://api.tcgdex.net/v2}
+      GRADING_EXEMPLARS_DIR: ${GRADING_EXEMPLARS_DIR:-/app/test-cards/exemplars}
+      GRADING_EXEMPLARS_PER_GRADE: ${GRADING_EXEMPLARS_PER_GRADE:-2}
+    # Optional: add a bind mount for exemplars in Portainer, e.g.
+    # /opt/mypoke/test-cards/exemplars:/app/test-cards/exemplars:ro
+    depends_on:
+      - rag
+    networks:
+      - default
+
+  rag:
+    image: ghcr.io/ethanhuangcst/mypoke.trade/rag:${IMAGE_TAG:-latest}
+    container_name: mypoke-rag
+    restart: unless-stopped
+    ports:
+      - "3201:3201"
+    environment:
+      NODE_ENV: production
+      RAG_PORT: "3201"
+      RAG_SERVICE_TOKEN: ${RAG_SERVICE_TOKEN:?set RAG_SERVICE_TOKEN}
+      RAG_DATABASE_URL: postgresql://${RAG_PG_USER:-mypoke}:${RAG_PG_PASSWORD}@mypoke-postgres-rag:5432/${RAG_PG_DB:-mypoke_rag}
+      RAG_TOP_K: ${RAG_TOP_K:-6}
+      RAG_RETRIEVE_TIMEOUT_MS: ${RAG_RETRIEVE_TIMEOUT_MS:-2000}
+      RAG_CORPUS_VERSION: ${RAG_CORPUS_VERSION:-1}
+      RAG_CACHE_TTL_MS: ${RAG_CACHE_TTL_MS:-300000}
+      QWEN_API_KEY: ${QWEN_API_KEY:-}
+      QWEN_BASE_URL: ${QWEN_BASE_URL:-}
+      QWEN_EMBED_MODEL: ${QWEN_EMBED_MODEL:-text-embedding-v3}
+      RAG_EMBED_DIM: ${RAG_EMBED_DIM:-1024}
+    depends_on:
+      postgres-rag:
+        condition: service_healthy
+    networks:
+      - default
+
+volumes:
+  mypoke_rag_pg_data:
+  mypoke_web_uploads:
+
+networks:
+  default:
+    external: true
+    name: portainer_network
