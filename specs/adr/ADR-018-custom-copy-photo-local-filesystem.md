@@ -1,7 +1,7 @@
 # ADR-018: Custom copy photo stored on local filesystem with existing DB column
 
 ## Status
-Accepted
+Superseded by [ADR-029](./ADR-029-no-local-disk-user-images.md) (local FS no longer the preferred durable store for user images)
 
 ## Context
 M09 lets a collector upload, replace, or restore a custom photo for an **owned copy**. The photo is shown only in that user's "My binder" / "Previously owned" surfaces; official card views always show the official TCGdex image. The DB already had a `card_copies.custom_image_url` column (added earlier for this purpose), but there was no storage path for the binary.

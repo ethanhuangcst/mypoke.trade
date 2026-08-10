@@ -322,7 +322,7 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 - [x] AGT-QUAL-001：`train:exemplars` 首跑产物与 delta 已发布（`selected-exemplars.json`）
 
 **验收：** `npm run smoke:m09`（Live，50 held-out / 回退 `condition-gold.json`）· `e2e/m09-suggest-condition.spec.ts`（stub BFF）· `npm run train:exemplars`（opt-in 离线）  
-**决策：** ADR-017（邻档容差）· ADR-018（自定义图本地文件系统）· ADR-019（few-shot 视觉示例）· ADR-021（结构损伤扫描 / HP↔DMG）· ADR-023（`image_search` few-shot）· ADR-025（150/50 held-out 品相闸门，AGT-QUAL-001）
+**决策：** ADR-017（邻档容差）· ADR-018（自定义图本地 FS · **已由 ADR-029 废止为部署首选**）· ADR-019（few-shot 视觉示例）· ADR-021（结构损伤扫描 / HP↔DMG）· ADR-023（`image_search` few-shot）· ADR-025（150/50 held-out 品相闸门，AGT-QUAL-001）· ADR-029（用户图勿落本地盘）
 
 ---
 

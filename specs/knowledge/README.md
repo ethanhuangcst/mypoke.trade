@@ -30,6 +30,7 @@ Product requirements live under `specs/requirement.md`. Architecture decisions l
 | [ops/rag-prefetch.md](./ops/rag-prefetch.md) | M10：RAG prefetch（in-process TTL cache + Next.js `after()`），condition-agnostic fallback（ADR-026） | 2026-08-10 |
 | [ops/password-reset.md](./ops/password-reset.md) | M10：密码重置全流（Resend + 哈希 token + 不枚举），env 与测试要点（ADR-027） | 2026-08-10 |
 | [ops/avatar-db-blob.md](./ops/avatar-db-blob.md) | 头像：sharp 192 WebP → App DB bytea；无 `.data/avatars` | 2026-08-09 |
+| [ops/user-image-storage.md](./ops/user-image-storage.md) | 部署：用户图勿落本地盘；找卡 ephemeral / 头像 DB / 副本图待迁对象存储（ADR-029） | 2026-08-10 |
 | [testing/test-cards-pack.md](./testing/test-cards-pack.md) | `test-cards/exemplars/` 224 张：origin 角色、150/50 切分、selected-exemplars、闸门对照（ADR-012/025） | 2026-08-10 |
 | [testing/image-search-mismatch-findings.md](./testing/image-search-mismatch-findings.md) | M08 以图搜错配/空结果现场结论（持续追加） | 2026-08-09 |
 | [testing/exemplars-training-findings.md](./testing/exemplars-training-findings.md) | exemplars 训练首跑结论：饱和闸门不注入；grading-1 为最佳品相样例；稳定性闸门对 p95 过敏感 | 2026-08-10 |
