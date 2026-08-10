@@ -1,4 +1,4 @@
-.PHONY: help dev up down db-up db-down db-rag-up db-migrate agent rag rag-index install test lint verify-apis
+.PHONY: help dev up down db-up db-down db-rag-up db-migrate agent rag rag-index install test lint verify-apis docker-build-local
 
 .DEFAULT_GOAL := help
 
@@ -104,3 +104,14 @@ lint: ## Run ESLint
 
 verify-apis: ## Verify third-party APIs and database
 	npm run verify:apis
+
+docker-build-local: ## Build prod images locally (web/agent/rag/postgres-rag)
+	docker build -f docker/Dockerfile.web -t ghcr.io/ethanhuangcst/mypoke.trade/web:local .
+	docker build -f docker/Dockerfile.agent -t ghcr.io/ethanhuangcst/mypoke.trade/agent:local .
+	docker build -f docker/Dockerfile.rag -t ghcr.io/ethanhuangcst/mypoke.trade/rag:local .
+	docker build -f docker/Dockerfile.postgres-rag -t ghcr.io/ethanhuangcst/mypoke.trade/postgres-rag:local .
+
+compose-prod-config: ## Validate docker-compose.prod.yml (requires dummy env)
+	RAG_PG_PASSWORD=dummy DATABASE_URL=postgresql://u:p@h:5432/db SESSION_SECRET=dummy-session-secret-32chars-min AGENT_SERVICE_TOKEN=t RAG_SERVICE_TOKEN=t \
+		docker compose -f docker-compose.prod.yml config >/dev/null \
+		&& echo "docker-compose.prod.yml OK"

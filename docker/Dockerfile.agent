@@ -1,0 +1,36 @@
+# poketrade-agent HTTP service
+# docker build -f docker/Dockerfile.agent -t ghcr.io/ethanhuangcst/mypoke.trade/agent:latest .
+
+ARG NODE_IMAGE=node:22-bookworm-slim
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+
+FROM ${NODE_IMAGE} AS deps
+ARG NPM_REGISTRY
+WORKDIR /app
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates python3 make g++ \
+  && rm -rf /var/lib/apt/lists/*
+COPY package.json package-lock.json ./
+ENV npm_config_sharp_binary_host=https://npmmirror.com/mirrors/sharp \
+    npm_config_sharp_libvips_binary_host=https://npmmirror.com/mirrors/sharp-libvips
+RUN npm config set registry "${NPM_REGISTRY}" && npm install
+
+FROM ${NODE_IMAGE} AS runner
+ARG NPM_REGISTRY
+WORKDIR /app
+ENV NODE_ENV=production \
+    AGENT_PORT=6335
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates \
+  && rm -rf /var/lib/apt/lists/* \
+  && groupadd --system --gid 1001 nodejs \
+  && useradd --system --uid 1001 --gid nodejs appuser
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json package-lock.json tsconfig.json ./
+COPY apps/agent ./apps/agent
+COPY src ./src
+# Optional exemplars: mount at /app/test-cards/exemplars in compose
+RUN mkdir -p /app/test-cards/exemplars && chown -R appuser:nodejs /app
+USER appuser
+EXPOSE 6335
+CMD ["npx", "tsx", "apps/agent/src/server.ts"]
