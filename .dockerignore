@@ -1,0 +1,24 @@
+.git
+.github
+.next
+node_modules
+coverage
+e2e
+specs
+*.md
+!README.md
+.env
+.env.*
+!.env.example
+!.env.prod.example
+.dev.pid
+.agent.pid
+.rag.pid
+.dev.log
+.agent.log
+.rag.log
+playwright-report
+test-results
+# Keep exemplars out of default build context size; mount at runtime if needed
+test-cards
+fixtures

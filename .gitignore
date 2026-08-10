@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.prod.example
 specs/keys.cn.md
 
 # Dependencies / build

@@ -1,0 +1,44 @@
+# MyPoke.Trade Next.js web (:3000 in container; map host 3002 in prod compose)
+# docker build -f docker/Dockerfile.web -t ghcr.io/ethanhuangcst/mypoke.trade/web:latest .
+
+ARG NODE_IMAGE=node:22-bookworm-slim
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+
+FROM ${NODE_IMAGE} AS deps
+ARG NPM_REGISTRY
+WORKDIR /app
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates python3 make g++ \
+  && rm -rf /var/lib/apt/lists/*
+COPY package.json package-lock.json ./
+ENV npm_config_sharp_binary_host=https://npmmirror.com/mirrors/sharp \
+    npm_config_sharp_libvips_binary_host=https://npmmirror.com/mirrors/sharp-libvips
+RUN npm config set registry "${NPM_REGISTRY}" && npm install
+
+FROM ${NODE_IMAGE} AS build
+ARG NPM_REGISTRY
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    NODE_ENV=production
+RUN npm config set registry "${NPM_REGISTRY}" && npm run build
+
+FROM ${NODE_IMAGE} AS runner
+WORKDIR /app
+ENV NODE_ENV=production \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0 \
+    NEXT_TELEMETRY_DISABLED=1
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates \
+  && rm -rf /var/lib/apt/lists/* \
+  && groupadd --system --gid 1001 nodejs \
+  && useradd --system --uid 1001 --gid nodejs nextjs
+COPY --from=build --chown=nextjs:nodejs /app/public ./public
+COPY --from=build --chown=nextjs:nodejs /app/messages ./messages
+COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
+USER nextjs
+EXPOSE 3000
+CMD ["node", "server.js"]
