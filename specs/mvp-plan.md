@@ -1,9 +1,9 @@
-# MyPoke.trade — MVP 实现规划（M01–M10 + 未来 M11）
+# MyPoke.trade — MVP 实现规划（M01–M11）
 
-**状态：** 2026-08-09（十期细粒度 + 未来期 M11）· **M01 闭环完成**  
+**状态：** 2026-08-10（M01–M10 Done · M11 ToDo）  
 **依据：** [`ADR-006`](./adr/ADR-006-three-independent-services.md) · [`ADR-007`](./adr/ADR-007-print-language-pools.md) · [`architecture.md`](./architecture.md) · [`story-mapping.md`](./story-mapping.md) · [`test-strategy.md`](./test-strategy.md)
 
-本文件定义 **各期交付什么、闭环演示、真实依赖、明确不做**（主链 **M01–M10**，未来 **M11** AI 市价补全）。故事批次以本文为准；与 story-mapping 冲突时回写后者。
+本文件定义 **各期交付什么、闭环演示、真实依赖、明确边界**（主链 **M01–M11**）。故事批次以本文为准；与 story-mapping 冲突时回写后者。
 
 ---
 
@@ -49,8 +49,8 @@
 | **M07** | 有过生命周期 | 有过记录与状态机闭环 | TCGdex · DB | **Done** |
 | **M08** | 以图搜卡 | 上传照片 → 识别条 + 自动文字搜 → 官方卡片 | TCGdex · Agent · LLM(VL) | **Done** |
 | **M09** | 建议品相 | 自定义图 → 真实建议品相 → 有图估价 | TCGdex · Agent · LLM(VL) · RAG · DB | **Done** |
-| **M10** | 增智与体验 | prefetch、估值合计、系列/角标/重置/DQ·PERF | 上表按路径；RAG prefetch 必真 | Done |
-| **M11** | AI 市价补全（未来） | TCGdex 无 USD 挂牌时，Agent+RAG 给出参考市价并标明 AI | TCGdex · Agent · LLM · RAG | Future |
+| **M10** | 增智与体验 | prefetch、估值合计、系列/重置/DQ·PERF | 上表按路径；RAG prefetch 必真 | Done |
+| **M11** | AI 市价 + 语料补全 | 无挂牌 → `estimate_listing` + AI 标注；COND-002；语料 §4 补全索引 | TCGdex · Agent · LLM · RAG | ToDo |
 
 † Ready = 实现与验收脚本已绿，待产品负责人确认闭环后改 Done。
 
@@ -330,7 +330,7 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 **状态：Done**（2026-08-10；产品确认完工）
 
-**一句话：** 系列页、密码重置、DQ/PERF；**真实 prefetch**；卡册总价值改为估值合计；语料可扩展。
+**一句话：** 系列页、密码重置、DQ/PERF；**真实 prefetch**；卡册总价值改为估值合计。
 
 **演示：**  
 `A. 打开官方卡片 → prefetch 不阻塞详情`  
@@ -341,14 +341,11 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 | --- | --- | --- |
 | APP-SET-001 | 系列总览 | Done |
 | APP-ACCT-003 | 密码重置（真实邮件） | Done |
-| APP-DQ-001 · APP-PERF-001 | 数据质量与性能体验 | Done |
+| APP-DQ-001 · APP-PERF-001 | 数据质量与性能体验（`priceSource=tcgdex`；`ai` 渲染 → M11） | Done |
 | APP-BIND-001（规则升级） | 总价值 = 估值合计 USD | Done |
-| AGT-COND-002 | 品相 few-shot 视觉示例：用 `test-cards/exemplars/`（`origin=grading`）真图作每档参考样例注入 `suggest_condition`，提升 VL 评级稳定性 | 续 M11 |
-| RAG 扩展 + prefetch | 语料主题扩充；Web 异步真实 prefetch | Done |
+| RAG prefetch | Web 异步真实 prefetch + in-process TTL cache | Done |
 
 **必真：** RAG prefetch（in-process TTL cache + Next.js `after()`）· Resend（密码重置邮件）· TCGdex（系列页）· DB（密码重置 token）。  
-**不做（产品外）：** 自训模型、Feature Store、全网爬虫、交易/支付、知识库浏览器。  
-**不做（→ M11）：** TCGdex 无挂牌时的 AI 参考市价补全；`priceSource:"ai"` 与 AI 免责 key 已预留但不渲染。
 
 **闭环 DoD（本期待勾）：**
 
@@ -364,9 +361,11 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 ---
 
-## M11 — AI 市价补全（未来期）
+## M11 — AI 市价补全 + 品相 few-shot 强化 + 语料补全
 
-**一句话：** 当 TCGdex **确实没有** TCGPlayer（等）USD 挂牌价时，由 **poketrade-agent** 结合 **poke-rag** 给出印刷版 **参考市价（USD）**，并在 UI **明确标注「AI 提供」**（非市场挂牌、非官方）。
+**状态：ToDo**（排在 M10 之后）
+
+**一句话：** TCGdex 无 USD 挂牌时 Agent+RAG 给出印刷版参考市价并标明 AI；生产加载经测量的品相 few-shot；按 [`rag-design.md`](./rag/rag-design.md) §4 **补全并可索引**全部约定语料主题（不留语料产品债）。
 
 **与 M06 的区别（硬边界）：**
 
@@ -379,21 +378,36 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 | 禁止 | 冒充官方鉴定 | 冒充 TCGdex/TCGPlayer 挂牌；有真实挂牌时 **不得** 用 AI 覆盖 |
 
 **演示（闭环）：**  
-`打开无 TCGdex USD 的印刷版 → 先见「暂无价格」→ Agent+RAG 补全参考市价 → 可见 AI 标注 → 失败则保持占位可重试`
+`A. 打开无 TCGdex USD 的印刷版 → 暂无价格 → Agent+RAG 补全参考市价 → 可见 AI 标注 → 失败可重试`  
+`B. suggest_condition 生产路径加载 selected-exemplars（或等价配置）· smoke:grading / smoke:m09 闸门仍绿`  
+`C. npm run rag:index 后 retrieve 覆盖 condition / valuation / variant / auth 约定主题`
 
-| 故事 | 备注 |
-| --- | --- |
-| APP-PRICE-001 | Web：缺挂牌时异步请求 AI 市价；展示 AI 标记与免责 |
-| APP-DQ-001（补） | 价格来源区分 `tcgdex` / `ai` / 缺失 |
-| AGT-LIST-001 | Task `estimate_listing`（C7 + C2 + C3） |
-| AGT-LIST-002 | 合规：AI 市价免责；有 MCP 挂牌则拒绝覆盖 |
-| AGT-RAG-001（复用） | C3 retrieve 服务估价/市价语境 |
-| RAG-RET-001（复用） | 市价相关语料主题可扩展 |
+| 故事 | 备注 | 状态 |
+| --- | --- | --- |
+| APP-PRICE-001 | Web：缺挂牌时异步请求 AI 市价；展示 AI 标记与免责 | ToDo |
+| APP-DQ-001（补） | UI 渲染 `priceSource=ai` 与 AI 市价免责（M10 已预留 key） | ToDo |
+| AGT-LIST-001 | Task `estimate_listing`（C7 + C2 + C3） | ToDo |
+| AGT-LIST-002 | 合规：AI 市价免责；有 MCP 挂牌则拒绝覆盖 | ToDo |
+| AGT-COND-002 | 品相 few-shot：生产加载 `selected-exemplars.json`（AGT-QUAL-001 产物）；缺配置时回退 `origin=grading`；`smoke:grading` 仍为校准闸门 | ToDo |
+| AGT-RAG-001（复用） | C3 retrieve 服务估价 / 市价语境 | Done（M06） |
+| RAG-CORP-002 | **语料补全：** 按 rag-design §4.1–4.4 落盘并索引全部约定 `source_id`（含自写缺口 + 经审核的公开摘要）；市价语义主题须支撑 `estimate_listing` | ToDo |
+| RAG-IDX-001（复用） | 语料更新后重建索引 | Done（M06 基线；M11 随 CORP-002 再跑） |
+| RAG-RET-001（复用） | Top-k；市价 / 品相 / 变体 / 真伪主题可检索 | Done（M06） |
 
-**必真：** TCGdex（确认无挂牌）· Agent · LLM · RAG。  
-**不做：** 用 AI 改写已有 TCGPlayer 价；批量全目录离线刷价（可后续优化）；替代 M06 品相估价。
+**必真：** TCGdex（确认无挂牌）· Agent · LLM · RAG（含补全后索引）。  
+**边界：** 不得用 AI 改写已有 TCGPlayer/TCGdex 挂牌价；不得用 `estimate_listing` 替代 M06 副本品相估价；不得在用户请求路径上做实时爬虫 ingest。
 
-**前置：** M06（Agent+RAG 基线）完成；建议 M01/M10 已正确解析 TCGdex **顶层** `pricing`（避免「API 有价却误判为空」再走 AI）。
+**前置：** M06 Agent+RAG 基线；M10 DQ/`pricing` 解析与 prefetch。
+
+**闭环 DoD（本期待勾）：**
+
+- [ ] 演示路径 A/B/C 依赖全部真实  
+- [ ] `priceSource=ai` 仅在无挂牌补全成功时展示；有挂牌绝不覆盖  
+- [ ] `knowledge/corpus/` 满足 RAG-CORP-002 清单且 `rag:index` + retrieve 抽样通过  
+- [ ] AGT-COND-002 生产加载路径可演示；闸门 smoke 绿  
+- [ ] 产品负责人确认：「M11 功能闭环可用？」
+
+**验收（规划）：** `npm run smoke:m11`（Live）· 相关 E2E · `smoke:grading` / `smoke:m09` · `rag:index` 后 CORP 抽样 retrieve  
 
 ---
 
@@ -426,7 +440,7 @@ flowchart LR
 | M07 | 依赖 M03+M04；估价展示非必须但建议 M06 已完成 |
 | M08 / M09 | 依赖 Agent；M09 依赖 M06 RAG |
 | M10 | 十期内收尾；依赖收藏与估价基线 |
-| M11 | **未来期**；依赖 M06 RAG；建议 M10 DQ/解析完善后再做 |
+| M11 | 依赖 M06 RAG + M10 DQ/prefetch；含 AI 市价、COND-002、语料补全（RAG-CORP-002） |
 
 ---
 
@@ -464,6 +478,7 @@ flowchart LR
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-10 | **规格整理：** 模糊项（AGT-COND-002、语料补全 RAG-CORP-002）并入 **M11**；删除已取消 APP-OWN-002 与重复「产品外不做」列举；M10 仅保留已交付 prefetch/体验打磨 |
 | 2026-08-10 | **M10 产品确认完工**：prefetch / 估值合计 / 系列页 / 密码重置（Resend 域名 `mypoke.trade`）/ DQ·PERF；分支 `11-M10`；下一期 **M11** |
 | 2026-08-10 | **M10 Done**：RAG prefetch（in-process TTL cache + Next.js `after()`）+ 估值合计 + 系列页 + 密码重置（Resend）+ DQ/PERF（priceSource、keepPreviousData、infinite query）；`smoke:m10` / `e2e/m10-*`；ADR-026/027；下一期 **M11** |
 | 2026-08-10 | **M09 产品确认完工（含 AGT-QUAL-001）**：自定义图 + `suggest_condition` + 有图估价 + train-by-exemplars；`smoke:m09`（50 held-out）/ `e2e/m09`；ADR-017/018/019/021/023/024/025；下一期 **M10** |

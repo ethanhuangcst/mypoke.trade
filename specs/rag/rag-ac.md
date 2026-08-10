@@ -13,7 +13,8 @@ RAG AC 覆盖 **独立 poke-rag 服务** 的语料、索引、检索与调用边
 
 | ID | 模块 |
 | --- | --- |
-| RAG-CORP-001 | 版本化语料 |
+| RAG-CORP-001 | 版本化语料（M06 最小集） |
+| RAG-CORP-002 | 语料主题补全（M11 · rag-design §4） |
 | RAG-IDX-001 | 嵌入与索引 |
 | RAG-RET-001 | Top-k 检索 |
 | RAG-RET-002 | 空结果与降级 |
@@ -61,6 +62,44 @@ Scenario: Japanese regional mapping uses dedicated topic
   When the document is indexed
   Then topics include condition.regional-ja
   And content describes mapping to TCGPlayer five-grade codes rather than replacing them
+```
+
+---
+
+## RAG-CORP-002 — 语料主题补全（M11）
+
+**As a** 知识维护者  
+**I want to** 按 [`rag-design.md`](./rag-design.md) §4.1–4.4 落盘并索引全部约定 `source_id`  
+**So that** `valuate` 与 `estimate_listing` 有完整主题覆盖，不留语料产品债  
+
+**清单（闭环须齐）：**
+
+| 主题目录 | 最低要求 |
+| --- | --- |
+| `condition/` | §4.1 全部 `self-*` 自写文件 + 至少一条经审核的公开品相摘要（或等价自写覆盖） |
+| `valuation/` | §4.2 全部 `self-*` + 市价语义摘要（支撑挂牌 vs 成交、品相独立定价），足以服务 `estimate_listing` |
+| `variant/`（或设计约定路径） | §4.3 稀有度 / holo / reverse 等至少一条可检索摘要 |
+| `auth/` | §4.4 `self-auth-checklist` 必齐 |
+
+```gherkin
+Scenario: Catalog gaps from M06 are closed
+  Given rag-design section 4 lists required source_ids
+  When M11 corpus review runs
+  Then every required self-* document exists under knowledge/corpus/
+  And each file passes RAG-CORP-001 frontmatter rules
+  And corpus_version is bumped for the M11 ingest batch
+
+Scenario: Indexed retrieve covers listing and condition purposes
+  Given npm run rag:index completed for the M11 corpus_version
+  When retrieve is called with purpose "valuation" for a known card
+  Then chunks include valuation and/or condition source_ids from the expanded set
+  When retrieve is called with a query targeting authenticity checklist topics
+  Then at least one auth.* / self-auth chunk is eligible
+
+Scenario: No live crawl on user path
+  Given a visitor opens a card or triggers estimate_listing
+  When poke-rag serves retrieve or prefetch
+  Then no outbound crawl or index rebuild is started for that request
 ```
 
 ---

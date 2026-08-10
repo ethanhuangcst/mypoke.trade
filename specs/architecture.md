@@ -17,9 +17,9 @@
 | 故障可降级 | Web / Agent / RAG / TCGdex / LLM 任一失败不得拖垮整站可浏览面 |
 | 时延可预期 | 软提示约 10s；组件就绪目标 ≤20s（见 tech-spec） |
 | 服务可独立演进 | 三服务独立进程、独立发布与扩缩（ADR-006） |
-| MVP 闭环须真实 | M01–M10 十期 + 未来 **M11**；**该期路径所用** TCGdex / LLM / Agent / RAG 须真实，禁止 mock/stub 冒充（[`mvp-plan.md`](./mvp-plan.md) §0） |
+| MVP 闭环须真实 | M01–M11；**该期路径所用** TCGdex / LLM / Agent / RAG 须真实，禁止 mock/stub 冒充（[`mvp-plan.md`](./mvp-plan.md) §0） |
 
-**明确不做（MVP 反模式规避）：** 自训视觉模型、完整 Model Registry / Feature Store 平台、分布式训练、实时全网爬虫 RAG、把 Agent/RAG 永久并回 Next 同进程、**用 stub/假数据宣称功能闭环完成**。
+服务边界与反 stub 原则见 [`ADR-006`](./adr/ADR-006-three-independent-services.md)。
 
 ---
 
@@ -450,7 +450,7 @@ specs/                  # requirement / architecture / agent / rag / test-strate
 
 - [`adr/ADR-006-three-independent-services.md`](./adr/ADR-006-three-independent-services.md) — 三服务决策
 - [`adr/ADR-007-print-language-pools.md`](./adr/ADR-007-print-language-pools.md) — 印刷语言卡池 vs UI locale
-- [`mvp-plan.md`](./mvp-plan.md) — MVP 实现规划（M01–M10 + 未来 M11）
+- [`mvp-plan.md`](./mvp-plan.md) — MVP 实现规划（M01–M11）
 - [`app/app-design.md`](./app/app-design.md) — WebApp 技术设计
 - [`agent/agent-design.md`](./agent/agent-design.md) · [`rag/rag-design.md`](./rag/rag-design.md)
 - [`test-strategy.md`](./test-strategy.md) — 分服务测试

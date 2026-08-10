@@ -10,7 +10,9 @@ MyPoke.trade 是一款 AI 辅助的宝可梦卡（Pokémon TCG）收藏助手。
 - 价格默认币种：**USD**（优先使用 TCGdex / TCGPlayer 的 USD 报价；Cardmarket EUR 仅作补充展示，不得默认替换 USD）
 - **市价来源优先级（印刷版挂牌）：**
   1. **TCGdex 市场挂牌**（TCGPlayer USD 等）— 有则必须展示真实挂牌，**禁止**用 AI 覆盖
-  2. **AI 参考市价**（未来 **M11**）：仅当 TCGdex **确认无** USD 挂牌时，由 poketrade-agent + poke-rag 估算；UI **必须**标明「AI 提供 / AI estimate」（i18n），不得表述为市场挂牌或官方价
+  2. **AI 参考市价**（**M11**）：仅当 TCGdex **确认无** USD 挂牌时，由 poketrade-agent + poke-rag 估算；UI **必须**标明「AI 提供 / AI estimate」（i18n），不得表述为市场挂牌或官方价
+  3. **语料补全**（**M11 · RAG-CORP-002**）：按 [`rag/rag-design.md`](./rag/rag-design.md) §4 落盘并索引全部约定主题，支撑估价与市价补全
+  4. **品相 few-shot 生产加载**（**M11 · AGT-COND-002**）：`suggest_condition` 使用经测量的 `selected-exemplars.json`（缺配置回退 `origin=grading`）
   3. 仍失败 → 「暂无价格」类占位（i18n）
 - **勿与副本估价混淆：** 已有副本的 **品相参考估值**（能力 C5 / task `valuate`，M06）是对「用户实物品相」的估价；AI 市价补全（能力 **C7** / task `estimate_listing`，M11）是对「印刷版挂牌缺失」的目录市价补全，二者独立
 
@@ -222,7 +224,7 @@ MyPoke.trade 是一款 AI 辅助的宝可梦卡（Pokémon TCG）收藏助手。
   - 用户在估值完成后又修改品相：应重新估值（或明确标记旧估值过期并再次请求）
 - 估值失败/超时：见「估值失败 / 超时」
 - 保存后生成一条已有副本加入「我的卡册」，成功后用烟花效果提示
-- **已有保存成功反馈（固定）：** 文案「已加入我的卡册！」；主按钮 **返回卡片详情**（回到保存前的官方卡片 / 来源详情）；次按钮 **去看看卡册**（我的卡册）。与有过 / 想要成功流同构（左主右次）。**已删除**成功反馈上的「还有一张」入口
+- **已有保存成功反馈（固定）：** 文案「已加入我的卡册！」；主按钮 **返回卡片详情**（回到保存前的官方卡片 / 来源详情）；次按钮 **去看看卡册**（我的卡册）。与有过 / 想要成功流同构（左主右次）。同一印刷版再收一张：再次在官方卡片点「已有」并保存。
 - 底栏：**保存到我的卡册** · **取消**
 
 ## 官方卡片 · 点击「有过」
@@ -314,7 +316,7 @@ MyPoke.trade 是一款 AI 辅助的宝可梦卡（Pokémon TCG）收藏助手。
 
 ## poketrade-agent
 
-`poketrade-agent` 是 MyPoke.trade 的 **独立 Agent 服务**（与 WebApp、Poke-RAG 分进程部署，见 [`ADR-006`](./adr/ADR-006-three-independent-services.md)）：由模型借助工具完成读卡、目录定位、知识检索、品相建议、估价、翻译与（未来）缺挂牌市价估算。WebApp 经 HTTP 调用；技术设计见 [`agent/agent-design.md`](./agent/agent-design.md)；架构见 [`architecture.md`](./architecture.md) §4.4；故事见 [`story-mapping.md`](./story-mapping.md) Agent 部分；**交付批次与闭环定义见 [`mvp-plan.md`](./mvp-plan.md)**（M01–M10 十期 + 未来 **M11**；**该期路径所用依赖必须真实**，禁止 mock/stub 冒充）。
+`poketrade-agent` 是 MyPoke.trade 的 **独立 Agent 服务**（与 WebApp、Poke-RAG 分进程部署，见 [`ADR-006`](./adr/ADR-006-three-independent-services.md)）：由模型借助工具完成读卡、目录定位、知识检索、品相建议、估价、翻译与缺挂牌市价估算。WebApp 经 HTTP 调用；技术设计见 [`agent/agent-design.md`](./agent/agent-design.md)；架构见 [`architecture.md`](./architecture.md) §4.4；故事见 [`story-mapping.md`](./story-mapping.md) Agent 部分；**交付批次与闭环定义见 [`mvp-plan.md`](./mvp-plan.md)**（M01–M11；**该期路径所用依赖必须真实**，禁止 mock/stub 冒充）。
 
 ### 目标
 
@@ -347,7 +349,7 @@ MyPoke.trade 是一款 AI 辅助的宝可梦卡（Pokémon TCG）收藏助手。
 | **加入已有 · AI 建议品相** | `06` 用户上传自定义卡片照片后 | C4（可选 C3 语境） | 预填品相选择器；用户可改；持久化与后续估价以用户最终品相为准 |
 | **加入已有 · 估价** | `06` / 我的卡片 · 品相已确定后 | C2、C3、C5（可选照片） | 展示非官方参考估值（USD）或失败占位；可显式重试一次；仍可无估值保存 |
 | **官方卡片 · 正文翻译** | 官方卡片 / 已有 / 有过 / 想要详情 · UI locale 为 `zh-CN` / `ja` 且印刷为 `en` | C6 | 描述等字段展示译文；**卡名**展示 `{印刷原名}/{译文}`（UI 拼名）；失败回退印刷原名 + 可见提示 |
-| **目录/详情 · AI 市价补全**（未来 M11） | 官方全集 / 搜索 / 官方卡片 · TCGdex 市价为空 | C2、C3、C7 | 异步补全参考市价 USD + **AI 提供**标注；失败保持「暂无价格」；有挂牌时不调用 |
+| **目录/详情 · AI 市价补全**（M11） | 官方全集 / 搜索 / 官方卡片 · TCGdex 市价为空 | C2、C3、C7 | 异步补全参考市价 USD + **AI 提供**标注；失败保持「暂无价格」；有挂牌时不调用 |
 
 ### 不经 Agent 的路径（对照）
 
@@ -455,12 +457,13 @@ Poke-RAG（`poke-rag`）是 MyPoke.trade 自研的 **独立 RAG 服务**（与 W
 
 | ID | 摘要 |
 | --- | --- |
-| RAG-CORP-001 | 版本化语料维护 |
+| RAG-CORP-001 | 版本化语料维护（M06 最小集） |
+| RAG-CORP-002 | 语料主题补全（M11 · rag-design §4；不留语料债） |
 | RAG-IDX-001 | 切块、嵌入与索引构建 |
 | RAG-RET-001 / 002 | Top-k 检索与空结果降级 |
 | AGT-RAG-001 | Agent 注入知识片段 |
 
-验收：`RAG-*` / `AGT-RAG-001` 接受标准待补充（设计见 [`rag/rag-design.md`](./rag/rag-design.md)）。
+验收：见 [`rag/rag-ac.md`](./rag/rag-ac.md) · [`agent/agent-ac.md`](./agent/agent-ac.md)。
 
 ## 数据质量
 

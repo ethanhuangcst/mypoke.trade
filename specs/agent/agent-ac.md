@@ -17,6 +17,7 @@ Agent AC 验证 **独立 Agent 服务**（HTTP Task API + harness + 工具）的
 | AGT-MCP-001 | C2 | `tcgdex_search_cards`, `tcgdex_get_card` |
 | AGT-RAG-001 | C3 | `poke_rag_retrieve` · 见 [`rag/rag-ac.md`](../rag/rag-ac.md) |
 | AGT-COND-001 | C4 | `suggest_condition` · `finish_condition_suggestion` |
+| AGT-COND-002 | C4 few-shot | `selected-exemplars.json` 生产加载 · `smoke:grading`（M11） |
 | AGT-VAL-001 / 002 | C5 | `valuate` · `finish_valuation` |
 | AGT-VAL-003 | 失败策略 | 全部 task |
 | AGT-VAL-004 | 合规 | C5 |
@@ -127,6 +128,31 @@ Scenario: Suggestion does not overwrite user-final grade in storage
   Given the user already manually selected condition "LP"
   When suggest_condition returns "NM"
   Then orchestrator storage keeps "LP" as user-final until the user saves a change
+```
+
+---
+
+## AGT-COND-002 — 品相 few-shot 生产加载（M11）
+
+**Task：** `suggest_condition`（运行时注入；不新增 task 名）
+
+```gherkin
+Scenario: Production loader prefers selected-exemplars.json
+  Given AGT-QUAL-001 wrote test-cards/exemplars/selected-exemplars.json
+  When suggest_condition builds the VL prompt
+  Then grading-exemplars loads the condition section from that file
+  And held-out gate photos are never injected as exemplars
+
+Scenario: Missing config falls back to origin=grading
+  Given selected-exemplars.json is absent
+  When suggest_condition builds the VL prompt
+  Then the loader uses origin=grading photos (one per grade by default)
+  And the task still completes or fails honestly without crashing
+
+Scenario: Calibration gate remains green
+  Given the production loader path above
+  When smoke:grading runs (leave-one-out on origin=grading)
+  Then hit rate and P95 meet test-strategy thresholds
 ```
 
 ---

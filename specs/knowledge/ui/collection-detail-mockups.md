@@ -51,7 +51,7 @@ related:
 
 入口：`06` 保存 → `07-success.html?return=05-print-detail.html`；`05` 点「想要」→ `07-success.html?flow=want&return=…`。
 
-成功弹层共用结构：标题 + 一句说明 + 左主右次（`btn-primary` / `btn-secondary`）。**三流主 CTA 均为「返回卡片详情」**。状态色仅体现在卡片描边（黄 / 紫 / 粉）。「还有一张」已删除（ADR-005）。
+成功弹层共用结构：标题 + 一句说明 + 左主右次（`btn-primary` / `btn-secondary`）。**三流主 CTA 均为「返回卡片详情」**。状态色仅体现在卡片描边（黄 / 紫 / 粉）。
 
 ## 16 三入口
 

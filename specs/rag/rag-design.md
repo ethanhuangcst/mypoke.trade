@@ -1,6 +1,6 @@
 # Poke-RAG — 技术设计
 
-**状态：** 草案（2026-08-09）  
+**状态：** 2026-08-10（M06 最小集已交付；M11 RAG-CORP-002 补全 §4）  
 **需求：** [`requirement.md`](../requirement.md)「Poke-RAG」  
 **架构：** [`architecture.md`](../architecture.md) §4.5；[`ADR-006`](../adr/ADR-006-three-independent-services.md)  
 **调研：** [`knowledge/rag/poke-rag-source-research.md`](../knowledge/rag/poke-rag-source-research.md)  
@@ -70,6 +70,8 @@ Agent 输出必须标注信息类型：**MCP 市价** / **RAG 摘录** / **LLM �
 ## 4. 知识源清单
 
 以下为 **允许纳入离线语料** 的来源类型与代表 URL。入库时须 **摘录或改写为摘要**（非整站镜像），并记录 `source_id` 与许可说明。
+
+**交付节奏：** M06 仅落地最小 `self-*` 子集；**M11 · RAG-CORP-002** 须补全本节 §4.1–4.4 全部约定 `source_id` 并重建索引（[`mvp-plan.md`](../mvp-plan.md) · [`rag-ac.md`](./rag-ac.md)）。公开 Help 以经审核短摘录 + 链接入库；冲突时以自写映射与免责为准。
 
 ### 4.1 品相与 conditioning
 
@@ -357,13 +359,12 @@ C6：若 `uiLocale !== chunk.locale`，**Agent 服务**可在注入前调翻译 
 
 ---
 
-## 12. 非目标（本文范围外）
+## 12. Ingest 与检索边界
 
-- 实时全网爬虫或 per-card 动态 ingest
-- 用户可见的「知识库浏览器」UI（M3 不做）
-- 独立向量 SaaS（MVP 用 pgvector；量大再评估）— 仍须保持 **RAG 为独立服务**
-- 将 Retriever **嵌入** WebApp 或 Agent 同进程（违背 ADR-006）
-- 用 RAG 替代 TCGdex 做卡名/编号解析
+- 用户请求路径 **不得** 触发实时全网爬虫或 per-card 动态 ingest（仅离线 `knowledge/corpus/` → `rag:index`）
+- MVP 用独立 poke-rag + pgvector（不嵌入 WebApp/Agent 同进程，ADR-006）
+- 不使用 RAG 替代 TCGdex 做卡名/编号解析
+- §4 语料清单的 **产品闭环交付** 归属 **M11 · RAG-CORP-002**（见 [`mvp-plan.md`](../mvp-plan.md)）
 
 ---
 
@@ -373,7 +374,8 @@ C6：若 `uiLocale !== chunk.locale`，**Agent 服务**可在注入前调翻译 
 | --- | --- |
 | [`requirement.md`](../requirement.md) | 业务需求 |
 | [`architecture.md`](../architecture.md) §4.5 | 架构摘要 |
-| [`story-mapping.md`](../story-mapping.md) | RAG-CORP / IDX / RET |
+| [`story-mapping.md`](../story-mapping.md) | RAG-CORP-001/002 · IDX · RET |
+| [`mvp-plan.md`](../mvp-plan.md) | M06 最小语料 · M11 RAG-CORP-002 补全 |
 | [`knowledge/tcgdex-i18n-probe.md`](../knowledge/tcgdex-i18n-probe.md) | 为何不拿 TCGdex `{lang}` 当 RAG |
 | [`knowledge/rag/poke-rag-source-research.md`](../knowledge/rag/poke-rag-source-research.md) | 知识源调研与 RAG 分工（本文前身） |
 | [`knowledge/ui/catalog-filter-chips.md`](../knowledge/ui/catalog-filter-chips.md) | 印刷语言 vs UI locale |

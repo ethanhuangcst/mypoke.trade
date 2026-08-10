@@ -24,7 +24,7 @@
 | **M08** | 以图搜卡 | **真实** `image_search` | Done |
 | **M09** | 建议品相 | 自定义图 + **真实** C4/C5 有图 + AGT-QUAL-001 | **Done** |
 | **M10** | 增智与体验 | prefetch、估值合计、系列/重置/DQ·PERF | **Done** |
-| **M11** | AI 市价补全（未来） | TCGdex 无挂牌 → **真实** `estimate_listing` + AI 标注 | Future |
+| **M11** | AI 市价 + 语料补全 | 无挂牌 → `estimate_listing`；COND-002；RAG-CORP-002 | ToDo |
 
 † Ready = 实现与验收脚本已绿，待产品负责人确认闭环后改 Done。
 
@@ -53,7 +53,6 @@
 | 15 | WebApp | PRNT | APP-PRNT-002 | 官方卡片操作入口：已有 / 有过 / 想要（与我的卡片分离） | [AC](./app/app-ac.md) | M02 | Done |
 | 15a | WebApp | PRNT | APP-PRNT-003 | 详情四入口：英文印刷 + Agent 译为当前 locale；卡名 UI 拼 `{印刷原名}/{译文}`；失败回退印刷原名 | [AC](./app/app-ac.md) | M05 | Done |
 | 16 | WebApp | OWN | APP-OWN-001 | 点击已有：M03 手选品相+保存+烟花；自定义图在 M09 补齐 | [AC](./app/app-ac.md) | M03 | Done |
-| 17 | WebApp | OWN | APP-OWN-002 | ~~还有一张~~（已取消：成功反馈改为返回卡片详情；再收同卡再次点官方「已有」） | — | — | Cancelled |
 | 18 | WebApp | OWN | APP-OWN-003 | 已有流程估价：**真实** Agent C2+C5+C3；展示结果/失败占位 | [AC](./app/app-ac.md) | M06 | Done |
 | 18a | WebApp | OWN | APP-OWN-004 | 上传照片后 Agent C4 建议品相（可改）；建议失败可手选 | [AC](./app/app-ac.md) | M09 | Done |
 | 19 | WebApp | PREV | APP-PREV-001 | 点击有过 / 不再拥有：进入 `16`；保存成功→有过烟花反馈（返回卡片详情） | [AC](./app/app-ac.md) | M07 | Done |
@@ -74,6 +73,7 @@
 | 31 | Agent | VAL | AGT-VAL-001 | C5：无自定义图 — 用户品相 + TCGdex + **真实 RAG** → 结构化估值 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 32 | Agent | VAL | AGT-VAL-002 | C5：有自定义图 — 用户最终品相 + 照片 + TCGdex + RAG → 估值 | [AC](./agent/agent-ac.md) | M09 | Done |
 | 32a | Agent | COND | AGT-COND-001 | C4：分析自定义照片，映射五档品相枚举，返回建议稳定码供 UI 预填 | [AC](./agent/agent-ac.md) | M09 | Done |
+| 32b | Agent | COND | AGT-COND-002 | C4 few-shot：生产加载 `selected-exemplars.json`；缺配置回退 `origin=grading`；闸门 `smoke:grading` | [AC](./agent/agent-ac.md) | M11 | ToDo |
 | 33 | Agent | VAL | AGT-VAL-003 | 估值失败/超时：明确错误码；禁止静默成功；支持一次显式重试 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 34 | Agent | VAL | AGT-VAL-004 | 估值结果含免责：不得表述为官方/店铺/平台估值 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 34a | Agent | LIST | AGT-LIST-001 | C7：无 TCGdex USD 挂牌时 `estimate_listing` + 真实 RAG → AI 参考市价 | [AC](./agent/agent-ac.md) | M11 | ToDo |
@@ -83,12 +83,13 @@
 | 37 | Agent | PRMPT | AGT-PRMPT-001 | 智能体提示词独立文件并纳入版本控制 | [AC](./agent/agent-ac.md) | M05 | Done |
 | 37a | Agent | TR | AGT-TR-001 | C6：卡片相关文本在 en / zh-CN / ja 间互译 | [AC](./agent/agent-ac.md) | M05 | Done |
 | 37b | Agent | QUAL | AGT-QUAL-001 | **非功能**：以图样例离线训练作业（train-by-exemplars）— 标注/切分/A/B/写 `selected-exemplars.json`；生产仅加载固定集；闸门见 `smoke:m08`/`m09` | [AC](./agent/agent-ac.md) | M09 | Done |
-| 38 | RAG | CORP | RAG-CORP-001 | 版本化知识语料（品相标准、估价注意、免责等） | [AC](./rag/rag-ac.md) | M06 | Done |
+| 38 | RAG | CORP | RAG-CORP-001 | 版本化知识语料（品相标准、估价注意、免责等）— M06 最小自写集 | [AC](./rag/rag-ac.md) | M06 | Done |
+| 38a | RAG | CORP | RAG-CORP-002 | 按 rag-design §4 补全全部约定主题并重建索引（支撑 valuate + estimate_listing；不留语料债） | [AC](./rag/rag-ac.md) | M11 | ToDo |
 | 39 | RAG | IDX | RAG-IDX-001 | 语料切块、嵌入与索引构建/更新流水线 | [AC](./rag/rag-ac.md) | M06 | Done |
 | 40 | RAG | RET | RAG-RET-001 | 按查询检索 top-k 片段并返回可追溯 source_id | [AC](./rag/rag-ac.md) | M06 | Done |
 | 41 | RAG | RET | RAG-RET-002 | 空检索/超时可降级不拖垮 Agent（真实服务上的降级，非 stub） | [AC](./rag/rag-ac.md) | M06 | Done |
 
-**批次：** M01–M11 见 [`mvp-plan.md`](./mvp-plan.md)；`APP-BIND-001` 估值合计规则在 **M10** 升级；AI 市价补全在 **M11**。  
+**批次：** M01–M11 见 [`mvp-plan.md`](./mvp-plan.md)；`APP-BIND-001` 估值合计在 **M10** 升级；AI 市价、AGT-COND-002、RAG-CORP-002 在 **M11**。  
 **能力对照：** [`knowledge/agent/capabilities.md`](./knowledge/agent/capabilities.md) · [`agent/agent-design.md`](./agent/agent-design.md)
 
 ---
@@ -269,12 +270,6 @@ MVP：M05（闭环须真实 Agent 翻译，禁止 stub）
 **So that** 我的实体卡被单独记录  
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)
-
-#### APP-OWN-002 — 还有一张（已取消）
-
-**Status:** Cancelled（2026-08-09）  
-**原因：** 已有 / 有过 / 想要成功反馈统一为「返回卡片详情」+ 清单次 CTA；不再提供成功反馈上的「还有一张」。  
-**替代：** 同一印刷版再收一张 → 再次在官方卡片点「已有」并保存（见 APP-OWN-001）。
 
 #### APP-OWN-003 — 已有流程触发估值
 
@@ -492,6 +487,16 @@ MVP：**M09** · 状态：**Done**
 验收条件：[`agent/agent-ac.md`](./agent/agent-ac.md)  
 MVP：**M09** · 状态：**Done**
 
+#### AGT-COND-002 — 品相 few-shot 生产加载
+
+**As a** 系统  
+**I want to** 在 `suggest_condition` 生产路径注入经 AGT-QUAL-001 选定的视觉样例（`selected-exemplars.json`），并在配置缺失时安全回退到 `origin=grading`  
+**So that** 品相建议稳定性可验收、可回滚，且不依赖硬编码样例列表  
+
+验收条件：[`agent/agent-ac.md`](./agent/agent-ac.md)  
+依赖：AGT-COND-001 · AGT-QUAL-001 · ADR-019  
+MVP：**M11** · 状态：ToDo
+
 #### AGT-VAL-003 — 失败与超时策略
 
 **As a** 系统  
@@ -610,6 +615,16 @@ Runbook：[`knowledge/ops/train-exemplars.md`](./knowledge/ops/train-exemplars.m
 **So that** 检索内容可控、可验收  
 
 验收条件：[`rag/rag-ac.md`](./rag/rag-ac.md)
+
+#### RAG-CORP-002 — 语料主题补全（M11）
+
+**As a** 知识维护者  
+**I want to** 按 [`rag-design.md`](./rag/rag-design.md) §4.1–4.4 将全部约定 `source_id` 落盘到 `knowledge/corpus/` 并完成索引重建  
+**So that** `valuate` / `estimate_listing` 检索覆盖品相、市价语义、变体/稀有度、真伪主题，不留语料产品债  
+
+验收条件：[`rag/rag-ac.md`](./rag/rag-ac.md)  
+MVP：**M11** · 状态：ToDo  
+协作：RAG-IDX-001 · RAG-RET-001 · AGT-LIST-001
 
 ---
 

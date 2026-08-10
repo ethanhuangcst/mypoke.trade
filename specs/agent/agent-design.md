@@ -136,7 +136,7 @@ WebApp 每次 HTTP 调用传入一个 **task**。下列任务与需求「App 调
 | 硬约束 | **不得**在结果中要求 UI 改写用户品相；冲突时以用户品相 + MCP 价锚为准 |
 | 排期 | **M06** / 有图 **M09** |
 
-### 4.4 `estimate_listing`（未来 M11）
+### 4.4 `estimate_listing`（M11）
 
 | 项 | 内容 |
 | --- | --- |
@@ -325,14 +325,9 @@ sources: {
 
 ---
 
-## 11. 明确不做
+## 11. 架构边界
 
-- 自训视觉/估价模型、Feature Store、分布式训练
-- 实时全网爬虫作为 Agent 工具
-- 长期会话自治 Agent、多 Agent 编排平台（除非日后上下文污染被迫拆分）
-- 将 Agent **重新嵌入** Next.js 同进程作为永久架构（违背 ADR-006）
-- 用 TCGdex `ja` 卡池替代 C6 翻译以规避 ID 问题
-- 在本文中规定 M01–M10 或「先做哪条能力」（优先级属 [`mvp-plan.md`](../mvp-plan.md)，不属本设计）
+Agent 进程边界与反模式见 [`architecture.md`](../architecture.md) 与 [`ADR-006`](../adr/ADR-006-three-independent-services.md)。本设计不规定期次优先级（见 [`mvp-plan.md`](../mvp-plan.md)）。
 
 ---
 
@@ -344,7 +339,7 @@ sources: {
 | `architecture.md` §4.4 | 系统摘要 |
 | `rag/rag-design.md` | C3 实现 |
 | `tech-spec.md` | LLM/时延/密钥 |
-| AGT-VISION-001 … AGT-PRMPT-001 · AGT-QUAL-001 | Agent 故事（含非功能样例训练） |
+| AGT-VISION-001 … AGT-PRMPT-001 · AGT-COND-002 · AGT-QUAL-001 | Agent 故事（含 few-shot 与非功能样例训练） |
 | [`agent-ac.md`](./agent-ac.md) | Gherkin 验收标准 |
 | [`train-by-exemplars.md`](./train-by-exemplars.md) | AGT-QUAL-001 离线训练计划 |
 | [`../test-strategy.md`](../test-strategy.md) §7 | Agent 自动化测试策略 |

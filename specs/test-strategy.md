@@ -288,6 +288,7 @@ RAG 测试目标是 **索引正确、检索可复现、失败可降级**——�
 | 故事 | 自动化重点 | 断言 |
 | --- | --- | --- |
 | RAG-CORP-001 | Corpus lint / CI 检查 | `source_id`, `topics`, `locale`, `corpus_version`, `license_note`；无 TCGdex 实时牌价行当语料 |
+| RAG-CORP-002 | M11 语料补全验收 | rag-design §4.1–4.4 约定 `source_id` 齐套；`rag:index` + retrieve 抽样（valuation / condition / auth） |
 | RAG-IDX-001 | build-index on fixture | chunk 行写入；失败保留旧 `corpus_version` |
 | RAG-RET-001 | retrieve top-k | 1…k 条；含 `source_id`；可按 `purpose` / topics 过滤 |
 | RAG-RET-002 | 空索引 / 超时 / 空 top-k | 空数组或降级信号；**不抛垮** Orch；不编造摘录 |
