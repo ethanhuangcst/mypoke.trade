@@ -34,6 +34,9 @@ services:
     restart: unless-stopped
     ports:
       - "3002:3000"
+    volumes:
+      # Persist custom card photos across recreate (standalone does not bake these in)
+      - mypoke_web_uploads:/app/public/uploads
     environment:
       NODE_ENV: production
       PORT: "3000"
@@ -66,8 +69,10 @@ services:
       QWEN_API_KEY: ${QWEN_API_KEY:-}
       QWEN_BASE_URL: ${QWEN_BASE_URL:-}
       QWEN_NATIVE_BASE_URL: ${QWEN_NATIVE_BASE_URL:-}
+      QWEN_WORKSPACE: ${QWEN_WORKSPACE:-}
       QWEN_CHAT_MODEL: ${QWEN_CHAT_MODEL:-}
       QWEN_VL_MODEL: ${QWEN_VL_MODEL:-qwen-vl-plus}
+      TCGDEX_BASE_URL: ${TCGDEX_BASE_URL:-https://api.tcgdex.net/v2}
       GRADING_EXEMPLARS_DIR: ${GRADING_EXEMPLARS_DIR:-/app/test-cards/exemplars}
       GRADING_EXEMPLARS_PER_GRADE: ${GRADING_EXEMPLARS_PER_GRADE:-2}
     # Optional: add a bind mount for exemplars in Portainer, e.g.
@@ -104,6 +109,7 @@ services:
 
 volumes:
   mypoke_rag_pg_data:
+  mypoke_web_uploads:
 
 networks:
   default:

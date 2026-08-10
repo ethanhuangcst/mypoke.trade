@@ -15,6 +15,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Runtime uploads land under public/uploads but standalone does not serve them;
+  // stream via API (see api/uploads/copies/...).
+  async rewrites() {
+    return [
+      {
+        source: "/uploads/copies/:userId/:name",
+        destination: "/api/uploads/copies/:userId/:name",
+      },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);

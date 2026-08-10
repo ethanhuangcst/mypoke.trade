@@ -2,19 +2,22 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import sharp from "sharp";
+import {
+  customCopyPublicUrl,
+  customCopyUploadRoot,
+} from "./custom-image-paths";
 
 const LONG_EDGE = 1024;
-const UPLOAD_ROOT = join(process.cwd(), "public", "uploads", "copies");
 
 /**
  * Persist an uploaded custom card photo for an owned copy.
- * Returns the public URL path (served from /uploads/copies/...).
+ * Returns the public URL path (served via rewrite → /api/uploads/...).
  */
 export async function storeCustomCopyPhoto(
   userId: string,
   bytes: Buffer,
 ): Promise<string> {
-  const dir = join(UPLOAD_ROOT, userId);
+  const dir = join(customCopyUploadRoot(), userId);
   await mkdir(dir, { recursive: true });
   const jpeg = await sharp(bytes)
     .rotate()
@@ -28,5 +31,5 @@ export async function storeCustomCopyPhoto(
     .toBuffer();
   const name = `${randomUUID()}.jpg`;
   await writeFile(join(dir, name), jpeg);
-  return `/uploads/copies/${userId}/${name}`;
+  return customCopyPublicUrl(userId, name);
 }
