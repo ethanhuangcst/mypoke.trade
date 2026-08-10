@@ -112,13 +112,45 @@ Scenario: Default landing is official catalog
   And the main navigation shows four items for catalog, binder, want list, and account
   And the catalog item is marked active
 
+Scenario: Header brand is left and nav pills are page-centered
+  Given the visitor is on the official catalog
+  Then the Pokémon logo and MyPoke.Trade stack are left-aligned
+  And the four main nav pills are horizontally centered in the header
+  And hovering MyPoke.Trade does not change its background, color, or type style
+
+Scenario: Product name opens architecture readme page
+  Given the visitor is on any app chrome page
+  When the visitor activates MyPoke.Trade in the header
+  Then the architecture notes page at /readme opens in a new browsing context
+  And the page title is the architecture notes heading (not an Architecture ADR eyebrow)
+  And the page has no main nav and no user login chip
+  And the locale switch offers only zh-CN and en
+  And the Pokémon logo and MyPoke.Trade stack are left-aligned in the readme chrome
+  And the site dedication footer shows "For my son, Aidan"
+
+Scenario: Architecture readme shows three services and Corpus
+  Given the visitor opens /readme in zh-CN or en
+  Then the hero lists mypoke-web, poketrade-agent, and poke-rag as bullets
+  And the service cards show capability bullets one per line
+  And poke-rag mentions the Corpus framework and path knowledge/corpus/{topic}
+
+Scenario: Architecture readme ja redirects to zh-CN
+  Given the visitor requests /ja/readme
+  Then they are redirected to the zh-CN architecture notes page
+
 Scenario: Previously owned is a binder tab not a top-level menu
   Given a signed-in collector opens my binder
   Then tabs for owned and previously owned are visible
   And previously owned is not a separate top-level menu item
+
+Scenario: Site dedication footer shows fixed English line
+  Given any locale is active
+  When the app chrome is visible
+  Then the site footer shows "For my son, Aidan" via i18n key footer.dedication
+  And the line is not translated per locale
 ```
 
-**原型：** `01-catalog.html`, `08-binder.html`, `09-binder-previous.html`
+**原型：** `01-catalog.html`, `08-binder.html`, `09-binder-previous.html`, `21-site-dedication-footer.html`, `22-readme.html`, `23-header-brand-nav.html`
 
 ---
 
@@ -542,7 +574,8 @@ Scenario: Official card shows encyclopedia and market summary
   When the visitor opens the official card
   Then official art, description area, series, number, print language, and USD market summary are shown
   And price source or last-updated time is visible
-  And the surface can be closed via control or Escape
+  And the surface can be closed via a top-right modal-close × (aria-label card.close) or Escape
+  And the close control is not a text pill button
 
 Scenario: Closing official card returns to the prior browse list
   Given the visitor opened an official card from catalog or search with filters
@@ -730,6 +763,13 @@ Scenario: Custom upload thumbnail opens lightbox
 Scenario: No image thumbnail is not interactive
   Given the owned edit surface has neither official art nor a custom photo
   Then the left photo area is not a lightbox trigger
+
+Scenario: Market price row uses AI listing fill when TCGdex listing is absent
+  Given the printing has no usable TCGdex USD listing
+  When the collector is on the owned create or edit surface
+  Then the facts "market" row may first show the unavailable placeholder
+  And after estimate_listing succeeds it shows a USD amount with an AI source marker via i18n
+  And that market figure is not used as the owned-copy condition valuation
 ```
 
 **原型：** `06-own-condition.html`, `07-success.html`, `17-image-lightbox.html`
@@ -739,16 +779,25 @@ Scenario: No image thumbnail is not interactive
 ## APP-OWN-003 — 已有流程估价展示
 
 ```gherkin
+Scenario: Dual prices on own / my card
+  Given the collector is on join-owned or my card
+  Then the facts column beside the thumbnail shows new-card price and condition AI value on the same row as their labels
+  And fact labels (set, number, new-card price, condition value, …) share one left-aligned label column
+  And both price amounts use the same size and weight with a vertically centered AI mark when AI-sourced
+  And new-card price may use TCGdex or AI listing fill (compact AI mark)
+  And the UI does not show the long "non-official reference" disclaimer inline
+  And successful condition valuation updates the condition amount (status strip is not used for success)
+
 Scenario: Valuation appears after condition is set
   Given the collector confirmed a condition on an owned copy
   When valuation completes successfully
-  Then a USD reference value and summary are shown
-  And the value is labeled as non-official via i18n
+  Then the condition AI value row shows a USD amount
+  And optional summary may appear as a title/tooltip, not as a second disclaimer line
   And the summary text is in the active UI locale (not stuck in English when locale is zh-CN or ja)
 
 Scenario: Valuation in progress shows progress and disables save
   Given the collector selected a condition and valuation is running
-  Then a visible progress indicator is shown in the valuation status area
+  Then a transient status strip with progress is shown (loading only)
   And the primary "save to binder" control is disabled (grayed out)
   And Cancel remains available
 
@@ -756,11 +805,24 @@ Scenario: Valuation failure allows save without value
   Given valuation fails or times out
   When the collector saves the owned copy
   Then the copy is stored without a valuation
-  And the UI shows retry guidance without blocking save
+  And the UI shows a transient failure strip with retry guidance without blocking save
   And the primary save control is enabled again
+  And the failure message must not claim a client "invalid request" when the finish payload failed validation
+
+Scenario: Edit owned copy re-valuates when condition changes
+  Given the collector opened my card (edit owned copy)
+  When the collector selects a different condition grade
+  Then Agent valuate runs automatically for the new grade
+  And a successful result replaces any prior in-memory valuation before save
+
+Scenario: Reopening my card restores persisted valuation
+  Given the collector saved an owned copy with a successful condition valuation
+  When they open my card again for that copy
+  Then the condition AI value row shows the persisted USD amount without requiring a new Agent run
+  And changing condition still triggers a fresh valuate
 ```
 
-**依赖：** Agent `valuate` · **原型：** `06-own-condition.html` · `15-valuation-fail.html`
+**依赖：** Agent `valuate` · **原型：** `06-own-condition.html` · `10-copy-detail.html` · `15-valuation-fail.html`
 
 ---
 
@@ -824,6 +886,15 @@ Scenario: Previously owned detail matches owned edit shell without valuation
   And the note field stays visible; it is disabled unless reason is other
   And condition grades and AI valuation are not shown
 
+Scenario: View footer uses short action labels
+  Given the collector views a previously owned copy
+  Then the footer shows save, re-own, want again, remove, and cancel in one cloud dock row
+  And labels use i18n short copy
+
+Scenario: Create footer is cancel then save
+  Given the collector is on previously owned create
+  Then the footer shows cancel and save in the cloud dock
+
 Scenario: Other reason requires a note
   Given the collector is on the previously owned create or edit surface
   When the collector selects reason other without a note and tries to save
@@ -840,7 +911,7 @@ Scenario: Clicking the photo opens large preview
   Then the shared large image overlay opens with top-right close
 ```
 
-**原型：** `16-previous-detail.html`, `17-image-lightbox.html`
+**原型：** `16-previous-detail.html`, `17-image-lightbox.html`, `20-edit-footer-actions.html`
 
 ---
 
@@ -973,6 +1044,23 @@ Scenario: Edit owned copy condition and photo
   When the collector changes condition or custom photo and saves
   Then changes persist to that copy only
 
+Scenario: Changing condition on my card triggers valuation
+  Given the collector is on my card for an owned copy
+  When the collector selects a condition grade
+  Then Agent valuate runs for that grade (same as join-owned flow)
+  And save may persist the new valuation when the run succeeds
+
+Scenario: My card hydrates persisted valuation into condition AI value
+  Given the owned copy already has a stored valuation
+  When the collector opens my card
+  Then the condition AI value fact shows that amount immediately
+  And Agent valuate is not called solely because the panel opened
+
+Scenario: My card footer uses short action labels
+  Given the collector is on my card
+  Then the footer shows save, no longer owned, remove, and cancel in one cloud dock row
+  And labels use i18n short copy (not long binder phrases)
+
 Scenario: No longer owned navigates to previously owned detail
   Given the collector is on my card
   When the collector chooses no longer owned
@@ -980,7 +1068,7 @@ Scenario: No longer owned navigates to previously owned detail
 
 Scenario: Dismiss my card returns to binder
   Given the collector opened my card from my binder
-  When the collector activates close or presses Escape
+  When the collector activates cancel or presses Escape
   Then they return to my binder owned tab
 
 Scenario: Remove from my binder
@@ -994,7 +1082,7 @@ Scenario: Clicking the copy photo opens large preview
   Then the shared large image overlay opens with top-right close
 ```
 
-**原型：** `10-copy-detail.html`, `17-image-lightbox.html`
+**原型：** `10-copy-detail.html`, `17-image-lightbox.html`, `20-edit-footer-actions.html`
 
 ---
 
@@ -1051,7 +1139,9 @@ Scenario: Catalog shows AI estimate when TCGdex listing is absent
   When the catalog or official card loads
   Then the price slot may first show the unavailable placeholder
   And after Agent estimate_listing succeeds the price shows USD amount
-  And an i18n marker indicates the price is AI-provided (not a marketplace listing)
+  And a compact navy "AI" mark (same as own-edit) indicates AI-provided price
+  And the mark is vertically centered with the amount
+  And the UI does not use the long inline "AI估值" / "AI estimate" phrase for this cue
 
 Scenario: Do not replace a real TCGdex listing with AI
   Given a printing has a TCGdex USD listing
@@ -1066,7 +1156,8 @@ Scenario: AI listing estimate failure keeps placeholder
 ```
 
 **依赖：** AGT-LIST-001 · AGT-LIST-002  
-**排期：** M11
+**排期：** M11  
+**原型：** `01-catalog.html`, `05-print-detail.html`
 
 ---
 
@@ -1079,9 +1170,10 @@ Scenario: Price and catalog timestamps visible
   And missing prices show an explicit placeholder via i18n
 
 Scenario: AI valuation disclaimer
-  Given an AI valuation is shown
-  Then non-official disclaimer copy is available via i18n
+  Given an AI valuation or AI listing estimate is shown
+  Then non-official disclaimer copy is available via i18n (visible cue and/or title/aria on the AI mark)
   And the UI does not claim Pokémon Company or marketplace official valuation
+  And own-edit price facts do not repeat long disclaimer body copy inline
 
 Scenario: Price source distinguishes marketplace vs AI listing estimate
   Given a price is shown from TCGdex listing or from AI estimate_listing
@@ -1111,6 +1203,11 @@ Scenario: Stored collection visible during price refresh
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-10 | 🔄 需求变更 — OWN/BIND：加入已有与我的卡片市价行复用 AI listing 补全；编辑改品相自动 `valuate`；失败文案不得误报「请求无效」 |
+| 2026-08-10 | APP-PRICE-001 / 官方详情：AI 市价用 navy「AI」徽标；官方详情关闭改为 modal-close 小叉 |
+| 2026-08-10 | APP-NAV-001：产品名新标签开 `/readme`；README 三服务+Corpus、仅 zh-CN/en、`/ja/readme`→zh-CN、**含献词**；顶栏品牌居左/导航居中；原型 `23`/`22` |
+| 2026-08-10 | APP-NAV-001：站点献词页脚固定英文 For my son, Aidan；原型 `21` |
+| 2026-08-10 | APP-BIND-002 / APP-PREV-004：编辑底栏短标签 + 浅云脚条；原型 `20` |
 | 2026-08-09 | APP-SRCH-002：识别中改为图鉴扫描（缩略图 + 黄光带 + 不定进度轨），禁静态文案 |
 | 2026-08-09 | 🔄 需求变更 — APP-PRNT-003：详情卡名 `{印刷原名}/{译文}`（UI 拼名）；四入口；API 仍纯译文；ADR-010；产品确认可用 |
 | 2026-08-09 | 关闭回流：binder/want 可 stash；不再拥有→返回卡片详情→关闭 → 我的卡册 |

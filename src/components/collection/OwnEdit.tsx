@@ -14,6 +14,7 @@ import { formatUsd } from "@/lib/tcgdex/map";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
 import { useRouter } from "@/i18n/navigation";
 import { ImageLightbox } from "@/components/catalog/ImageLightbox";
+import { CatalogPriceSlot } from "@/components/catalog/CatalogPriceSlot";
 import { SuccessOverlay } from "./SuccessOverlay";
 
 async function fetchCard(id: string): Promise<CardDetailDto> {
@@ -40,12 +41,20 @@ type ValuationOk = {
   disclaimer_key: string;
 };
 
+type InitialValuation = {
+  valueUsd: number;
+  summary: string;
+  sources: unknown;
+};
+
 type Props = {
   cardId: string;
   /** When set, edit existing owned copy (BIND-002). */
   copyId?: string;
   initialCondition?: ConditionCode;
   initialCustomImageUrl?: string | null;
+  /** Persisted AI condition valuation (hydrate on reopen; no silent re-run). */
+  initialValuation?: InitialValuation;
 };
 
 type SuggestResult = {
@@ -60,6 +69,7 @@ export function OwnEdit({
   copyId,
   initialCondition,
   initialCustomImageUrl,
+  initialValuation,
 }: Props) {
   const t = useTranslations();
   const locale = useLocale();
@@ -71,7 +81,18 @@ export function OwnEdit({
   const [saving, setSaving] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const [valuation, setValuation] = useState<ValuationOk | null>(null);
+  const [valuation, setValuation] = useState<ValuationOk | null>(() =>
+    initialValuation
+      ? {
+          ok: true,
+          value_usd: initialValuation.valueUsd,
+          currency: "USD",
+          summary: initialValuation.summary,
+          sources: initialValuation.sources,
+          disclaimer_key: "agent.disclaimer.valuation",
+        }
+      : null,
+  );
   const [valuating, setValuating] = useState(false);
   const [softWait, setSoftWait] = useState(false);
   const [valuateErrorKey, setValuateErrorKey] = useState<string | null>(null);
@@ -170,7 +191,7 @@ export function OwnEdit({
   );
 
   const runSuggestCondition = useCallback(
-    async (file: File, isReplace: boolean) => {
+    async (file: File, isReplace: boolean, imageRefForValuate?: string | null) => {
       const seq = ++suggestSeq.current;
       setSuggesting(true);
       setSuggestError(false);
@@ -197,8 +218,7 @@ export function OwnEdit({
         setAiSuggested(true);
         setRetryUsed(false);
         if (isReplace) setAiResuggestNotice(true);
-        // Trigger valuation with the stored photo URL for AGT-VAL-002.
-        void runValuate(body.condition_code, customImageUrl);
+        void runValuate(body.condition_code, imageRefForValuate);
       } catch {
         if (suggestSeq.current !== seq) return;
         setSuggestError(true);
@@ -206,7 +226,7 @@ export function OwnEdit({
         if (suggestSeq.current === seq) setSuggesting(false);
       }
     },
-    [locale, runValuate, customImageUrl],
+    [locale, runValuate],
   );
 
   async function onUploadPhoto(file: File) {
@@ -230,7 +250,7 @@ export function OwnEdit({
         return;
       }
       setCustomImageUrl(body.url);
-      void runSuggestCondition(file, isReplace);
+      void runSuggestCondition(file, isReplace, body.url);
     } catch {
       setUploadError(true);
     } finally {
@@ -250,9 +270,7 @@ export function OwnEdit({
     setCondition(code);
     setRetryUsed(false);
     setAiResuggestNotice(false);
-    if (!isEdit) {
-      void runValuate(code, customImageUrl);
-    }
+    void runValuate(code, customImageUrl);
   }
 
   function onRetryValuate() {
@@ -373,7 +391,6 @@ export function OwnEdit({
   }
 
   const card = query.data;
-  const price = formatUsd(card.priceUsd);
   const cardHref = `/cards/${encodeURIComponent(cardId)}`;
   const valueDisplay =
     valuation != null ? formatUsd(valuation.value_usd) : null;
@@ -502,18 +519,21 @@ export function OwnEdit({
                   {t("error.agent.translate_failed")}
                 </p>
               ) : null}
-              <ul className="card-panel-facts">
+              <ul
+                className="card-panel-facts"
+                data-testid="own-price-ledger"
+              >
                 <li>
-                  <span className="k">{t("card.set")}</span>{" "}
+                  <span className="k">{t("card.set")}</span>
                   <span className="v">{displaySetName}</span>
                 </li>
                 <li>
-                  <span className="k">{t("card.number")}</span>{" "}
+                  <span className="k">{t("card.number")}</span>
                   <span className="v">{card.localId}</span>
                 </li>
                 <li>
-                  <span className="k">{t("card.printLang")}</span>{" "}
-                  <span>
+                  <span className="k">{t("card.printLang")}</span>
+                  <span className="v">
                     {card.printLanguage === "zh-tw"
                       ? t("card.printZhTw")
                       : card.printLanguage === "ja"
@@ -522,15 +542,43 @@ export function OwnEdit({
                   </span>
                 </li>
                 <li>
-                  <span className="k">{t("card.rarity")}</span>{" "}
-                  <span>{card.rarity ?? "—"}</span>
+                  <span className="k">{t("card.rarity")}</span>
+                  <span className="v">{card.rarity ?? "—"}</span>
                 </li>
                 <li>
-                  <span className="k">{t("card.market")}</span>{" "}
-                  <span className="v" data-testid="own-price">
-                    {price
-                      ? t("catalog.price", { amount: price })
-                      : t("catalog.priceUnavailable")}
+                  <span className="k">{t("own.newCardPrice")}</span>
+                  <span className="v">
+                    <CatalogPriceSlot
+                      cardId={cardId}
+                      priceUsd={card.priceUsd}
+                      priceSource={card.priceSource}
+                      sourceStyle="mark"
+                      testIdPrice="own-price"
+                      testIdSource="own-price-source"
+                    />
+                  </span>
+                </li>
+                <li>
+                  <span className="k">{t("own.conditionAiValue")}</span>
+                  <span
+                    className={`v${valueDisplay ? "" : " is-empty"}`}
+                    data-testid="own-valuation-value"
+                    title={valuation?.summary || undefined}
+                  >
+                    <span className="card-panel-price-amount">
+                      {valueDisplay
+                        ? t("catalog.price", { amount: valueDisplay })
+                        : t("own.valuation.empty")}
+                    </span>
+                    {valueDisplay ? (
+                      <span
+                        className="card-panel-price-ai-mark"
+                        title={t("agent.disclaimer.valuation")}
+                        aria-label={t("agent.disclaimer.valuation")}
+                      >
+                        AI
+                      </span>
+                    ) : null}
                   </span>
                 </li>
               </ul>
@@ -590,6 +638,54 @@ export function OwnEdit({
           ) : null}
 
           <div className="card-panel-edit-row">
+            {valuating || valuateErrorKey ? (
+              <div
+                className="card-panel-valuation is-transient"
+                role="status"
+                id="valuation-status"
+                data-testid="own-valuation-status"
+                aria-busy={valuating}
+              >
+                <p className="card-panel-valuation-text">
+                  {valuating ? (
+                    <strong>
+                      {softWait
+                        ? t("own.valuation.stillWorking")
+                        : t("own.valuation.working")}
+                    </strong>
+                  ) : (
+                    <>
+                      <strong>{t("own.valuation.failed")}</strong>
+                      <span>
+                        {" "}
+                        · {t(valuateErrorKey as "error.agent.valuate_failed")}
+                      </span>
+                      <span> · {t("own.valuation.saveWithout")}</span>
+                    </>
+                  )}
+                </p>
+                {valuating ? (
+                  <div
+                    className="card-panel-valuation-progress"
+                    data-testid="own-valuation-progress"
+                    aria-hidden="true"
+                  >
+                    <div className="card-panel-valuation-progress-bar" />
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+            {valuateErrorKey && condition && !valuating ? (
+              <button
+                type="button"
+                className="btn-link"
+                data-testid="own-valuate-retry"
+                disabled={retryUsed}
+                onClick={onRetryValuate}
+              >
+                {t("own.valuation.retry")}
+              </button>
+            ) : null}
             <section
               className="card-panel-conditions"
               aria-labelledby="cond-title"
@@ -640,72 +736,6 @@ export function OwnEdit({
                 })}
               </div>
             </section>
-
-            <div
-              className="card-panel-valuation"
-              role="status"
-              id="valuation-status"
-              data-testid="own-valuation-status"
-              aria-busy={valuating}
-            >
-              <p className="card-panel-valuation-text">
-                {!condition ? (
-                  <strong>{t("own.valuation.prompt")}</strong>
-                ) : valuating ? (
-                  <>
-                    <strong>
-                      {softWait
-                        ? t("own.valuation.stillWorking")
-                        : t("own.valuation.working")}
-                    </strong>
-                    <span> · {t("agent.disclaimer.valuation")}</span>
-                  </>
-                ) : valuation && valueDisplay ? (
-                  <>
-                    <strong data-testid="own-valuation-value">
-                      {t("own.valuation.result", { amount: valueDisplay })}
-                    </strong>
-                    <span> · {t("agent.disclaimer.valuation")}</span>
-                    {valuation.summary ? (
-                      <span className="card-panel-valuation-summary">
-                        {valuation.summary}
-                      </span>
-                    ) : null}
-                  </>
-                ) : valuateErrorKey ? (
-                  <>
-                    <strong>{t("own.valuation.failed")}</strong>
-                    <span>
-                      {" "}
-                      · {t(valuateErrorKey as "error.agent.valuate_failed")}
-                    </span>
-                    <span> · {t("own.valuation.saveWithout")}</span>
-                  </>
-                ) : (
-                  <strong>{t("own.valuation.prompt")}</strong>
-                )}
-              </p>
-              {valuating ? (
-                <div
-                  className="card-panel-valuation-progress"
-                  data-testid="own-valuation-progress"
-                  aria-hidden="true"
-                >
-                  <div className="card-panel-valuation-progress-bar" />
-                </div>
-              ) : null}
-            </div>
-            {valuateErrorKey && condition && !valuating ? (
-              <button
-                type="button"
-                className="btn btn-secondary"
-                data-testid="own-valuate-retry"
-                disabled={retryUsed}
-                onClick={onRetryValuate}
-              >
-                {t("own.valuation.retry")}
-              </button>
-            ) : null}
           </div>
         </div>
 
@@ -715,12 +745,14 @@ export function OwnEdit({
           </p>
         ) : null}
 
-        <footer className="card-panel-actions">
+        <footer
+          className={`card-panel-actions card-panel-actions--edit${isEdit ? "" : " card-panel-actions--create"}`}
+        >
           <button
             type="button"
             className="btn btn-primary"
             data-testid="own-save"
-            disabled={!condition || saving || (!isEdit && valuating)}
+            disabled={!condition || saving || valuating}
             onClick={() => void onSave()}
           >
             {saving
@@ -733,7 +765,7 @@ export function OwnEdit({
             <>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn btn-history"
                 data-testid="own-no-longer"
                 onClick={() =>
                   router.push(
@@ -745,7 +777,7 @@ export function OwnEdit({
               </button>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn btn-danger"
                 data-testid="own-remove"
                 onClick={() => void onRemoveOwned()}
               >

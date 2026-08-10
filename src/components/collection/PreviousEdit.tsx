@@ -126,12 +126,15 @@ export function PreviousEdit(props: Props) {
     translateFailed,
   } = useCardTranslation(translateCardId, translateCard);
 
+  // Hydrate editable fields once the owned/previous copy payload arrives.
   useEffect(() => {
     if (props.mode !== "view" || !copyQuery.data) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- form hydrate from query */
     if (copyQuery.data.leaveReasonCode) {
       setReason(copyQuery.data.leaveReasonCode);
     }
     setNote(copyQuery.data.leaveNote ?? "");
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [props.mode, copyQuery.data]);
 
   useEffect(() => {
@@ -495,7 +498,7 @@ export function PreviousEdit(props: Props) {
         ) : null}
 
         <footer
-          className={`card-panel-actions${isCreate ? " card-panel-actions--create" : " card-panel-actions--previous"}`}
+          className={`card-panel-actions card-panel-actions--edit${isCreate ? " card-panel-actions--create" : " card-panel-actions--previous"}`}
         >
           {isCreate ? (
             <>
@@ -530,7 +533,7 @@ export function PreviousEdit(props: Props) {
               </button>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn btn-owned"
                 data-testid="previous-reown"
                 onClick={() =>
                   router.push(`/cards/${encodeURIComponent(cardId)}/own`)
@@ -540,7 +543,7 @@ export function PreviousEdit(props: Props) {
               </button>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn btn-wish"
                 data-testid="previous-want-again"
                 disabled={wantPending}
                 onClick={() => void onWantAgain(cardId)}
@@ -549,7 +552,7 @@ export function PreviousEdit(props: Props) {
               </button>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn btn-danger"
                 data-testid="previous-remove"
                 onClick={() => void onRemove()}
               >
@@ -561,7 +564,7 @@ export function PreviousEdit(props: Props) {
                 data-testid="previous-close-btn"
                 onClick={dismiss}
               >
-                {t("previous.close")}
+                {t("previous.cancel")}
               </button>
             </>
           )}

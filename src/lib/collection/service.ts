@@ -64,6 +64,8 @@ export type CopyValuationDto = {
   currency: string;
   status: "ok" | "unavailable" | "error";
   createdAt: string;
+  summary?: string;
+  sources?: unknown;
 };
 
 export type EnrichedCopyDto = CopyDto & {
@@ -471,6 +473,11 @@ export type ListCopiesResult = {
 
 async function enrichCopy(row: CardCopyRow): Promise<EnrichedCopyDto> {
   const base = toCopyDto(row);
+  let valuation: CopyValuationDto | undefined;
+  if (row.status === "owned") {
+    const map = await fetchLatestValuations([row.id]);
+    valuation = map.get(row.id);
+  }
   try {
     const card = await getCard(row.tcgdexCardId);
     return {
@@ -486,9 +493,10 @@ async function enrichCopy(row: CardCopyRow): Promise<EnrichedCopyDto> {
         priceUsd: card.priceUsd,
         printLanguage: card.printLanguage,
       },
+      ...(valuation ? { valuation } : {}),
     };
   } catch {
-    return { ...base, card: null };
+    return { ...base, card: null, ...(valuation ? { valuation } : {}) };
   }
 }
 
@@ -511,6 +519,8 @@ async function fetchLatestValuations(
       currency: row.currency,
       status: row.status,
       createdAt: row.createdAt.toISOString(),
+      summary: row.summary,
+      sources: row.sourcesJson,
     });
   }
   return map;

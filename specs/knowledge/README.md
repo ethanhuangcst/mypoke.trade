@@ -16,6 +16,9 @@ Product requirements live under `specs/requirement.md`. Architecture decisions l
 | [ui/collection-detail-mockups.md](./ui/collection-detail-mockups.md) | 收藏详情 mock 资产地图与成功流变体 | 2026-08-09 |
 | [ui/catalog-filter-chips.md](./ui/catalog-filter-chips.md) | 目录筛选芯片：方案 C、选项 i18n、英文疏朗（ADR-011） | 2026-08-09 |
 | [ui/catalog-card-tile.md](./ui/catalog-card-tile.md) | 卡牌瓦片四行文案 + 登录态收藏状态底栏 | 2026-08-10 |
+| [ui/edit-footer-actions.md](./ui/edit-footer-actions.md) | 我的卡片 / 有过编辑底栏短标签 + 浅云脚条 | 2026-08-10 |
+| [ui/site-dedication-footer.md](./ui/site-dedication-footer.md) | 全站献词页脚（固定英文） | 2026-08-10 |
+| [ui/header-brand-readme.md](./ui/header-brand-readme.md) | 顶栏品牌导航 + `/readme`（新标签；Corpus；仅 zh-CN/en；三服务卡片） | 2026-08-10 |
 | [ui/catalog-grid-real-art.md](./ui/catalog-grid-real-art.md) | 全集/搜索网格：无真实 art 不进网格（ADR-022） | 2026-08-10 |
 | [ui/control-chrome-locale.md](./ui/control-chrome-locale.md) | 语言三钮常显、控件 navy+pill、短影与原因区字阶 | 2026-08-09 |
 | [ops/local-db-env-precedence.md](./ops/local-db-env-precedence.md) | `.env` vs `.env.local` 与 Compose/远程库迁移对齐 | 2026-08-09 |

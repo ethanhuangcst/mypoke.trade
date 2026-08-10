@@ -35,7 +35,7 @@ export function parsePrintLangFilter(
   value: string | null | undefined,
 ): PrintLangFilter {
   if (value === "all") return "all";
-  if (isTcgdexPrintLang(value)) return value;
+  if (value != null && isTcgdexPrintLang(value)) return value;
   return "en";
 }
 

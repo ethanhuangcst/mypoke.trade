@@ -85,6 +85,15 @@ describe("OfficialCard DQ (APP-DQ-001)", () => {
     );
   });
 
+  it("should_use_modal_close_glyph_not_text_button", async () => {
+    renderCard();
+    await waitFor(() => expect(screen.getByTestId("card-close")).toBeTruthy());
+    const close = screen.getByTestId("card-close");
+    expect(close.className).toContain("modal-close");
+    expect(close.textContent).toBe("×");
+    expect(close.getAttribute("aria-label")).toBeTruthy();
+  });
+
   it("should_render_price_updated_timestamp", async () => {
     renderCard();
     await waitFor(() => expect(screen.getByTestId("card-updated")).toBeTruthy());

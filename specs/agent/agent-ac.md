@@ -66,7 +66,8 @@ Scenario: Unreadable photo returns vision failure
   And no fabricated card identity is returned
 ```
 
-**HTTP 错误约定（2026-08-09）：** 未知路由 / 404 使用 `error_code: LLM_FAILED`（或非 `NO_MATCH`）与 `message_key: error.agent.unavailable`，**禁止**再用 `error.invalid_request`（避免 WebApp 显示「请求无效」误导为客户端坏请求）。
+**HTTP 错误约定（2026-08-09）：** 未知路由 / 404 使用 `error_code: LLM_FAILED`（或非 `NO_MATCH`）与 `message_key: error.agent.unavailable`，**禁止**再用 `error.invalid_request`（避免 WebApp 显示「请求无效」误导为客户端坏请求）。  
+**补充（2026-08-10）：** 请求体 Zod 失败 → `error.invalid_request`；`finish_*` 输出 Zod 失败 → `error.agent.*_failed`（估价用 `error.agent.valuate_failed`），不得冒充客户端坏请求。
 
 ---
 
@@ -182,6 +183,13 @@ Scenario: Valuation summary matches UI locale
   Then summary is written in that UI locale (Simplified Chinese / Japanese)
   And condition codes (NM|LP|MP|HP|DMG) and USD amounts remain untranslated tokens
   And locale "en" keeps an English summary
+
+Scenario: Missing TCGdex listing uses AI printing estimate as anchor
+  Given tcgdex_get_card returns no usable USD listing
+  And estimate_listing can produce an AI printing reference (price_source ai)
+  When valuate runs for a user-final condition_code
+  Then finish_valuation value_usd is derived from that AI printing reference adjusted for condition
+  And the result is not forced to 0 solely because MCP listing was empty
 ```
 
 ---
@@ -207,6 +215,12 @@ Scenario: Structured error on LLM failure
   Then the response is ok false with error_code LLM_FAILED or DEADLINE
   And retryable is set consistently
   And message_key is suitable for i18n without the word "Timeout"
+
+Scenario: Finish payload schema failure is not an invalid client request
+  Given valuate request body passed orchestrator Zod
+  When finish_valuation parsing fails (model output schema invalid)
+  Then the response uses error_code SCHEMA_INVALID or LLM_FAILED
+  And message_key is error.agent.valuate_failed (not error.invalid_request)
 
 Scenario: Max tool rounds exceeded
   Given the model keeps calling tools without finish

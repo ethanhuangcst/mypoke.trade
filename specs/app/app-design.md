@@ -1,6 +1,6 @@
 # MyPoke.trade — WebApp 技术设计
 
-**状态：** 2026-08-09  
+**状态：** 2026-08-10  
 **服务：** `mypoke-web`（Service 1）  
 **依据：** [`architecture.md`](../architecture.md) · [`tech-spec.md`](../tech-spec.md) · [`ADR-006`](../adr/ADR-006-three-independent-services.md) · [`mvp-plan.md`](../mvp-plan.md)  
 **协作设计：** [`agent/agent-design.md`](../agent/agent-design.md) · [`rag/rag-design.md`](../rag/rag-design.md)  
@@ -303,8 +303,9 @@ sequenceDiagram
 | 库 | **`next-intl`**（App Router）；消息为 JSON catalogs |
 | Locales | `zh-CN`（默认）、`ja`、`en` |
 | 路由 | `app/[locale]/...`；默认重定向到 `zh-CN` |
+| 架构说明 | 公开页 `app/[locale]/readme`；顶栏产品名 **新标签**打开；chrome 仅 **zh-CN / en**（`/ja/readme` → `zh-CN`）；文案 `readme.*`；见 ui-guideline §3.0.3 |
 | 协商顺序 | 1) 用户账户/cookie 偏好 2) `Accept-Language` 3) `zh-CN` |
-| 页头 | 横向「中 / 日 / EN」三钮始终可见（APP-I18N-001）；与头像视觉分离 |
+| 页头 | 横向「中 / 日 / EN」三钮始终可见（APP-I18N-001）；与头像视觉分离（readme 页除外：仅中/EN） |
 
 切换 locale：更新 cookie（及已登录用户偏好）并导航到同路径其它 locale 段；**保留** query（筛选、搜索词、`card` id）。
 
@@ -436,6 +437,7 @@ condition.lp
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-10 | 公开 `/readme`：三服务+Corpus；产品名新标签入口；README 仅 zh-CN/en；knowledge `header-brand-readme` |
 | 2026-08-09 | APP-PRNT-003：详情卡名 UI 拼 `{印刷原名}/{译文}`；translate API 仍返回纯译文；四入口共用 |
 | 2026-08-09 | translate：BFF 用 PokeAPI `enToZhHans`/`enToJa` 锚定物种名，避免 LLM 换种 |
 | 2026-08-09 | M07 有过原因行：UI 与 `leave_reason_code` 对齐 ui-guideline §4.5.1（同排芯片+始终可见说明） |

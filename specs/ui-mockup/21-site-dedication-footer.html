@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>21 · 站点献词页脚 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+    <style>
+      .review-wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 28px 16px 72px;
+        position: relative;
+        z-index: 1;
+      }
+      .review-wrap h1 {
+        font-family: var(--font-display);
+        font-size: clamp(1.7rem, 4vw, 2.3rem);
+        color: var(--poke-navy);
+        margin: 0 0 6px;
+        text-shadow: 0 2px 0 rgba(255, 203, 5, 0.4);
+      }
+      .review-lead {
+        color: var(--ink-muted);
+        margin: 0 0 22px;
+        max-width: 62ch;
+        line-height: 1.55;
+      }
+      .copy-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      @media (max-width: 840px) {
+        .copy-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .copy-card {
+        background: #fff;
+        border: 2px solid rgba(0, 58, 112, 0.1);
+        border-radius: 16px;
+        padding: 14px 16px;
+        box-shadow: var(--shadow-card);
+      }
+      .copy-card.is-pick {
+        border-color: var(--poke-yellow);
+        box-shadow: 0 0 0 3px rgba(255, 203, 5, 0.35), var(--shadow-card);
+      }
+      .copy-card .tag {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: var(--poke-navy);
+        background: var(--cta-shine);
+        border: 2px solid rgba(0, 58, 112, 0.12);
+        border-radius: 999px;
+        padding: 2px 10px;
+        margin-bottom: 8px;
+      }
+      .copy-card .tag--mute {
+        background: #eef2f7;
+        border-color: rgba(0, 58, 112, 0.08);
+      }
+      .copy-card h2 {
+        margin: 0 0 6px;
+        font-size: 0.95rem;
+        color: var(--poke-navy);
+      }
+      .copy-card .line {
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        color: var(--poke-navy);
+        margin: 0 0 8px;
+        letter-spacing: 0.02em;
+      }
+      .copy-card p {
+        margin: 0;
+        font-size: 0.82rem;
+        color: var(--ink-muted);
+        line-height: 1.45;
+      }
+      .locale-rows {
+        margin: 10px 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.8rem;
+        color: var(--ink);
+      }
+      .locale-rows li {
+        display: flex;
+        gap: 8px;
+        margin: 4px 0;
+      }
+      .locale-rows .k {
+        flex: 0 0 3.2rem;
+        color: var(--ink-muted);
+        font-weight: 700;
+      }
+      .preview-label {
+        margin: 0 0 10px;
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: var(--poke-navy);
+      }
+      .preview-stage {
+        border-radius: 24px;
+        overflow: hidden;
+        border: 3px solid rgba(0, 58, 112, 0.08);
+        box-shadow: var(--shadow-modal);
+        background: rgba(255, 255, 255, 0.55);
+      }
+      .preview-stage .screen-frame {
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        min-height: 420px;
+        display: flex;
+        flex-direction: column;
+      }
+      .preview-stage .page-main {
+        flex: 1 1 auto;
+        padding-bottom: 12px;
+      }
+      .preview-stage .card-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        max-width: none;
+      }
+      .preview-stage .card-tile {
+        pointer-events: none;
+      }
+      .pair-narrow {
+        margin-top: 22px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 18px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .pair-narrow {
+          grid-template-columns: 1fr;
+        }
+      }
+      .phone-frame {
+        border-radius: 28px;
+        border: 3px solid rgba(0, 58, 112, 0.12);
+        overflow: hidden;
+        background: #fff;
+        box-shadow: var(--shadow-card);
+      }
+      .phone-frame .screen-frame {
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        min-height: 0;
+        box-shadow: none;
+      }
+      .phone-frame .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .phone-frame .page-main {
+        padding: 10px 12px 8px;
+      }
+      .review-actions {
+        margin-top: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="review-wrap">
+      <p style="margin: 0 0 12px">
+        <a href="index.html">← 原型索引</a>
+        ·
+        <a href="01-catalog.html">全集上下文</a>
+      </p>
+      <h1>站点献词页脚</h1>
+      <p class="review-lead">
+        全站舞台底部一条安静的献词铭牌：不抢 Pokémon 字标，也不做成营销页脚。
+        文案确认：固定英文 <strong>For my son, Aidan</strong>（不译三语）。签名记忆点是中间那颗<strong>微型精灵球分隔</strong> + Fredoka 献词行。
+      </p>
+
+      <div class="copy-grid" style="grid-template-columns: 1fr; max-width: 420px">
+        <article class="copy-card is-pick" aria-label="已确认文案">
+          <span class="tag">已确认</span>
+          <h2>献词（英固定）</h2>
+          <p class="line">For my son, Aidan</p>
+          <p>三 locale 共用同一英文字符串（i18n key，不译）。无中文/日文副行。</p>
+        </article>
+      </div>
+
+      <p class="preview-label">桌面 · 舞台内页脚（推荐文案）</p>
+      <div class="pair-narrow">
+        <div class="preview-stage">
+          <div class="screen-frame">
+            <header class="app-header">
+              <div class="app-header-top">
+                <a class="brand" href="01-catalog.html"
+                  ><img
+                    class="brand-logo"
+                    src="assets/pokemon-logo.svg"
+                    width="132"
+                    height="48"
+                    alt="Pokémon"
+                  /><span class="brand-product">MyPoke.Trade</span></a
+                >
+                <div class="header-tools">
+                  <div class="locale-switch" role="group" aria-label="界面语言">
+                    <button type="button" aria-pressed="true">中</button>
+                    <button type="button" aria-pressed="false">日</button>
+                    <button type="button" aria-pressed="false">EN</button>
+                  </div>
+                </div>
+              </div>
+              <nav class="main-nav" aria-label="主导航">
+                <a class="active" href="01-catalog.html">官方全集</a>
+                <a href="08-binder.html">我的卡册</a>
+                <a href="11-want.html">想要的卡</a>
+                <a href="14-register.html">用户管理</a>
+              </nav>
+            </header>
+
+            <main class="page-main">
+              <p class="page-sub" style="margin: 0 0 12px">
+                列表内容省略示意 — 滚动到底可见献词页脚。
+              </p>
+              <div class="card-grid">
+                <div class="card-tile">
+                  <div
+                    class="card-art card-art--photo"
+                    style="
+                      background-image: url('https://assets.tcgdex.net/en/base/base1/4/high.webp');
+                      background-size: cover;
+                      background-position: center;
+                      border: none;
+                    "
+                  ></div>
+                  <p class="card-name">Charizard</p>
+                  <p class="card-set">系列: Base Set</p>
+                  <p class="card-number">卡号：4/102</p>
+                  <p class="card-price">USD 412.00</p>
+                </div>
+                <div class="card-tile">
+                  <div class="card-art variant-blue" aria-hidden="true"></div>
+                  <p class="card-name">Blastoise</p>
+                  <p class="card-set">系列: Base Set</p>
+                  <p class="card-number">卡号：2/102</p>
+                  <p class="card-price">USD 98.00</p>
+                </div>
+                <div class="card-tile">
+                  <div class="card-art variant-green" aria-hidden="true"></div>
+                  <p class="card-name">Venusaur</p>
+                  <p class="card-set">系列: Base Set</p>
+                  <p class="card-number">卡号：15/102</p>
+                  <p class="card-price">USD 72.00</p>
+                </div>
+                <div class="card-tile">
+                  <div class="card-art variant-yellow" aria-hidden="true"></div>
+                  <p class="card-name">Pikachu</p>
+                  <p class="card-set">系列: Base Set</p>
+                  <p class="card-number">卡号：58/102</p>
+                  <p class="card-price">USD 12.00</p>
+                </div>
+              </div>
+            </main>
+
+            <footer class="site-dedication" role="contentinfo">
+              <div class="site-dedication__rule" aria-hidden="true">
+                <span class="site-dedication__ball"></span>
+              </div>
+              <p class="site-dedication__line" lang="en">For my son, Aidan</p>
+            </footer>
+          </div>
+        </div>
+
+        <div>
+          <p class="preview-label">窄屏</p>
+          <div class="phone-frame">
+            <div class="screen-frame">
+              <header class="app-header" style="padding: 8px 12px">
+                <div class="app-header-top">
+                  <a class="brand" href="01-catalog.html"
+                    ><img
+                      class="brand-logo"
+                      src="assets/pokemon-logo.svg"
+                      width="100"
+                      height="36"
+                      alt="Pokémon"
+                    /><span class="brand-product">MyPoke.Trade</span></a
+                  >
+                </div>
+              </header>
+              <main class="page-main">
+                <div class="card-grid">
+                  <div class="card-tile">
+                    <div class="card-art variant-red" aria-hidden="true"></div>
+                    <p class="card-name">Charizard</p>
+                    <p class="card-set">系列: Base</p>
+                    <p class="card-number">卡号：4</p>
+                    <p class="card-price">USD 412</p>
+                  </div>
+                  <div class="card-tile">
+                    <div class="card-art variant-blue" aria-hidden="true"></div>
+                    <p class="card-name">Blastoise</p>
+                    <p class="card-set">系列: Base</p>
+                    <p class="card-number">卡号：2</p>
+                    <p class="card-price">USD 98</p>
+                  </div>
+                </div>
+              </main>
+              <footer class="site-dedication" role="contentinfo">
+                <div class="site-dedication__rule" aria-hidden="true">
+                  <span class="site-dedication__ball"></span>
+                </div>
+                <p class="site-dedication__line" lang="en">For my son, Aidan</p>
+              </footer>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-actions">
+        <p style="margin: 0; color: var(--ink-muted); font-size: 0.9rem; max-width: 56ch">
+          已确认：文案 <strong>For my son, Aidan</strong>（不译）；视觉采用微型精灵球分隔。产品经 layout 全站接入。
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

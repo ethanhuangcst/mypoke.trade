@@ -12,6 +12,7 @@
     ? valuation.querySelector(".card-panel-valuation-text")
     : null;
   var valuationProgress = document.getElementById("valuation-progress");
+  var ledgerValue = document.getElementById("ledger-condition-value");
   var ownSave = document.getElementById("own-save");
   var officialSrc = "https://assets.tcgdex.net/en/base/base1/4/high.webp";
   var objectUrl = null;
@@ -30,6 +31,12 @@
     }
   }
 
+  function setStatusVisible(on) {
+    if (!valuation) return;
+    if (on) valuation.removeAttribute("hidden");
+    else valuation.setAttribute("hidden", "");
+  }
+
   function setValuationProgress(on) {
     if (!valuationProgress) return;
     if (on) {
@@ -41,9 +48,24 @@
     }
   }
 
-  function setValuationHtml(html) {
+  function setStatusHtml(html) {
     if (valuationText) valuationText.innerHTML = html;
-    else if (valuation) valuation.innerHTML = html;
+  }
+
+  function setLedgerEmpty() {
+    if (!ledgerValue) return;
+    ledgerValue.textContent = "—";
+    ledgerValue.classList.add("is-empty");
+  }
+
+  function setLedgerAmount(text) {
+    if (!ledgerValue) return;
+    ledgerValue.classList.remove("is-empty");
+    ledgerValue.innerHTML =
+      '<span class="card-panel-price-amount">' +
+      text +
+      "</span>" +
+      '<span class="price-ai-mark" title="非官方参考估价">AI</span>';
   }
 
   function selectCondition(code, fromAi) {
@@ -74,15 +96,16 @@
 
   function runValuateDemo() {
     if (valuateTimer) clearTimeout(valuateTimer);
-    setValuationHtml("<strong>正在估算参考价…</strong> · 非官方参考估价");
+    setLedgerEmpty();
+    setStatusVisible(true);
+    setStatusHtml("<strong>正在估算参考价…</strong>");
     setValuationProgress(true);
     setSaveDisabled(true);
     valuateTimer = setTimeout(function () {
       setValuationProgress(false);
+      setStatusVisible(false);
       setSaveDisabled(false);
-      setValuationHtml(
-        "<strong>参考估值约 USD 340.00</strong> · 基于你确认的品相 · 非官方估价"
-      );
+      setLedgerAmount("USD 340.00");
     }, 1400);
   }
 
@@ -90,7 +113,9 @@
     if (suggestTimer) clearTimeout(suggestTimer);
     if (loading) loading.removeAttribute("hidden");
     if (badge) badge.setAttribute("hidden", "");
-    setValuationHtml("<strong>正在甄别品相…</strong> 随后估算参考价值 · 非官方");
+    setLedgerEmpty();
+    setStatusVisible(true);
+    setStatusHtml("<strong>正在甄别品相…</strong>");
     setValuationProgress(true);
     setSaveDisabled(true);
     suggestTimer = setTimeout(function () {
@@ -117,8 +142,9 @@
       b.removeAttribute("data-selected");
     });
     setValuationProgress(false);
+    setStatusVisible(false);
+    setLedgerEmpty();
     setSaveDisabled(true);
-    setValuationHtml("<strong>选择品相后开始估算</strong> · 非官方估价");
   }
 
   function setCustomFromFile(file) {
@@ -183,10 +209,9 @@
     });
   }
 
-  // Initial: no condition → save disabled
   setSaveDisabled(true);
+  setStatusVisible(false);
 
-  // Deep-link: 06-own-condition.html?demo=upload
   if (/[?&]demo=upload\b/.test(location.search)) {
     setCustomDemo();
   }

@@ -14,6 +14,7 @@ const TASK_PROMPT_FILES: Record<AgentTask, string> = {
   image_search: "task-image-search.md",
   suggest_condition: "task-suggest-condition.md",
   valuate: "task-valuate.md",
+  estimate_listing: "task-estimate-listing.md",
   translate: "task-translate.md",
 };
 

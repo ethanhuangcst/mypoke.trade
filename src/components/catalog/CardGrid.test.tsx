@@ -94,7 +94,10 @@ describe("CardGrid", () => {
     ]);
     expect(screen.getByTestId("card-tile-set").textContent).toBe("Set: —");
     expect(screen.getByTestId("card-tile-number").textContent).toBe("No.: 4");
-    expect(screen.getByTestId("card-tile-price").textContent).toBe("USD —");
+    // Null TCGdex price may show Estimating… while AI fill runs (APP-PRICE-001).
+    expect(screen.getByTestId("card-tile-price").textContent).toMatch(
+      /^USD —/,
+    );
   });
 
   it("should_hide_status_tags_when_guest", () => {

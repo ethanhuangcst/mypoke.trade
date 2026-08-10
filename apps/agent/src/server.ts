@@ -10,6 +10,7 @@ import {
 } from "../../../src/agent/schemas";
 import { isAuthorized } from "./auth";
 import { loadRepoEnv } from "./load-env";
+import { runEstimateListing, ListingExistsError } from "./estimate-listing";
 import { runImageSearch } from "./image-search";
 import { runSuggestCondition } from "./suggest-condition";
 import { runTranslate } from "./translate";
@@ -32,6 +33,12 @@ const valuateBodySchema = z.object({
   locale: uiLocaleSchema.optional(),
   corpus_version: z.number().int().optional(),
   image_ref: z.string().min(1).optional(),
+});
+
+const estimateListingBodySchema = z.object({
+  tcgdex_card_id: z.string().min(1),
+  locale: uiLocaleSchema.optional(),
+  corpus_version: z.number().int().optional(),
 });
 
 const imageSearchBodySchema = z.object({
@@ -120,12 +127,11 @@ async function handleTranslate(req: IncomingMessage, res: ServerResponse) {
 
 async function handleValuate(req: IncomingMessage, res: ServerResponse) {
   if (!requireAuth(req, res)) return;
+  let body: z.infer<typeof valuateBodySchema>;
   try {
     const raw = await readBody(req);
     const json = raw ? (JSON.parse(raw) as unknown) : {};
-    const body = valuateBodySchema.parse(json);
-    const result = await runValuate(body);
-    sendJson(res, 200, { ok: true, task: "valuate", result });
+    body = valuateBodySchema.parse(json);
   } catch (err) {
     if (err instanceof z.ZodError) {
       sendJson(res, 400, {
@@ -133,6 +139,30 @@ async function handleValuate(req: IncomingMessage, res: ServerResponse) {
         error_code: "SCHEMA_INVALID",
         retryable: false,
         message_key: "error.invalid_request",
+      });
+      return;
+    }
+    sendJson(res, 400, {
+      ok: false,
+      error_code: "SCHEMA_INVALID",
+      retryable: false,
+      message_key: "error.invalid_request",
+    });
+    return;
+  }
+
+  try {
+    const result = await runValuate(body);
+    sendJson(res, 200, { ok: true, task: "valuate", result });
+  } catch (err) {
+    // finish_valuation Zod failures must not look like a bad client request body.
+    if (err instanceof z.ZodError) {
+      console.error("[agent] valuate finish schema failed", err.flatten());
+      sendJson(res, 502, {
+        ok: false,
+        error_code: "SCHEMA_INVALID",
+        retryable: true,
+        message_key: "error.agent.valuate_failed",
       });
       return;
     }
@@ -272,6 +302,76 @@ async function handleSuggestCondition(req: IncomingMessage, res: ServerResponse)
   }
 }
 
+async function handleEstimateListing(req: IncomingMessage, res: ServerResponse) {
+  if (!requireAuth(req, res)) return;
+  let body: z.infer<typeof estimateListingBodySchema>;
+  try {
+    const raw = await readBody(req);
+    const json = raw ? (JSON.parse(raw) as unknown) : {};
+    body = estimateListingBodySchema.parse(json);
+  } catch (err) {
+    if (err instanceof z.ZodError || err instanceof SyntaxError) {
+      sendJson(res, 400, {
+        ok: false,
+        error_code: "SCHEMA_INVALID",
+        retryable: false,
+        message_key: "error.invalid_request",
+      });
+      return;
+    }
+    sendJson(res, 400, {
+      ok: false,
+      error_code: "SCHEMA_INVALID",
+      retryable: false,
+      message_key: "error.invalid_request",
+    });
+    return;
+  }
+
+  try {
+    const result = await runEstimateListing(body);
+    sendJson(res, 200, { ok: true, task: "estimate_listing", result });
+  } catch (err) {
+    if (err instanceof ListingExistsError) {
+      sendJson(res, 409, {
+        ok: false,
+        error_code: "LISTING_EXISTS",
+        retryable: false,
+        message_key: "error.agent.listing_exists",
+        listing_usd: err.listingUsd,
+      });
+      return;
+    }
+    if (err instanceof z.ZodError) {
+      console.error("[agent] estimate_listing finish schema failed", err.flatten());
+      sendJson(res, 502, {
+        ok: false,
+        error_code: "SCHEMA_INVALID",
+        retryable: true,
+        message_key: "error.agent.estimate_listing_failed",
+      });
+      return;
+    }
+    const msg = err instanceof Error ? err.message : "";
+    if (msg === "MCP_FAILED") {
+      sendJson(res, 502, {
+        ok: false,
+        error_code: "MCP_FAILED",
+        retryable: true,
+        message_key: "error.agent.estimate_listing_failed",
+      });
+      return;
+    }
+    console.error("[agent] estimate_listing failed", err);
+    sendJson(res, 502, {
+      ok: false,
+      error_code: "LLM_FAILED",
+      retryable: true,
+      message_key: "error.agent.estimate_listing_failed",
+    });
+  }
+}
+
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
   const method = req.method ?? "GET";
@@ -288,6 +388,11 @@ const server = createServer((req, res) => {
 
   if (method === "POST" && url.pathname === "/v1/tasks/valuate") {
     void handleValuate(req, res);
+    return;
+  }
+
+  if (method === "POST" && url.pathname === "/v1/tasks/estimate_listing") {
+    void handleEstimateListing(req, res);
     return;
   }
 

@@ -23,7 +23,7 @@ function ragToken(): string | null {
 export type PokeRagPrefetchInput = {
   tcgdexCardId: string;
   conditionCode?: string;
-  purpose?: "valuation" | "condition" | "variant";
+  purpose?: "valuation" | "condition" | "variant" | "listing_estimate";
   uiLocale?: "zh-CN" | "ja" | "en";
 };
 

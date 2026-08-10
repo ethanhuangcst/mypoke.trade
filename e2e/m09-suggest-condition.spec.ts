@@ -113,9 +113,8 @@ test.describe("M09 suggest condition (custom photo + AI suggest + save)", () => 
     });
 
     expect(savedBody).toBeTruthy();
-    const body = savedBody;
-    expect(body.conditionCode).toBe("NM");
-    expect(body.customImageUrl).toBe("/uploads/copies/test/photo.jpg");
+    expect(savedBody!.conditionCode).toBe("NM");
+    expect(savedBody!.customImageUrl).toBe("/uploads/copies/test/photo.jpg");
   });
 
   test("should_allow_manual_pick_when_suggest_fails", async ({ page }) => {

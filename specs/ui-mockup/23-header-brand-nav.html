@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>23 · Header 品牌导航 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+    <link rel="stylesheet" href="assets/readme.css" />
+    <style>
+      .review-wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 16px 72px;
+        position: relative;
+        z-index: 1;
+      }
+      .review-wrap > h1 {
+        font-family: var(--font-display);
+        font-size: clamp(1.7rem, 4vw, 2.2rem);
+        color: var(--poke-navy);
+        margin: 0 0 6px;
+        text-shadow: 0 2px 0 rgba(255, 203, 5, 0.35);
+      }
+      .review-lead {
+        color: var(--ink-muted);
+        margin: 0 0 20px;
+        max-width: 62ch;
+        line-height: 1.5;
+      }
+      .wire {
+        margin: 0 0 18px;
+        padding: 12px 14px;
+        background: #fff;
+        border: 2px solid rgba(0, 58, 112, 0.1);
+        border-radius: 14px;
+        font-family: var(--font-data);
+        font-size: 0.72rem;
+        line-height: 1.45;
+        color: var(--poke-navy);
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .preview-stage {
+        border-radius: 28px;
+        overflow: hidden;
+        border: 3px solid rgba(0, 58, 112, 0.08);
+        box-shadow: var(--shadow-modal);
+        background: rgba(255, 255, 255, 0.55);
+        margin-bottom: 16px;
+      }
+      .preview-stage .screen-frame {
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        min-height: 0;
+      }
+      .preview-stage .page-main {
+        padding: 16px 22px 28px;
+        min-height: 120px;
+      }
+      .note {
+        margin: 0 0 20px;
+        font-size: 0.88rem;
+        color: var(--ink-muted);
+      }
+      .note strong {
+        color: var(--poke-navy);
+      }
+
+      /* —— Proposed header v2 —— */
+      .app-header--v2 {
+        position: relative;
+        padding: 10px 22px 14px;
+      }
+      .app-header--v2 .header-tools {
+        position: absolute;
+        top: 12px;
+        right: 22px;
+        z-index: 2;
+      }
+      .app-header--v2 .header-mid {
+        display: flex;
+        justify-content: flex-start;
+        width: 100%;
+        padding-top: 2px;
+      }
+      .app-header--v2 .brand-cluster {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+      }
+      .app-header--v2 .brand-logo-wrap {
+        width: 148px;
+        display: flex;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .app-header--v2 .brand-logo {
+        height: 48px;
+        width: auto;
+      }
+      .app-header--v2 .brand-nav-line {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: 40px;
+        width: 100%;
+      }
+      .app-header--v2 .brand-product--readme {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 148px;
+        margin: 0;
+        padding: 8px 10px;
+        border: none;
+        background: transparent;
+        font-family: var(--font-display);
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: var(--poke-navy);
+        letter-spacing: -0.01em;
+        line-height: 1.1;
+        cursor: pointer;
+        border-radius: 10px;
+        text-align: center;
+        text-decoration: none;
+      }
+      .app-header--v2 .brand-product--readme:hover,
+      .app-header--v2 .brand-product--readme:active,
+      .app-header--v2 .brand-product--readme:visited {
+        background: transparent;
+        color: var(--poke-navy);
+        text-decoration: none;
+        font-weight: 700;
+      }
+      .app-header--v2 .brand-product--readme:focus-visible {
+        outline: 3px solid var(--poke-yellow);
+        outline-offset: 2px;
+      }
+      .app-header--v2 .main-nav {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        width: max-content;
+        max-width: calc(100% - 160px);
+        margin: 0;
+        padding: 0;
+        border: none;
+        z-index: 0;
+      }
+      @media (max-width: 720px) {
+        .app-header--v2 .brand-nav-line {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+        }
+        .app-header--v2 .main-nav {
+          position: static;
+          transform: none;
+          max-width: 100%;
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="review-wrap">
+      <p style="margin: 0 0 12px">
+        <a href="index.html">← 原型索引</a>
+        ·
+        <a href="01-catalog.html">全集</a>
+        ·
+        <a href="22-readme.html">README 全页</a>
+      </p>
+      <h1>Header · 品牌 + 导航</h1>
+      <p class="review-lead">
+        Pokémon 字标 +
+        <strong>MyPoke.Trade</strong>
+        <strong>居左</strong>（与 README chrome 一致）；四枚导航 pill 与产品名
+        <strong>同一行</strong>但<strong>页面水平居中</strong>。点击产品名
+        <strong>新标签</strong>打开 README（非弹层、非第五导航项）。Hover 产品名
+        <strong>不变黄底、不改色、不改风格</strong>。
+      </p>
+
+      <pre class="wire" aria-hidden="true">┌─ header ──────────────────────────────────────────┐
+│  [Pokémon logo]                     问候 头像 退出 中日EN │
+│  MyPoke.Trade      [官方全集] [我的卡册] [想要] [用户]     │
+│  ← brand 居左          ← 四导航 pill 页面水平居中          │
+│  hover MyPoke.Trade：无黄底 / 无改色                        │
+└───────────────────────────────────────────────────┘</pre>
+
+      <p class="note">
+        下方为可点预览：点
+        <strong>MyPoke.Trade</strong>
+        打开
+        <a href="22-readme.html" target="_blank" rel="noopener noreferrer">22-readme.html</a>
+        （新标签，对齐产品）。
+      </p>
+
+      <div class="preview-stage">
+        <div class="screen-frame">
+          <header class="app-header app-header--v2" data-testid="app-header-v2">
+            <div class="header-tools">
+              <div class="user-chip">
+                <span>你好，小明</span>
+                <span class="avatar" aria-hidden="true">明</span>
+                <button type="button" class="btn-logout">退出</button>
+              </div>
+              <div class="locale-switch" role="group" aria-label="界面语言">
+                <button type="button" aria-pressed="true">中</button>
+                <button type="button" aria-pressed="false">日</button>
+                <button type="button" aria-pressed="false">EN</button>
+              </div>
+            </div>
+
+            <div class="header-mid">
+              <div class="brand-cluster">
+                <div class="brand-logo-wrap">
+                  <img
+                    class="brand-logo"
+                    src="assets/pokemon-logo.svg"
+                    width="148"
+                    height="48"
+                    alt="Pokémon"
+                  />
+                </div>
+                <div class="brand-nav-line">
+                  <a
+                    class="brand-product brand-product--readme"
+                    href="22-readme.html"
+                    data-testid="brand-readme"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    MyPoke.Trade
+                  </a>
+                  <nav class="main-nav" aria-label="主导航">
+                    <a class="active" href="01-catalog.html">官方全集</a>
+                    <a href="08-binder.html">我的卡册</a>
+                    <a href="11-want.html">想要的卡</a>
+                    <a href="14-register.html">用户管理</a>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <main class="page-main">
+            <p class="page-sub" style="margin: 0; text-align: center">
+              列表内容省略 · 确认 header：品牌左 · 导航居中 · 产品名新标签开 README · hover 无变色
+            </p>
+          </main>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

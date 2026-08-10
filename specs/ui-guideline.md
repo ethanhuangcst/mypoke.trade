@@ -77,9 +77,10 @@
 
 | 角色 | 推荐（Web） | 用途 |
 | --- | --- | --- |
-| Display | **Fredoka** | 品牌名、空态大标题、烟花成功标题 — 圆胖、有玩具感 |
-| Body | **Nunito** | 段落、按钮、表单、导航 — 圆角无衬线，儿童友好 |
-| Data | **JetBrains Mono** 或 **IBM Plex Mono** | 卡号、系列码、价格 USD — 等宽易核对 |
+| Display | **Fredoka** + CJK 回退 | 品牌名、空态大标题、烟花成功标题 — 圆胖、有玩具感 |
+| Body | **Nunito** + CJK 回退 | 段落、按钮、表单、导航 — 圆角无衬线，儿童友好 |
+| Data | **JetBrains Mono**（或 **IBM Plex Mono**）+ CJK 回退 | 卡号、系列码、价格 USD — 等宽易核对 |
+| CJK | **Noto Sans SC**（栈内另含 PingFang / 微软雅黑等） | 中日文缺字回退；勿单独用等宽字体排中文标题/表头 |
 
 **字号阶梯（桌面 / 移动下限）：**
 
@@ -133,7 +134,7 @@
 | --- | --- |
 | 最大宽 | 约 **1120px**，水平居中 |
 | 外形 | 圆角 **32px**、半透明白底、极淡 navy 描边、`--shadow-modal` |
-| 内结构 | 上：白顶栏（`.app-header`）；下：主内容（`.app-main`） |
+| 内结构 | 上：白顶栏（`.app-header`）；中：主内容（`.app-main`）；下：**献词页脚**（`.site-dedication`） |
 | 外底 | body 浅灰舞台 + 光晕（§2.1）；**无**左侧原型导航、**无**顶部「屏幕编号」状态条 |
 
 静态 HTML 以 `index.html` 与页内链接跳转；变体用 query（如 `07-success.html?flow=want`）。见 [`ui-mockup/README.md`](./ui-mockup/README.md)。
@@ -145,24 +146,61 @@
 
 ```
 ┌─ screen-frame ─────────────────────────────────┐
-│  [Pokémon字标][MyPoke]  问候 头像(黄圆) 退出 [中|日|EN] │
-│     [官方全集] [我的卡册] [想要] [用户]              │  ← 第二行居中 pill
+│  [Pokémon字标]                  问候 头像 退出 [中|日|EN] │
+│  MyPoke.Trade      [官方全集] [我的卡册] [想要] [用户] │  ← 产品名居左 · 四导航居中
 │           [ Pokémon 官方字标 · 大 ]               │
 │              MyPoke.Trade                        │
-│     找卡、收卡，像翻自己的图鉴。                    │
-│     [ 搜索……          ] [搜索] [图片找卡]         │  ← 同行；宽对齐网格
-│     [系列：全部] [稀有度：全部] [印刷语言：英文版]   │
-│     ✓已有  ◌有过  ★想要   （图例）                 │
-│  ▢ 卡   ▢ 卡   ▢ 卡   ▢ 卡                        │  ← 桌面 4 列
-│  ✓ · ★      （瓦片底状态圆标）                     │
-└────────────────────────────────────────────────┘
+│     [ 搜索……          ] [搜索] [图片找卡]         │
+│  ▢ 卡   ▢ 卡   ▢ 卡   ▢ 卡                        │
+│  ── ● ──                                           │
+│         For my son, Aidan                          │
+└────────────────────────────────────────────────────┘
 ```
 
+### 3.0.1 献词页脚（`.site-dedication`）
+
+全站舞台底部一条安静铭牌（原型 `21-site-dedication-footer.html`；**含 `/readme`**，见原型 `22`）：
+
+| 项 | 约定 |
+| --- | --- |
+| 文案 | **固定英文** `For my son, Aidan`（i18n key `footer.dedication`；三 locale 同值，**不译**） |
+| 视觉 | 浅云底脚条 + 居中黄线/微型精灵球分隔 + Fredoka 献词行（navy · 略开字距） |
+| 层级 | 不抢顶栏 Pokémon 字标；无营销链接、无多语言副行 |
+| 范围 | WebApp 各页与架构说明页共用 `AppFooter` |
+
+### 3.0.2 顶栏品牌导航（原型 `23`）
+
+| 项 | 约定 |
+| --- | --- |
+| Logo | 顶行左侧 Pokémon 字标（叠放在产品名之上；不与产品名横排） |
+| 工具 | 顶行右侧：用户区 + 语言三钮（中 / 日 / EN） |
+| 第二行 | `MyPoke.Trade` **居左**（与字标同宽、在 Logo 正下方居中）；四枚导航 pill **同一行且页面水平居中**（产品名不随导航居中） |
+| 产品名 | `target="_blank"` **新标签页**打开 **`/[locale]/readme`**（架构说明）；**不是**弹层、**不是**第五导航项 |
+| Hover | `.brand-product--readme`：**禁止**黄底 / 改色 / 改字重 / 下划线；外观与默认态一致；键盘 `focus-visible` 描边仍保留 |
+| 原型 | `23-header-brand-nav.html` |
+
+### 3.0.3 架构说明页（`/readme` · 原型 `22`）
+
+| 项 | 约定 |
+| --- | --- |
+| 标题 | **架构说明**（i18n `readme.title`）；**无** `Architecture · ADR-006` eyebrow |
+| 入口 | 任意页顶栏产品名 → **新标签**打开 `/[locale]/readme`（见 §3.0.2） |
+| Chrome | **无**主导航、**无**用户登录信息；Pokémon + MyPoke.Trade 叠放 **居左**（回全集，与 WebApp 品牌一致）；语言 **右**（仅 **中文 / EN**，标签「中文」/「EN」）；访问 `/ja/readme` **重定向**到 `zh-CN` |
+| 产品名 hover | 同 §3.0.2：无黄底、无改色、无风格变化 |
+| 页脚 | 与 WebApp 相同：底部 **站点献词**（`.site-dedication` · `For my son, Aidan`）；文内另有 docfoot（源文档与路由） |
+| 内容 | Hero 三服务 **disc** 列表 · 架构目标表 · 逻辑视图 SVG · 边界原则表 · 服务职责**三卡片并排**（能力 **一行一项 disc**） |
+| RAG | 知识层写明 **Corpus** 框架；路径 `knowledge/corpus/{topic}`；topics：condition / valuation / variant / auth |
+| 样式 | `src/styles/readme.css` 与 `specs/ui-mockup/assets/readme.css` 对齐；须覆盖 Tailwind Preflight，恢复 `ul { list-style: disc }` |
+| 字体 | 沿用 §2.2（含 **Noto Sans SC**）；表头/meta 用 body 栈，**勿**用等宽排中文 |
+| 文案 | `messages/*/readme.*`；EN mypoke-web 子弹见 [`knowledge/ui/header-brand-readme.md`](./knowledge/ui/header-brand-readme.md) |
+| 访客 | 可打开（无需登录） |
+| 知识 | [`knowledge/ui/header-brand-readme.md`](./knowledge/ui/header-brand-readme.md) |
+
 - **品牌优先：** 第一视区主视觉为 **大号 Pokémon 官方字标**（`.hero-logo`，约 320px 宽）+ 其下产品名（`.brand-product-hero`，`--font-display` · ~1.15rem）；**不**再跟口语 tagline。字标与产品名不可被其它文案压过。
-- **顶栏第一行：** 白底、底部分割线 + 轻阴影；左 Logo + 副标；右用户区 + **横向语言三钮**（与头像不同形，见 §4.0）。
-  - 已登录：问候 + 头像圆盘 + 退出文字链（无自定义图时为**黄底**训练家徽章首字；有上传头像时为照片圆裁，**无**黄/橙底）
-  - 未登录：**访客**（`--font-body` · navy · weight 700，与问候同阶）+ **登录**文字链（`--poke-blue`，同 `.btn-logout` 字阶）
-- **顶栏第二行：** 四菜单**水平居中** pill 链，位于大号字标**上方**。
+- **顶栏第一行：** 白底；左 Logo；右用户区 + **横向语言三钮**（见 §4.0）。
+  - 已登录：问候 + 头像圆盘 + 退出文字链（无自定义图时为**黄底**训练家徽章首字；有上传头像时为照片圆裁、**无**黄/橙底）
+  - 未登录：**访客** + **登录**文字链
+- **顶栏第二行：** 产品名居左；四菜单 pill **同一行页面居中**（§3.0.2）；产品名 hover 无视觉变化；品牌叠放与 README chrome 一致
 - **搜索行（2026-08-09）：** **单行**三控件——搜索框 +「搜索」+「图片找卡」（i18n `search.uploadFind`）。整组宽度与下方 **卡牌网格同列对齐**：左缘对齐第一行第一张卡左缘，右缘对齐第一行最后一张卡右缘（与 `.card-grid` / `.app-main` 内容宽一致，**不要**再缩成独立 `34.5rem` 窄条导致按钮掉行）。输入框组内弹性占位；`min-height: 52px`；pill、navy 描边、`--shadow-control`。窄屏可允许三控件换行，但仍保持与网格同宽容器。
 - **图片找卡 · AI 识别条（2026-08-09 · 原型 `18-image-search-recognize.html`）：** 搜索行与筛选下方、结果网格上方；居中「图鉴扫描条」气质（浅金→白→云底、`--shadow-card`、`--radius-lg`），**禁止**需求沟通用的红/蓝/黑线框。结构：黄底「AI 识别」徽章 + 标题；**右上角圆形 ×**（40px、navy 描边、白底）关闭识别条；左缩略图（卡面浮起 + 放大镜角标 → lightbox）；右字段清单须含**卡名（印刷原文，不译）、卡号、系列、稀有度、印刷语言**等（标签用「印刷语言」；EN `Print language` 标签列加宽且 `nowrap`，禁止断行）；技能/招式仍可原文/译文。识别成功后：**自动文字搜**（无需再点搜索）；搜索框填「卡名 卡号」；筛选系列/稀有度/印刷语言跟识别；识别条保留在结果上。× **关闭并清空**搜索框、筛选与结果。**再次上传**进入「正在识别中」时同样立即清空旧查询/筛选/结果（ADR-014），避免与上一张卡混淆。
 - **图片找卡 · 识别中（loading / soft · 2026-08-09）：** 禁止仅静态文案「正在识别卡片…」。签名态为 **图鉴扫描**：上传缩略图居中（卡面比例竖卡）+ **黄扫描光带**自上而下循环扫过卡面 + 下方 **不确定进度轨**（加粗黄→蓝箔光滑动条，`role="progressbar"`，`data-testid="image-search-progress"`）+ Fredoka 状态文案；约 10s 追加软提示 `search.imageStillWorking`。`prefers-reduced-motion: reduce` 时扫描光带停在中部、进度轨静态半透明满宽。原型：`18-image-search-recognize.html?phase=loading`。
@@ -177,7 +215,7 @@
 
 | 规则 | 说明 |
 | --- | --- |
-| 形态 | 顶栏第二行居中；每项 pill；移动端可为底栏（拇指区），图标+短标签 |
+| 形态 | 顶栏第二行页面居中；每项 pill；移动端可为底栏（拇指区），图标+短标签 |
 | 激活态 | **`--poke-blue` 实心底 + 白字**（原型 `.main-nav a.active`）；未激活深灰字，hover 浅灰底 |
 | 未登录 | 「我的卡册」「想要的卡」可点，点击走登录回流（需求） |
 | 「有过的卡」 | 仅在「我的卡册」内 Tab，不进顶级导航 |
@@ -226,7 +264,7 @@
 | 1 | 印刷名（当前印刷池 `name`：`en` / `zh-tw` 繁中 / `ja` 日文） | 直出字段 |
 | 2 | 系列行 | `catalog.setLine` → 源文案参考 `Set: {name}`；zh-CN `系列: {name}` |
 | 3 | 卡号行 | `catalog.numberLine` → `No.: {number}`；zh-CN `卡号：{number}`；`{number}` = `localId` 或 `localId/{set official count}`（有官方张数时） |
-| 4 | 价格快照（USD） | `catalog.price` / `catalog.priceUnavailable`；**M11** 若为 AI 市价补全则附加可见标记（i18n，如「AI」/`catalog.priceAiBadge`），不得看起来像普通挂牌 |
+| 4 | 价格快照（USD） | `catalog.price` / `catalog.priceUnavailable`；**M11** AI 市价补全用 **navy 小徽标「AI」**（与加入已有 `card-panel-price-ai-mark` 同款，金额与徽标垂直居中），**禁止**再写「· AI估值」长文案；TCGdex 挂牌仍可「· TCGdex」 |
 
 缺数据：占位色块（无角色）+ 系列/卡号用 `—`；价格用 unavailable key。TCGdex 有挂牌时禁止用 AI 价替换（见 [`mvp-plan.md`](./mvp-plan.md) M11）。
 
@@ -319,12 +357,14 @@
 
 | 区域 | 内容 |
 | --- | --- |
+| 关闭 | 右上角 **小叉**（`.modal-close` · `×` · `aria-label`=`card.close`）；与加入已有同款，**禁止**大号「关闭」pill 按钮 |
 | 标题 | `官方卡片 · {卡名}` |
 | 主体 | 左：官方图（无上传）；右：**描述置顶** + 卡片信息（系列/编号/语言/类型/市价/趋势/更新） |
+| 市价 | TCGdex：`USD … · TCGdex`；AI 补全：`USD …` + navy **AI** 徽标（与加入已有同款，垂直居中） |
 | 底栏 | 已有 / 有过 / 想要（等宽三按钮） |
 
 - 宽度约 **488px**；纵向居中；一屏无内滚
-- 无上传链接；无品相编辑；无免责声明条（市价来源可在信息区「更新」行体现）
+- 无上传链接；无品相编辑；无免责声明条（市价来源可在信息区「更新」行体现；AI 徽标 `title`/`aria-label` 用 `card.aiListingDisclaimer`）
 
 #### 卡片大图预览（四入口共用，mock `17`）
 
@@ -349,11 +389,12 @@
 | **上方** | 左：图 +「上传卡片照片」「恢复官方图鉴」+ **有过** 角标；右：描述 + 卡片信息 |
 | **分隔线** | `card-panel-split` |
 | **下方** | **不再拥有的原因**：同一行横向三枚 `reason-chip`（卖出 / 遗失 / 其他）+ 右侧说明输入框（选「其他」时启用）；控件字阶对齐 `own-cond-row`，非 display 圆体加重 |
-| 底栏（查看） | 重新拥有 · 再次想要 · **从我的卡册中移除** · 关闭 |
-| 底栏（加入） | 保存到有过的卡 · 取消 |
+| 底栏（查看） | **浅云脚条**单行：保存 · 重新拥有 · 再次想要 · 移除 · 取消（短标签） |
+| 底栏（加入） | 同脚条：取消 · 保存 |
 
-- 宽度约 **548px**；官方卡片点「有过」与 09 列表点卡进入**同一页面**（`?mode=create` / 默认查看）
+- 宽度约 **500px**；官方卡片点「有过」与 09 列表点卡进入**同一页面**（`?mode=create` / 默认查看）
 - **无品相区、无 AI 估值条**；原因区字阶与「我的卡片」品相行一致（`font-body` · ~0.73–0.76rem · weight 600/700）；选中用 `--history` 左侧条强调（与已有品相黄条区分）
+- 查看态含「保存」以便修改原因后落库；与确认原型 `20` 视觉同族，按钮为短标签等分单行
 
 #### 我的卡片 / 已有编辑（mock `10` / `06`）
 
@@ -368,11 +409,12 @@
 | 表面 | 底栏操作 |
 | --- | --- |
 | 已有编辑（06） | 保存到我的卡册 · 取消 |
-| 我的卡片（10） | 保存更改 · 不再拥有（→ `16` 选原因） · **从我的卡册中移除** · 关闭 |
+| 我的卡片（10） | **浅云脚条**单行：保存 · 不再拥有（→ `16`） · 移除 · 取消 |
 
-- 宽度约 **548px**；一屏无内滚
-- 关闭：按钮、Escape、点击遮罩
+- 宽度约 **500px**；一屏无内滚
+- 关闭：×、Escape、遮罩、底栏「取消」
 - 官方卡片底栏：§4.3 状态操作钮（已有 / 有过 / 想要）
+- 底栏视觉：`.card-panel-actions--edit` 浅云脚条（与全集状态标签同族），短标签等分单行（约 0.76rem / 高 36px）
 
 **官方卡片译文（mock `05`）：**
 
@@ -564,9 +606,11 @@
   --radius-stage: 32px;
   --shadow-control: 0 2px 0 rgba(0, 58, 112, 0.1), 0 4px 12px rgba(61, 125, 202, 0.14);
   --shadow-card: 0 2px 0 rgba(0, 58, 112, 0.08), 0 6px 18px rgba(61, 125, 202, 0.14);
-  --font-display: "Fredoka", system-ui, sans-serif;
-  --font-body: "Nunito", system-ui, sans-serif;
-  --font-data: "JetBrains Mono", ui-monospace, monospace;
+  --font-cjk: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans TC", "PingFang TC", sans-serif;
+  --font-display: "Fredoka", var(--font-cjk), system-ui, sans-serif;
+  --font-body: "Nunito", var(--font-cjk), system-ui, sans-serif;
+  --font-data: "JetBrains Mono", var(--font-cjk), ui-monospace, monospace;
 }
 ```
 
@@ -611,11 +655,15 @@
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-10 | README：产品名新标签开 `/readme`；chrome 品牌左/语言右（仅 zh-CN·en）；Corpus；三卡片 disc；**含献词页脚**；原型 `22`/`23` |
+| 2026-08-10 | 顶栏：Logo+MyPoke **居左**；四导航 **页面居中**；产品名 hover 无黄底/改色；原型 `23` |
+| 2026-08-10 | 市价 AI：列表/官方详情用 navy「AI」徽标（与加入已有同款、垂直居中）；官方详情关闭改为 `modal-close` 小叉 |
+| 2026-08-10 | 站点献词页脚：固定英文 `For my son, Aidan`；微型精灵球分隔；原型 `21` |
 | 2026-08-09 | 图片找卡识别中：图鉴扫描（缩略图 + 黄光带 + 不确定进度轨）；禁静态文案占位；原型 `18?phase=loading` |
 | 2026-08-09 | 关闭回流：列表 stash 含 binder/want；不再拥有→返回详情→关闭 → 我的卡册 |
 | 2026-08-09 | 有过原因行：芯片与说明同排；说明始终可见、非 other 禁用；见 §4.5.1 |
 | 2026-08-09 | 详情大图预览：四入口点击左侧图；右上关闭；Escape 优先关大图；mock `17` / `image-lightbox.*` |
-| 2026-08-10 | 瓦片收藏状态：底栏三槽色圆+短标签（§4.2 · mock `19`）；访客隐藏 |
+| 2026-08-10 | 编辑底栏：短标签单行 + 浅云脚条（mock `20`）；我的卡片「保存/不再拥有/移除/取消」；有过查看含「保存」改原因 |
 | 2026-08-09 | 卡牌瓦片：桌面 4 列 / 窄屏 2 列；四行文案（英文名、系列、卡号、USD）；见 §4.1 / §8 / knowledge `catalog-card-tile` |
 | 2026-08-09 | 按现有 mockup 回写：App 舞台 `.screen-frame`、页底浅灰光晕、导航蓝激活、状态操作钮、§4.0 页头、烟花三流表、实现资产表 |
 | 2026-08-09 | 印刷语言选项：`en` / `zh-tw` / `ja` / `all`；瓦片第 1 行为印刷池原名（见 knowledge `print-language-pools`） |

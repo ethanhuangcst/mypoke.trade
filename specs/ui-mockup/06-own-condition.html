@@ -56,14 +56,22 @@
                     <p class="card-panel-flavor">
                       Spits fire that is hot enough to melt boulders. Known to unintentionally cause forest fires.
                     </p>
-                    <ul class="card-panel-facts">
-                      <li><span class="k">系列</span> <a href="04-set.html">Base Set</a></li>
-                      <li><span class="k">编号</span> <span class="v">004/102</span></li>
-                      <li><span class="k">语言</span> <span>EN</span></li>
-                      <li><span class="k">类型</span> <span>Fire · HP 120 · Stage2</span></li>
-                      <li><span class="k">市价</span> <span class="v">USD 412.00</span></li>
-                      <li><span class="k">趋势</span> <span>avg7 ↑ · avg30 平稳</span></li>
-                      <li><span class="k">更新</span> <span>2026-08-07 · TCGdex / TCGPlayer</span></li>
+                    <ul class="card-panel-facts" data-testid="own-price-ledger">
+                      <li><span class="k">系列</span><span class="v"><a href="04-set.html">Base Set</a></span></li>
+                      <li><span class="k">编号</span><span class="v">004/102</span></li>
+                      <li><span class="k">语言</span><span class="v">EN</span></li>
+                      <li><span class="k">类型</span><span class="v">Fire · HP 120 · Stage2</span></li>
+                      <li>
+                        <span class="k">新卡价格</span>
+                        <span class="v">
+                          <span class="card-panel-price-amount">USD 412.00</span>
+                          <span class="price-ai-mark" title="AI估值，非挂牌价。">AI</span>
+                        </span>
+                      </li>
+                      <li>
+                        <span class="k">品相估值</span>
+                        <span class="v is-empty" id="ledger-condition-value">—</span>
+                      </li>
                     </ul>
                   </section>
                 </div>
@@ -86,9 +94,14 @@
                 </div>
 
                 <div class="card-panel-edit-row">
-                  <div class="card-panel-valuation" role="status" id="valuation-status">
+                  <div
+                    class="card-panel-valuation is-transient"
+                    role="status"
+                    id="valuation-status"
+                    hidden
+                  >
                     <p class="card-panel-valuation-text">
-                      <strong>选择品相后开始估算</strong> · 非官方估价
+                      <strong>正在估算参考价…</strong>
                     </p>
                     <div
                       class="card-panel-valuation-progress"

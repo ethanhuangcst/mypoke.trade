@@ -10,12 +10,12 @@
 
 ## 1. 概述
 
-`poke-rag` 是 MyPoke.trade 的 **独立 RAG 服务**（进程 / 容器）：离线把策展后的 Pokémon TCG 领域文本 **切块、嵌入、索引**；在线提供 **retrieve / prefetch** HTTP API。调用方为 **Agent 服务（C3）** 与 **WebApp（异步 prefetch）**——**不**嵌入 Next.js 或 Agent 进程。
+`poke-rag` 是 MyPoke.trade 的 **独立 RAG 服务**（进程 / 容器）：知识层采用 **Corpus** 框架——仓库 `knowledge/corpus/{topic}` 为 Git 真相源；离线把策展后的 Pokémon TCG 领域文本 **切块、嵌入、索引**；在线提供 **retrieve / prefetch** HTTP API。调用方为 **Agent 服务（C3）** 与 **WebApp（异步 prefetch）**——**不**嵌入 Next.js 或 Agent 进程。对外架构说明见产品页 `/[locale]/readme`。
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
 │ Service 3 · poke-rag                                         │
-│ 离线：corpus → 切块 → Embedding → pgvector（RAG DB）         │
+│ 离线：Corpus → 切块 → Embedding → pgvector（RAG DB）         │
 │ 在线：retrieve · prefetch · 短 TTL 缓存                        │
 └─────────────────────────────────────────────────────────────┘
           ▲ HTTP                              ▲ HTTP
@@ -25,6 +25,7 @@
 **设计原则**
 
 - **服务独立（ADR-006）** — 独立发布、密钥与扩缩；向量库与 App 用户库逻辑分离
+- **Corpus 框架** — 版本化 Markdown（topics：condition / valuation / variant / auth）；ingest 离线，Agent 仅 HTTP 取 top-k
 - **离线 ingest，在线 retrieve** — 不在用户请求路径上爬网或现建索引
 - **与 TCGdex 分工** — 结构化卡数据与 USD 走 Web/Agent 的 MCP；RAG 只存 **语境知识**
 - **可追溯** — 每条 chunk 绑定 `source_id`；调用方不得将片段表述为官方事实

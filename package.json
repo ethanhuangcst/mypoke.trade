@@ -22,6 +22,7 @@
     "smoke:m08": "tsx scripts/smoke-m08.ts",
     "smoke:m09": "tsx scripts/smoke-m09.ts",
     "smoke:m10": "tsx scripts/smoke-m10.ts",
+    "smoke:m11": "tsx scripts/smoke-m11.ts",
     "smoke:grading": "tsx scripts/smoke-grading.ts",
     "label:clue-gold": "tsx scripts/label-clue-gold.ts",
     "split:exemplars": "tsx scripts/split-exemplars.ts",
@@ -30,6 +31,7 @@
     "agent": "tsx apps/agent/src/server.ts",
     "rag": "tsx apps/rag/src/server.ts",
     "rag:index": "tsx scripts/rag/build-index.ts",
+    "rag:verify-corpus": "tsx scripts/rag/verify-corpus.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push"

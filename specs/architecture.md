@@ -139,7 +139,7 @@ flowchart TB
 - 控件视觉 token（实现时映射到 Tailwind / CSS 变量）：`--control-border`（navy 2px）、`--radius-control`（pill）、`--shadow-control` / `--shadow-card`；按钮、芯片、搜索、表单与语言开关共用（见 ui-guideline §2.3）
 - 三套详情表面（需求强制分离）：
   - **官方卡片**（`05`）：纵向居中 `card-panel`（约 488px）；左官方图 · 右描述+卡片信息 · 底三按钮（已有/有过/想要）；无上传、无品相编辑
-  - **我的卡片**（`10`）/ **加入已有 · 品相编辑**（`06`）：共用 `card-panel--edit`（约 548px）；上信息行（图+上传链接 / 描述+信息）· 分隔 · 下估值+品相列表；我的卡片底栏含保存更改 / 不再拥有 / **从我的卡册中移除** / 关闭
+  - **我的卡片**（`10`）/ **加入已有 · 品相编辑**（`06`）：共用 `card-panel--edit`（约 500px）；上信息行（图+上传链接 / 描述+信息）· 分隔 · 下估值+品相列表；我的卡片底栏浅云脚条：保存 / 不再拥有 / 移除 / 取消
   - **有过的卡片**（`16`）：与 **10** 共用 `card-panel--edit` 壳；下方为**不再拥有的原因**（横向 `sold` / `lost` / `other` + 说明）；无品相、无 AI 估值；**加入有过**（`05` 点「有过」· `?mode=create`）、**查看**（`09` 点卡）、**不再拥有**（`10` 点按钮）均为同一页面
 - React Query：服务端状态与分段加载；Zustand：轻量 UI 状态（弹层、回流 URL）
 - 全部用户可见文案走 i18n（`zh-CN` 默认 / `ja` / `en`）
@@ -227,12 +227,13 @@ sequenceDiagram
 
 **部署：** 独立进程；API：`retrieve`、`prefetch`；旁路 job：`build-index`。  
 **调用方：** Agent（同步 C3）、WebApp（异步 prefetch）。  
-**数据：** 自有向量库（pgvector）；与 App 用户库逻辑分离。
+**数据：** 自有向量库（pgvector）；与 App 用户库逻辑分离。  
+**知识层：** 采用 **Corpus** 框架——仓库 `knowledge/corpus/{topic}` 为 Git 真相源（topics：condition / valuation / variant / auth）；离线 ingest → embedding → 索引；非实时爬全网。
 
 | 层级 | 选择 |
 | --- | --- |
-| 语料 | 仓库版本化 Markdown / JSON |
-| Embedding | DashScope（RAG 服务持有 embedding 密钥） |
+| 语料 | **Corpus**：版本化 Markdown（`knowledge/corpus/`） |
+| Embedding | DashScope / qwen（RAG 服务持有 embedding 密钥） |
 | 索引 | PostgreSQL + pgvector（RAG 库） |
 | 更新 | PR 语料 → build-index；非实时爬全网 |
 
@@ -440,7 +441,7 @@ specs/                  # requirement / architecture / agent / rag / test-strate
 | 目录数据 | 第三方 TCGdex MCP | 不自建图鉴库 |
 | 用户数据 | App PostgreSQL（Web 独写） | tech-spec；与向量库分离 |
 | AI | 独立 Agent + DashScope | 可审计提示词；可单独扩缩 |
-| 知识 | 独立 RAG 服务 + 版本化语料 | 可控、可验收 |
+| 知识 | 独立 RAG + **Corpus**（`knowledge/corpus/`） | 可控、可验收；Git 真相源 |
 | 推理模式 | Agent 内同步短循环（可演进异步） | 超时策略已定义 |
 | 价格 | 默认 USD | 与 TCGPlayer 锚点一致 |
 
@@ -448,6 +449,7 @@ specs/                  # requirement / architecture / agent / rag / test-strate
 
 ## 13. 相关文档
 
+- **对外架构说明页（产品）：** `/[locale]/readme`（仅 zh-CN / en；入口：顶栏产品名新标签打开）— 文案与布局见 [`ui-guideline.md`](./ui-guideline.md) §3.0.3 · [`knowledge/ui/header-brand-readme.md`](./knowledge/ui/header-brand-readme.md) · 原型 `22-readme.html`
 - [`adr/ADR-006-three-independent-services.md`](./adr/ADR-006-three-independent-services.md) — 三服务决策
 - [`adr/ADR-007-print-language-pools.md`](./adr/ADR-007-print-language-pools.md) — 印刷语言卡池 vs UI locale
 - [`mvp-plan.md`](./mvp-plan.md) — MVP 实现规划（M01–M11）

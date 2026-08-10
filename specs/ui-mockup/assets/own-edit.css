@@ -1,8 +1,9 @@
 /* Own-edit / my-card — stacked layout: info top, valuation+conditions bottom */
 
 .card-panel--edit {
-  width: min(548px, calc(100% - 12px));
-  --photo-w: 168px;
+  width: min(500px, calc(100% - 16px));
+  --panel-pad: 14px;
+  --photo-w: 156px;
 }
 
 .card-panel-body {
@@ -25,6 +26,73 @@
   border-top: 1px solid var(--line);
   height: 0;
   flex-shrink: 0;
+}
+
+/* Own-edit facts: shared label column; amount + AI pill as inline text */
+.card-panel--edit .card-panel-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 5px;
+  align-items: start;
+}
+
+.card-panel--edit .card-panel-facts > li {
+  display: contents;
+}
+
+.card-panel--edit .card-panel-facts .k {
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.card-panel--edit .card-panel-facts .v {
+  font-family: var(--font-data, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.card-panel--edit .card-panel-facts .v.is-empty {
+  color: var(--mute);
+  font-weight: 600;
+}
+
+.card-panel--edit .card-panel-facts .card-panel-price-amount {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-panel--edit .card-panel-facts .price-ai-mark,
+.card-panel--edit .card-panel-facts .card-panel-price-ai-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.14em 0.4em;
+  border-radius: 3px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-data, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.68em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  transform: translateY(-0.12em);
+}
+
+.card-panel-valuation.is-transient {
+  background: #eef4fb;
+  border-color: rgba(0, 58, 112, 0.18);
+  color: var(--ink);
+}
+
+.card-panel-valuation.is-transient[hidden] {
+  display: none !important;
 }
 
 .own-ai-notice {

@@ -26,20 +26,27 @@ export async function embedTexts(texts: string[]): Promise<number[][]> {
   if (!texts.length) return [];
   const model = requireEnv("QWEN_EMBED_MODEL");
   const dim = embeddingDim();
-  const completion = await client().embeddings.create({
-    model,
-    input: texts,
-    // DashScope text-embedding-v3 accepts dimensions; omit if unsupported by model.
-    ...(dim > 0 ? { dimensions: dim } : {}),
-  });
-  const byIndex = new Map(
-    completion.data.map((row) => [row.index, row.embedding]),
-  );
-  return texts.map((_, i) => {
-    const emb = byIndex.get(i);
-    if (!emb) throw new Error(`Missing embedding for index ${i}`);
-    return emb;
-  });
+  const batchSize = Number(process.env.RAG_EMBED_BATCH_SIZE ?? 10);
+  const out: number[][] = new Array(texts.length);
+  const openai = client();
+
+  for (let start = 0; start < texts.length; start += batchSize) {
+    const slice = texts.slice(start, start + batchSize);
+    const completion = await openai.embeddings.create({
+      model,
+      input: slice,
+      ...(dim > 0 ? { dimensions: dim } : {}),
+    });
+    const byIndex = new Map(
+      completion.data.map((row) => [row.index, row.embedding]),
+    );
+    for (let i = 0; i < slice.length; i++) {
+      const emb = byIndex.get(i);
+      if (!emb) throw new Error(`Missing embedding for index ${start + i}`);
+      out[start + i] = emb;
+    }
+  }
+  return out;
 }
 
 export async function embedQuery(text: string): Promise<number[]> {

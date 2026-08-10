@@ -1,6 +1,6 @@
 # MyPoke.trade — MVP 实现规划（M01–M11）
 
-**状态：** 2026-08-10（M01–M10 Done · M11 ToDo）  
+**状态：** 2026-08-10（M01–M11 Done）  
 **依据：** [`ADR-006`](./adr/ADR-006-three-independent-services.md) · [`ADR-007`](./adr/ADR-007-print-language-pools.md) · [`architecture.md`](./architecture.md) · [`story-mapping.md`](./story-mapping.md) · [`test-strategy.md`](./test-strategy.md)
 
 本文件定义 **各期交付什么、闭环演示、真实依赖、明确边界**（主链 **M01–M11**）。故事批次以本文为准；与 story-mapping 冲突时回写后者。
@@ -50,7 +50,7 @@
 | **M08** | 以图搜卡 | 上传照片 → 识别条 + 自动文字搜 → 官方卡片 | TCGdex · Agent · LLM(VL) | **Done** |
 | **M09** | 建议品相 | 自定义图 → 真实建议品相 → 有图估价 | TCGdex · Agent · LLM(VL) · RAG · DB | **Done** |
 | **M10** | 增智与体验 | prefetch、估值合计、系列/重置/DQ·PERF | 上表按路径；RAG prefetch 必真 | Done |
-| **M11** | AI 市价 + 语料补全 | 无挂牌 → `estimate_listing` + AI 标注；COND-002；语料 §4 补全索引 | TCGdex · Agent · LLM · RAG | ToDo |
+| **M11** | AI 市价 + 语料补全 | 无挂牌 → `estimate_listing` + AI 标注；COND-002；语料 §4 补全索引 | TCGdex · Agent · LLM · RAG | Done |
 
 † Ready = 实现与验收脚本已绿，待产品负责人确认闭环后改 Done。
 
@@ -75,7 +75,7 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 | 故事 | 备注 | 状态 |
 | --- | --- | --- |
 | APP-I18N-001 | 三语壳 + 语言三钮 | Done |
-| APP-NAV-001 · APP-NAV-002 | 导航；访客可浏览 | Done |
+| APP-NAV-001 · APP-NAV-002 | 导航（品牌居左/四导航居中；产品名新标签开 `/readme`：Corpus·仅 zh-CN/en）；访客可浏览 | Done |
 | APP-CAT-001 | 全集分段 + 筛选（`printLang`=`en`/`zh-tw`/`ja`/`all`） | Done |
 | APP-SRCH-001 | 文字搜索；中文/日文名 × 对应印刷池；别名 × 跨池 | Done |
 | APP-PRNT-001 | 官方卡片详情（裸 id / `zh-tw.{id}` / `ja.{id}`）；大图预览 | Done |
@@ -363,7 +363,7 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 ## M11 — AI 市价补全 + 品相 few-shot 强化 + 语料补全
 
-**状态：ToDo**（排在 M10 之后）
+**状态：Done**（2026-08-10；产品负责人确认闭环可用）
 
 **一句话：** TCGdex 无 USD 挂牌时 Agent+RAG 给出印刷版参考市价并标明 AI；生产加载经测量的品相 few-shot；按 [`rag-design.md`](./rag/rag-design.md) §4 **补全并可索引**全部约定语料主题（不留语料产品债）。
 
@@ -384,13 +384,13 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 | 故事 | 备注 | 状态 |
 | --- | --- | --- |
-| APP-PRICE-001 | Web：缺挂牌时异步请求 AI 市价；展示 AI 标记与免责 | ToDo |
-| APP-DQ-001（补） | UI 渲染 `priceSource=ai` 与 AI 市价免责（M10 已预留 key） | ToDo |
-| AGT-LIST-001 | Task `estimate_listing`（C7 + C2 + C3） | ToDo |
-| AGT-LIST-002 | 合规：AI 市价免责；有 MCP 挂牌则拒绝覆盖 | ToDo |
-| AGT-COND-002 | 品相 few-shot：生产加载 `selected-exemplars.json`（AGT-QUAL-001 产物）；缺配置时回退 `origin=grading`；`smoke:grading` 仍为校准闸门 | ToDo |
+| APP-PRICE-001 | Web：缺挂牌时异步请求 AI 市价；展示 AI 标记与免责 | Done |
+| APP-DQ-001（补） | UI 渲染 `priceSource=ai` 与 AI 市价免责（M10 已预留 key） | Done |
+| AGT-LIST-001 | Task `estimate_listing`（C7 + C2 + C3） | Done |
+| AGT-LIST-002 | 合规：AI 市价免责；有 MCP 挂牌则拒绝覆盖 | Done |
+| AGT-COND-002 | 品相 few-shot：生产加载 `selected-exemplars.json`（AGT-QUAL-001 产物）；缺配置时回退 `origin=grading`；`smoke:grading` 仍为校准闸门 | Done |
 | AGT-RAG-001（复用） | C3 retrieve 服务估价 / 市价语境 | Done（M06） |
-| RAG-CORP-002 | **语料补全：** 按 rag-design §4.1–4.4 落盘并索引全部约定 `source_id`（含自写缺口 + 经审核的公开摘要）；市价语义主题须支撑 `estimate_listing` | ToDo |
+| RAG-CORP-002 | **语料补全：** 按 rag-design §4.1–4.4 落盘并索引全部约定 `source_id`（含自写缺口 + 经审核的公开摘要）；市价语义主题须支撑 `estimate_listing` | Done |
 | RAG-IDX-001（复用） | 语料更新后重建索引 | Done（M06 基线；M11 随 CORP-002 再跑） |
 | RAG-RET-001（复用） | Top-k；市价 / 品相 / 变体 / 真伪主题可检索 | Done（M06） |
 
@@ -401,13 +401,15 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 **闭环 DoD（本期待勾）：**
 
-- [ ] 演示路径 A/B/C 依赖全部真实  
-- [ ] `priceSource=ai` 仅在无挂牌补全成功时展示；有挂牌绝不覆盖  
-- [ ] `knowledge/corpus/` 满足 RAG-CORP-002 清单且 `rag:index` + retrieve 抽样通过  
-- [ ] AGT-COND-002 生产加载路径可演示；闸门 smoke 绿  
-- [ ] 产品负责人确认：「M11 功能闭环可用？」
+- [x] 演示路径 A/B/C 依赖全部真实  
+- [x] `priceSource=ai` 仅在无挂牌补全成功时展示；有挂牌绝不覆盖  
+- [x] `knowledge/corpus/` 满足 RAG-CORP-002 清单且 `rag:index` + retrieve 抽样通过  
+- [x] AGT-COND-002 生产加载路径可演示；闸门 smoke 绿  
+- [x] 产品负责人确认：「M11 功能闭环可用？」（2026-08-10）
 
-**验收（规划）：** `npm run smoke:m11`（Live）· 相关 E2E · `smoke:grading` / `smoke:m09` · `rag:index` 后 CORP 抽样 retrieve  
+**验收：** `npm run smoke:m11`（Live）· `e2e/m11-ai-listing` · `smoke:grading` / `smoke:m09` · `rag:verify-corpus` + `rag:index`
+
+**DoD 验证（2026-08-10）：** `npm run lint`（0 errors）· `tsc --noEmit` · `npm test`（311）· `test:coverage`（`CatalogPriceSlot` + `estimate-listing` lines ≥80%）· `e2e/m11-ai-listing`（2）· `smoke:m11`（Live）· `smoke:grading`（8/10 PASS）· `rag:verify-corpus`（33 ids）· ADR-028 · knowledge `ops/m11-ai-listing`
 
 ---
 
@@ -478,6 +480,9 @@ flowchart LR
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-10 | **M11 产品确认完工：** `estimate_listing` + `priceSource=ai` UI；RAG-CORP-002（corpus_version 2 · 33 source_ids）；AGT-COND-002；`smoke:m11` / `e2e/m11-ai-listing` / `smoke:grading` / `rag:verify-corpus`；ADR-028 · knowledge `ops/m11-ai-listing`；分支 `12-M11` |
+| 2026-08-10 | **APP-NAV-001 文档同步：** 对外 `/readme`（原型 `22`）写明 Corpus、三服务卡片、仅 zh-CN/en；顶栏产品名新标签入口见 knowledge `header-brand-readme` |
+| 2026-08-10 | **M11 Done（待产品确认）：** `estimate_listing` + `priceSource=ai` UI；RAG-CORP-002（corpus_version 2 · 33 source_ids）；AGT-COND-002 闸门绿；`smoke:m11` / `e2e/m11-ai-listing`；ADR-028 |
 | 2026-08-10 | **规格整理：** 模糊项（AGT-COND-002、语料补全 RAG-CORP-002）并入 **M11**；删除已取消 APP-OWN-002 与重复「产品外不做」列举；M10 仅保留已交付 prefetch/体验打磨 |
 | 2026-08-10 | **M10 产品确认完工**：prefetch / 估值合计 / 系列页 / 密码重置（Resend 域名 `mypoke.trade`）/ DQ·PERF；分支 `11-M10`；下一期 **M11** |
 | 2026-08-10 | **M10 Done**：RAG prefetch（in-process TTL cache + Next.js `after()`）+ 估值合计 + 系列页 + 密码重置（Resend）+ DQ/PERF（priceSource、keepPreviousData、infinite query）；`smoke:m10` / `e2e/m10-*`；ADR-026/027；下一期 **M11** |

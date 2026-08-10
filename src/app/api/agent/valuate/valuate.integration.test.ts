@@ -116,9 +116,15 @@ describe("POST /api/agent/valuate", () => {
       }) as never,
     );
     expect(res.status).toBe(200);
-    const sent = JSON.parse(
-      (fetchMock.mock.calls[0][1] as RequestInit).body as string,
-    ) as { image_ref?: string; condition_code: string };
+    expect(fetchMock).toHaveBeenCalled();
+    const [, init] = fetchMock.mock.calls[0] as unknown as [
+      unknown,
+      RequestInit,
+    ];
+    const sent = JSON.parse(String(init.body)) as {
+      image_ref?: string;
+      condition_code: string;
+    };
     expect(sent.image_ref).toBe("data:image/jpeg;base64,AAAA");
     expect(sent.condition_code).toBe("LP");
   });

@@ -331,7 +331,9 @@ export function inferPrintLanguage(
   // Only trust a declared language if it is a supported TCGdex pool; the VL
   // model may read an unsupported code, which downstream cannot query.
   const declared = clues.printLanguage;
-  if (declared && SUPPORTED_PRINT_LANGS.has(declared)) return declared;
+  if (declared && SUPPORTED_PRINT_LANGS.has(declared)) {
+    return declared as "en" | "zh-tw" | "ja" | "fr" | "it" | "de" | "es" | "pt";
+  }
   const sample = [clues.name, ...(clues.rawText ?? [])].filter(Boolean).join(" ");
   if (/[\u3040-\u30ff\u31f0-\u31ff]/.test(sample)) return "ja";
   if (/[\u4e00-\u9fff]/.test(sample)) return "zh-tw";

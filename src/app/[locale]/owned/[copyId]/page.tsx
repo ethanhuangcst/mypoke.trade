@@ -26,12 +26,21 @@ export default async function OwnedEditPage({ params }: Props) {
   if (copy.status !== "owned") {
     notFound();
   }
+  const initialValuation =
+    copy.valuation && copy.valuation.status === "ok"
+      ? {
+          valueUsd: copy.valuation.amountUsd,
+          summary: copy.valuation.summary ?? "",
+          sources: copy.valuation.sources ?? [],
+        }
+      : undefined;
   return (
     <OwnEdit
       cardId={copy.tcgdexCardId}
       copyId={copy.id}
       initialCondition={copy.conditionCode ?? undefined}
       initialCustomImageUrl={copy.customImageUrl}
+      initialValuation={initialValuation}
     />
   );
 }

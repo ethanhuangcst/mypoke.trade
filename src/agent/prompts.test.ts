@@ -17,12 +17,15 @@ describe("agent prompts", () => {
     expect(system).toContain("No official claims");
   });
 
-  it("loads all four task prompts", () => {
+  it("loads all five task prompts", () => {
     expect(loadTaskPrompt("image_search")).toContain("finish_image_search");
     expect(loadTaskPrompt("suggest_condition")).toContain(
       "finish_condition_suggestion",
     );
     expect(loadTaskPrompt("valuate")).toContain("finish_valuation");
+    expect(loadTaskPrompt("estimate_listing")).toContain(
+      "finish_listing_estimate",
+    );
     expect(loadTaskPrompt("translate")).toContain("finish_translation");
   });
 

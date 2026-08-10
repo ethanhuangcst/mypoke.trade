@@ -10,7 +10,7 @@ import { useCardTranslation } from "@/lib/catalog/use-card-translation";
 import { resolveBrowseReturnPath } from "@/lib/auth/last-list-url";
 import { loginPathWithNext } from "@/lib/auth/return-url";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
-import { formatUsd } from "@/lib/tcgdex/map";
+import { CatalogPriceSlot } from "./CatalogPriceSlot";
 import { ImageLightbox } from "./ImageLightbox";
 
 async function fetchCard(id: string, locale: string): Promise<CardDetailDto> {
@@ -162,7 +162,6 @@ export function OfficialCard({ cardId }: Props) {
   }
 
   const card = query.data;
-  const price = formatUsd(card.priceUsd);
   const cardHref = `/cards/${encodeURIComponent(cardId)}`;
 
   return (
@@ -173,16 +172,15 @@ export function OfficialCard({ cardId }: Props) {
       aria-modal="true"
       aria-labelledby="official-card-title"
     >
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          data-testid="card-close"
-          onClick={dismissToBrowse}
-        >
-          {t("card.close")}
-        </button>
-      </div>
+      <button
+        type="button"
+        className="modal-close"
+        data-testid="card-close"
+        aria-label={t("card.close")}
+        onClick={dismissToBrowse}
+      >
+        ×
+      </button>
       <div className="card-panel-grid">
         {card.imageUrl ? (
           <button
@@ -263,19 +261,15 @@ export function OfficialCard({ cardId }: Props) {
               </div>
               <div>
                 <dt>{t("card.market")}</dt>
-                <dd data-testid="card-price">
-                  {price
-                    ? t("catalog.price", { amount: price })
-                    : t("catalog.priceUnavailable")}
-                  {card.priceSource === "tcgdex" ? (
-                    <span
-                      className="card-price-source"
-                      data-testid="card-price-source"
-                    >
-                      {" "}
-                      · {t("card.priceSourceTcgdex")}
-                    </span>
-                  ) : null}
+                <dd>
+                  <CatalogPriceSlot
+                    cardId={cardId}
+                    priceUsd={card.priceUsd}
+                    priceSource={card.priceSource}
+                    sourceStyle="mark"
+                    testIdPrice="card-price"
+                    testIdSource="card-price-source"
+                  />
                 </dd>
               </div>
             </dl>
@@ -284,7 +278,9 @@ export function OfficialCard({ cardId }: Props) {
                 ? t("card.updated", {
                     time: new Date(card.priceUpdatedAt).toLocaleString(),
                   })
-                : t("card.updatedUnknown")}
+                : card.priceUsd != null
+                  ? t("card.updatedUnknown")
+                  : t("card.updatedUnknown")}
             </p>
           </section>
         </div>

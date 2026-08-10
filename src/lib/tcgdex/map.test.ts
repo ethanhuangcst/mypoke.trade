@@ -128,6 +128,26 @@ describe("toDetailDto", () => {
     expect(dto.priceUsd).toBeNull();
     expect(dto.priceSource).toBeUndefined();
   });
+
+  it("should_read_top_level_pricing_when_variants_empty", () => {
+    const detail = {
+      id: "sv1-1",
+      localId: "1",
+      name: "Sprigatito",
+      set: { id: "sv1", name: "Scarlet & Violet" },
+      variants_detailed: [],
+      pricing: {
+        tcgplayer: {
+          unit: "USD",
+          updated: "2026-08-01T00:00:00.000Z",
+          normal: { marketPrice: 0.42 },
+        },
+      },
+    } as CardDetail;
+    const dto = toDetailDto(detail);
+    expect(dto.priceUsd).toBe(0.42);
+    expect(dto.priceSource).toBe("tcgdex");
+  });
 });
 
 describe("formatCollectorNumber", () => {

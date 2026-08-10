@@ -3,7 +3,7 @@
 import { useInfiniteQuery, useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { stashCurrentBrowseUrl } from "@/lib/auth/last-list-url";
 import { fetchFiltersMeta } from "@/lib/catalog/filters-meta";
@@ -51,16 +51,11 @@ export function BinderView() {
   const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const tabFromUrl: Tab =
+  const tab: Tab =
     searchParams.get("tab") === "previous" ? "previous" : "owned";
-  const [tab, setTab] = useState<Tab>(tabFromUrl);
   const [printLang, setPrintLang] = useState<PrintLangFilter>("all");
   const [setFilter, setSetFilter] = useState("all");
   const [rarity, setRarity] = useState("all");
-
-  useEffect(() => {
-    setTab(tabFromUrl);
-  }, [tabFromUrl]);
 
   const status = tab === "owned" ? "owned" : "previously_owned";
 
@@ -84,7 +79,6 @@ export function BinderView() {
   );
 
   function selectTab(next: Tab) {
-    setTab(next);
     setSetFilter("all");
     setRarity("all");
     setPrintLang("all");

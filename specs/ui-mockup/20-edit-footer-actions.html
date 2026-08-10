@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>20 · 编辑底栏按钮简化 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+    <link rel="stylesheet" href="assets/card-panel.css" />
+    <link rel="stylesheet" href="assets/own-edit.css" />
+    <link rel="stylesheet" href="assets/previous-detail.css" />
+    <style>
+      .review-wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+        position: relative;
+        z-index: 1;
+      }
+      .review-wrap h1 {
+        font-family: var(--font-display);
+        font-size: clamp(1.7rem, 4vw, 2.3rem);
+        color: var(--poke-navy);
+        margin: 0 0 6px;
+        text-shadow: 0 2px 0 rgba(255, 203, 5, 0.4);
+      }
+      .review-lead {
+        color: var(--ink-muted);
+        margin: 0 0 20px;
+        max-width: 58ch;
+        line-height: 1.5;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 500px));
+        gap: 22px;
+        align-items: start;
+        justify-content: center;
+      }
+      @media (max-width: 1080px) {
+        .pair {
+          grid-template-columns: minmax(0, 500px);
+        }
+      }
+      .pair-col h2 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+        color: var(--poke-navy);
+      }
+      .pair-col .note {
+        margin: 0 0 12px;
+        font-size: 0.82rem;
+        color: var(--ink-muted);
+      }
+      .pair-col .card-panel {
+        margin: 0;
+        position: relative;
+      }
+      .pair-col .modal-backdrop {
+        position: static;
+        background: transparent;
+        padding: 0;
+        min-height: 0;
+      }
+      .labels {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 10px 0 0;
+      }
+      .labels span {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #eef2f7;
+        color: var(--poke-navy);
+      }
+      .review-actions {
+        margin-top: 22px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="review-wrap">
+      <p style="margin: 0 0 12px">
+        <a href="index.html">← 原型索引</a>
+        ·
+        <a href="10-copy-detail.html">我的卡片 10</a>
+        ·
+        <a href="16-previous-detail.html">有过 16</a>
+      </p>
+      <h1>编辑底栏 · 卡册脚条</h1>
+      <p class="review-lead">
+        弹层约 <strong>500px</strong>（对齐官方卡片量级）。底栏用与全集状态标签同族的
+        <strong>浅云脚条</strong>，短标签单行等分：可读、不挤、不散。
+      </p>
+
+      <div class="pair">
+        <div class="pair-col">
+          <h2>图1 · 我的卡片</h2>
+          <p class="note">保存 · 不再拥有 · 移除 · 取消</p>
+          <div class="modal-backdrop">
+            <div class="card-panel card-panel--edit" role="dialog" aria-labelledby="t1">
+              <header class="card-panel-head">
+                <h3 id="t1">我的卡片 · Erika's Oddish</h3>
+              </header>
+              <div class="card-panel-body" style="padding-bottom: 8px">
+                <div class="card-panel-info-row">
+                  <aside class="card-panel-left">
+                    <figure class="card-panel-photo" data-photo-state="official">
+                      <img
+                        src="https://assets.tcgdex.net/en/gym/gym1/1/high.webp"
+                        alt=""
+                        width="160"
+                      />
+                    </figure>
+                  </aside>
+                  <section class="card-panel-info">
+                    <ul class="card-panel-facts">
+                      <li><span class="k">系列</span> <span class="v">Gym Heroes</span></li>
+                      <li><span class="k">卡号</span> <span class="v">001</span></li>
+                      <li><span class="k">价格</span> <span class="v">USD 0.17</span></li>
+                    </ul>
+                  </section>
+                </div>
+              </div>
+              <footer class="card-panel-actions card-panel-actions--edit">
+                <button type="button" class="btn btn-primary">保存</button>
+                <button type="button" class="btn btn-history">不再拥有</button>
+                <button type="button" class="btn btn-danger">移除</button>
+                <button type="button" class="btn btn-secondary">取消</button>
+              </footer>
+            </div>
+          </div>
+          <div class="labels">
+            <span>保存</span><span>不再拥有</span><span>移除</span><span>取消</span>
+          </div>
+        </div>
+
+        <div class="pair-col">
+          <h2>图2 · 有过的卡片（查看）</h2>
+          <p class="note">保存 · 重新拥有 · 再次想要 · 移除 · 取消（加入态仅「取消 · 保存」）</p>
+          <div class="modal-backdrop">
+            <div class="card-panel card-panel--edit" role="dialog" aria-labelledby="t2" data-mode="view">
+              <header class="card-panel-head">
+                <h3 id="t2">有过的卡片 · Surskit</h3>
+              </header>
+              <div class="card-panel-body" style="padding-bottom: 8px">
+                <div class="card-panel-info-row">
+                  <aside class="card-panel-left">
+                    <figure class="card-panel-photo" data-photo-state="official">
+                      <img
+                        src="https://assets.tcgdex.net/en/sv/sv4/1/high.webp"
+                        alt=""
+                        width="160"
+                      />
+                      <span class="card-panel-badge card-panel-badge--history">有过</span>
+                    </figure>
+                  </aside>
+                  <section class="card-panel-info">
+                    <ul class="card-panel-facts">
+                      <li><span class="k">系列</span> <span class="v">Paradox Rift</span></li>
+                      <li><span class="k">卡号</span> <span class="v">001</span></li>
+                      <li><span class="k">价格</span> <span class="v">USD 0.07</span></li>
+                    </ul>
+                  </section>
+                </div>
+              </div>
+              <footer class="card-panel-actions card-panel-actions--edit card-panel-actions--previous">
+                <button type="button" class="btn btn-primary">保存</button>
+                <button type="button" class="btn btn-owned">重新拥有</button>
+                <button type="button" class="btn btn-wish">再次想要</button>
+                <button type="button" class="btn btn-danger">移除</button>
+                <button type="button" class="btn btn-secondary">取消</button>
+              </footer>
+            </div>
+          </div>
+          <div class="labels">
+            <span>保存</span><span>重新拥有</span><span>再次想要</span><span>移除</span><span>取消</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-actions">
+        <a class="btn btn-primary" href="10-copy-detail.html">打开我的卡片 10</a>
+        <a class="btn btn-secondary" href="16-previous-detail.html">打开有过查看 16</a>
+        <a class="btn btn-secondary" href="16-previous-detail.html?mode=create">打开加入有过（保存·取消）</a>
+      </div>
+    </div>
+  </body>
+</html>

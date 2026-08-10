@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>22 · Architecture — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+    <link rel="stylesheet" href="assets/readme.css" />
+  </head>
+  <body>
+    <p style="margin: 12px 16px 0; font-size: 0.85rem; color: #5c6578; position: relative; z-index: 1">
+      <a href="index.html">← 原型索引</a>
+      ·
+      <a href="23-header-brand-nav.html">Header</a>
+      · README chrome：品牌叠放<strong>居左</strong>（与 WebApp 一致）；语言<strong>右</strong>（仅中/EN）；无主导航/用户区；底栏<strong>献词</strong>同全站；产品名 hover 无黄底改色
+    </p>
+    <div class="screen-frame screen-frame--readme">
+      <!-- chrome: brand 左 · locale 右 -->
+      <div class="readme-chrome">
+        <a class="readme-home" href="01-catalog.html" aria-label="MyPoke.Trade" data-testid="readme-home">
+          <img
+            class="brand-logo"
+            src="assets/pokemon-logo.svg"
+            width="120"
+            height="44"
+            alt="Pokémon"
+          />
+          <span class="brand-product">MyPoke.Trade</span>
+        </a>
+        <div class="locale-switch" role="group" aria-label="Language" data-i18n-aria="localeGroup">
+          <button type="button" aria-pressed="true" data-locale="zh-CN">中文</button>
+          <button type="button" aria-pressed="false" data-locale="en">EN</button>
+        </div>
+      </div>
+
+      <main class="readme-page" data-testid="readme-page">
+        <header class="readme-hero">
+          <h1 data-i18n="hero.title">架构说明</h1>
+          <div class="readme-lead" data-i18n-html="hero.lead">
+            <p>MyPoke.trade 以三个独立服务部署：</p>
+            <ul>
+              <li><strong>mypoke-web</strong>（UI + BFF）</li>
+              <li><strong>poketrade-agent</strong>（任务型 Agent）</li>
+              <li><strong>poke-rag</strong>（检索与索引增强知识库 · <strong>Corpus</strong> 框架）</li>
+            </ul>
+            <p>浏览器只访问 Web；Agent / RAG 仅服务间调用。</p>
+          </div>
+          <ul class="readme-meta">
+            <li data-i18n="meta.region">面向 CN / HK · LLM：qwen / 千问</li>
+            <li data-i18n="meta.catalog">目录数据：TCGdex MCP</li>
+            <li data-i18n="meta.db">用户库与向量库逻辑分离</li>
+          </ul>
+        </header>
+
+        <section class="readme-section" aria-labelledby="goals-title">
+          <h2 id="goals-title" data-i18n="goals.title">架构目标</h2>
+          <table class="readme-table">
+            <thead>
+              <tr>
+                <th data-i18n="goals.thGoal">目标</th>
+                <th data-i18n="goals.thMeaning">含义</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="goals.browse">目录可浏览</td>
+                <td data-i18n="goals.browseDesc">未登录可查 TCGdex、搜索（含以图搜卡）、看印刷版详情</td>
+              </tr>
+              <tr>
+                <td data-i18n="goals.persist">收藏可持久</td>
+                <td data-i18n="goals.persistDesc">已有 / 有过 / 想要副本存 App PostgreSQL，按用户隔离</td>
+              </tr>
+              <tr>
+                <td data-i18n="goals.ai">AI 可辅助</td>
+                <td data-i18n="goals.aiDesc">独立 Agent：读卡、目录定位、品相、估价、翻译、缺价估算</td>
+              </tr>
+              <tr>
+                <td data-i18n="goals.rag">知识可检索</td>
+                <td data-i18n="goals.ragDesc">独立 RAG：Corpus 框架（仓库版本化语料）→ embedding → retrieve / prefetch</td>
+              </tr>
+              <tr>
+                <td data-i18n="goals.degrade">故障可降级</td>
+                <td data-i18n="goals.degradeDesc">Web / Agent / RAG / MCP / LLM 任一失败不得拖垮可浏览面</td>
+              </tr>
+              <tr>
+                <td data-i18n="goals.latency">时延可预期</td>
+                <td data-i18n="goals.latencyDesc">软提示约 10s；同步 task 就绪目标 ≤20s</td>
+              </tr>
+              <tr>
+                <td data-i18n="goals.evolve">可独立演进</td>
+                <td data-i18n="goals.evolveDesc">三进程独立发布与扩缩（ADR-006）</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="readme-section" aria-labelledby="diagram-title">
+          <h2 id="diagram-title" data-i18n="diagram.title">逻辑视图</h2>
+          <p class="readme-prose" data-i18n-html="diagram.prose">
+            分层对应 <code>specs/architecture.md</code> §2：Browser → WebApp BFF → Agent / RAG → 外部与数据。
+          </p>
+          <figure class="readme-diagram">
+            <svg
+              class="readme-diagram-svg"
+              viewBox="0 0 880 520"
+              role="img"
+              data-i18n-aria="diagram.aria"
+              aria-label="三服务逻辑架构图"
+            >
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0 0 L10 5 L0 10 z" fill="#003a70" />
+                </marker>
+              </defs>
+
+              <rect x="360" y="12" width="160" height="44" rx="8" fill="#fff" stroke="#003a70" stroke-width="2" />
+              <text x="440" y="40" text-anchor="middle" class="t-box">Browser · Next.js UI</text>
+              <line x1="440" y1="56" x2="440" y2="78" stroke="#003a70" stroke-width="1.75" marker-end="url(#arr)" />
+
+              <rect x="24" y="82" width="480" height="200" rx="12" fill="#fffdf5" stroke="#003a70" stroke-width="2.25" />
+              <text x="40" y="106" class="t-sect">Service 1 · mypoke-web</text>
+              <text x="40" y="124" class="t-muted" data-i18n="diagram.webSub">UI + BFF · 会话 · 用户库唯一写入口</text>
+
+              <rect x="40" y="140" width="88" height="48" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="84" y="160" text-anchor="middle" class="t-sm">BFF</text>
+              <text x="84" y="176" text-anchor="middle" class="t-xs">Routes</text>
+              <rect x="140" y="140" width="72" height="48" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="176" y="160" text-anchor="middle" class="t-sm">Auth</text>
+              <text x="176" y="176" text-anchor="middle" class="t-xs">Session</text>
+              <rect x="224" y="140" width="72" height="48" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="260" y="160" text-anchor="middle" class="t-sm">Catalog</text>
+              <text x="260" y="176" text-anchor="middle" class="t-xs">+ Search</text>
+              <rect x="308" y="140" width="80" height="48" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="348" y="160" text-anchor="middle" class="t-sm">Collection</text>
+              <text x="348" y="176" text-anchor="middle" class="t-xs">Copies</text>
+              <rect x="400" y="140" width="84" height="48" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="442" y="160" text-anchor="middle" class="t-sm">Clients</text>
+              <text x="442" y="176" text-anchor="middle" class="t-xs">Agent·RAG</text>
+
+              <rect x="40" y="206" width="120" height="52" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="100" y="228" text-anchor="middle" class="t-sm">MCP Client</text>
+              <text x="100" y="244" text-anchor="middle" class="t-xs">catalog / text search</text>
+              <rect x="180" y="206" width="140" height="52" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="250" y="228" text-anchor="middle" class="t-sm">App PostgreSQL</text>
+              <text x="250" y="244" text-anchor="middle" class="t-xs">users · copies · valuations</text>
+              <rect x="340" y="206" width="140" height="52" rx="6" fill="#fff" stroke="#5c6578" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="410" y="228" text-anchor="middle" class="t-sm">Resend</text>
+              <text x="410" y="244" text-anchor="middle" class="t-xs">transactional email</text>
+
+              <rect x="528" y="82" width="328" height="128" rx="12" fill="#f3f8ff" stroke="#003a70" stroke-width="2.25" />
+              <text x="544" y="106" class="t-sect">Service 2 · poketrade-agent</text>
+              <text x="544" y="124" class="t-muted" data-i18n="diagram.agentSub">Task API · harness · 无 App DB 凭证</text>
+              <rect x="544" y="140" width="72" height="48" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="580" y="160" text-anchor="middle" class="t-sm">Tasks</text>
+              <text x="580" y="176" text-anchor="middle" class="t-xs">HTTP</text>
+              <rect x="628" y="140" width="88" height="48" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="672" y="160" text-anchor="middle" class="t-sm">Harness</text>
+              <text x="672" y="176" text-anchor="middle" class="t-xs">tool loop</text>
+              <rect x="728" y="140" width="108" height="48" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="782" y="160" text-anchor="middle" class="t-sm">Prompts</text>
+              <text x="782" y="176" text-anchor="middle" class="t-xs">versioned Git</text>
+
+              <rect x="528" y="228" width="328" height="128" rx="12" fill="#f2faf4" stroke="#003a70" stroke-width="2.25" />
+              <text x="544" y="252" class="t-sect">Service 3 · poke-rag</text>
+              <text x="544" y="270" class="t-muted">retrieve · prefetch · build-index</text>
+              <rect x="544" y="286" width="88" height="48" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="588" y="306" text-anchor="middle" class="t-sm">API</text>
+              <text x="588" y="322" text-anchor="middle" class="t-xs">top-k</text>
+              <rect x="644" y="286" width="88" height="48" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="688" y="306" text-anchor="middle" class="t-sm">Retriever</text>
+              <text x="688" y="322" text-anchor="middle" class="t-xs">pgvector</text>
+              <rect x="744" y="286" width="92" height="48" rx="6" fill="#fff" stroke="#003a70" stroke-width="1.5" />
+              <text x="790" y="306" text-anchor="middle" class="t-sm">Corpus</text>
+              <text x="790" y="322" text-anchor="middle" class="t-xs">knowledge/</text>
+
+              <rect x="24" y="380" width="832" height="120" rx="12" fill="#fafafa" stroke="#5c6578" stroke-width="1.75" stroke-dasharray="5 4" />
+              <text x="40" y="406" class="t-sect">External</text>
+              <rect x="40" y="424" width="150" height="56" rx="6" fill="#fff" stroke="#5c6578" stroke-width="1.5" />
+              <text x="115" y="448" text-anchor="middle" class="t-sm">TCGdex MCP</text>
+              <text x="115" y="464" text-anchor="middle" class="t-xs">catalog · USD · images</text>
+              <rect x="210" y="424" width="150" height="56" rx="6" fill="#fff" stroke="#5c6578" stroke-width="1.5" />
+              <text x="285" y="448" text-anchor="middle" class="t-sm">qwen / 千问</text>
+              <text x="285" y="464" text-anchor="middle" class="t-xs">Chat / Vision · Agent</text>
+              <rect x="380" y="424" width="150" height="56" rx="6" fill="#fff" stroke="#5c6578" stroke-width="1.5" />
+              <text x="455" y="448" text-anchor="middle" class="t-sm">qwen / 千问 Embed</text>
+              <text x="455" y="464" text-anchor="middle" class="t-xs">RAG only</text>
+              <rect x="550" y="424" width="140" height="56" rx="6" fill="#fff" stroke="#5c6578" stroke-width="1.5" />
+              <text x="620" y="448" text-anchor="middle" class="t-sm">RAG PostgreSQL</text>
+              <text x="620" y="464" text-anchor="middle" class="t-xs">chunks · pgvector</text>
+              <rect x="710" y="424" width="126" height="56" rx="6" fill="#fff" stroke="#5c6578" stroke-width="1.5" />
+              <text x="773" y="448" text-anchor="middle" class="t-sm">Ports</text>
+              <text x="773" y="464" text-anchor="middle" class="t-xs">3000 · 3101 · 3102</text>
+
+              <line x1="504" y1="160" x2="528" y2="160" stroke="#003a70" stroke-width="1.75" marker-end="url(#arr)" />
+              <text x="508" y="152" class="t-link">tasks</text>
+              <line x1="504" y1="230" x2="528" y2="270" stroke="#003a70" stroke-width="1.5" marker-end="url(#arr)" />
+              <text x="470" y="258" class="t-link">prefetch</text>
+              <line x1="692" y1="210" x2="692" y2="228" stroke="#003a70" stroke-width="1.75" marker-end="url(#arr)" />
+              <text x="702" y="222" class="t-link">C3</text>
+              <line x1="100" y1="258" x2="100" y2="380" stroke="#5c6578" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)" />
+              <line x1="672" y1="188" x2="285" y2="424" stroke="#5c6578" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#arr)" />
+              <line x1="780" y1="334" x2="620" y2="424" stroke="#5c6578" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#arr)" />
+              <line x1="720" y1="188" x2="115" y2="424" stroke="#5c6578" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#arr)" />
+            </svg>
+            <figcaption class="readme-diagram-note" data-i18n="diagram.note">
+              实线：产品主路径（BFF → Agent / RAG）· 虚线：出站外部依赖
+            </figcaption>
+          </figure>
+        </section>
+
+        <section class="readme-section" aria-labelledby="principles-title">
+          <h2 id="principles-title" data-i18n="principles.title">边界原则</h2>
+          <table class="readme-table readme-table--principles">
+            <thead>
+              <tr>
+                <th data-i18n="principles.thPrinciple">原则</th>
+                <th data-i18n="principles.thMeaning">含义</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="p1.title">浏览器只访问 WebApp</td>
+                <td data-i18n="p1.body">不直连 Agent、RAG、LLM、MCP、数据库或密钥。</td>
+              </tr>
+              <tr>
+                <td data-i18n="p2.title">三服务边界不可合并为长期架构</td>
+                <td data-i18n="p2.body">Web 管会话与业务落库；Agent 管推理循环；RAG 管知识检索与索引。</td>
+              </tr>
+              <tr>
+                <td data-i18n="p3.title">WebApp BFF 汇聚产品面</td>
+                <td data-i18n-html="p3.body">鉴权、分页、错误码、i18n <code>messageKey</code>；以服务凭证调用 Agent / RAG。</td>
+              </tr>
+              <tr>
+                <td data-i18n="p4.title">Agent 无用户业务库写权限</td>
+                <td data-i18n-html="p4.body">返回结构化结果；Web 写入 <code>valuations</code> / 展示候选。</td>
+              </tr>
+              <tr>
+                <td data-i18n="p5.title">MCP 只做工具边界</td>
+                <td data-i18n="p5.body">Web（目录 / 文字搜）与 Agent（C2）均可调用；业务规则留在 Collection / prompts。</td>
+              </tr>
+              <tr>
+                <td data-i18n="p6.title">RAG 的 Corpus 与索引由 RAG 服务所有</td>
+                <td data-i18n="p6.body">语料经 Corpus 框架离线入库；Agent 仅经 HTTP 取 top-k。</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="readme-section" aria-labelledby="services-title">
+          <h2 id="services-title" data-i18n="svc.title">服务职责</h2>
+          <div class="readme-svc-grid">
+            <article class="readme-svc readme-svc--web">
+              <h3>mypoke-web <span class="port">:3000</span></h3>
+              <p class="readme-svc-sum" data-i18n="svc.webRole">UI + BFF · 产品唯一入口</p>
+              <ul>
+                <li data-i18n-html="svc.web1"><strong>Auth</strong>：注册 / 登录 / 重置（Resend）</li>
+                <li data-i18n-html="svc.web2"><strong>Catalog / Search</strong>：调 TCGdex MCP</li>
+                <li data-i18n-html="svc.web3"><strong>以图搜卡</strong>：调 Agent 识别图片文字</li>
+                <li data-i18n-html="svc.web4"><strong>已有 / 有过 / 想要</strong>：用户卡片副本（卡册）</li>
+                <li data-i18n-html="svc.web5"><strong>智能估价</strong>：调用 Agent</li>
+                <li data-i18n-html="svc.web6"><strong>智能估品相</strong>：调用 Agent</li>
+                <li data-i18n-html="svc.web7"><strong>Agent / RAG Client</strong>：超时、凭证、错误映射</li>
+              </ul>
+            </article>
+            <article class="readme-svc readme-svc--agent">
+              <h3>poketrade-agent <span class="port">:3101</span></h3>
+              <p class="readme-svc-sum" data-i18n="svc.agentRole">LLM：qwen / 千问。能力：</p>
+              <ul>
+                <li data-i18n-html="svc.agent1"><strong>C1</strong> 读卡</li>
+                <li data-i18n-html="svc.agent2"><strong>C2</strong> 目录定位（MCP）</li>
+                <li data-i18n-html="svc.agent3"><strong>C3</strong> 知识检索（RAG）</li>
+                <li data-i18n-html="svc.agent4"><strong>C4</strong> 品相（图片识别与 OCR）</li>
+                <li data-i18n-html="svc.agent5"><strong>C5</strong> 卡片按品相估价</li>
+                <li data-i18n-html="svc.agent6"><strong>C6</strong> 卡片内容翻译</li>
+                <li data-i18n-html="svc.agent7"><strong>C7</strong> 缺挂牌市价估算</li>
+              </ul>
+            </article>
+            <article class="readme-svc readme-svc--rag">
+              <h3>poke-rag <span class="port">:3102</span></h3>
+              <p class="readme-svc-sum" data-i18n-html="svc.ragSum">
+                检索 / prefetch / build-index<br />
+                知识层采用 <strong>Corpus</strong> 框架（Git 真相源）
+              </p>
+              <ul>
+                <li data-i18n-html="svc.rag1"><strong>Corpus</strong>：版本化 Markdown</li>
+                <li data-i18n-html="svc.rag2"><strong>路径</strong>：<code>knowledge/corpus/{topic}</code></li>
+                <li data-i18n-html="svc.rag3">condition / valuation / variant / auth</li>
+                <li data-i18n-html="svc.rag4"><strong>Embedding</strong>：qwen / 千问</li>
+                <li data-i18n-html="svc.rag5"><strong>索引</strong>：PostgreSQL + pgvector</li>
+                <li data-i18n-html="svc.rag6"><strong>调用</strong>：Agent 同步；Web 异步 prefetch</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <footer class="readme-docfoot">
+          <p data-i18n-html="foot.sources">
+            源文档：<code>specs/architecture.md</code> ·
+            <code>specs/adr/ADR-006-three-independent-services.md</code> ·
+            app / agent / rag design
+          </p>
+          <p data-i18n-html="foot.route">产品路由：<code>/[locale]/readme</code>（zh-CN / en）</p>
+        </footer>
+      </main>
+
+      <footer class="site-dedication" role="contentinfo" data-testid="site-dedication">
+        <div class="site-dedication__rule" aria-hidden="true">
+          <span class="site-dedication__ball"></span>
+        </div>
+        <p class="site-dedication__line" lang="en">For my son, Aidan</p>
+      </footer>
+    </div>
+    <script src="assets/readme-i18n.js"></script>
+  </body>
+</html>

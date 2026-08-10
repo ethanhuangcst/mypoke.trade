@@ -63,8 +63,8 @@ export const finishConditionSuggestionSchema = z.object({
 
 export const valuationMcpSourceSchema = z.object({
   card_id: z.string().min(1),
-  price_usd: z.number().nonnegative().optional(),
-  updated_at: z.string().optional(),
+  price_usd: z.number().nonnegative().nullish(),
+  updated_at: z.string().nullish(),
 });
 
 export const valuationRagSourceSchema = z.object({
@@ -90,6 +90,20 @@ export const finishValuationSchema = z.object({
   confidence: z.number().min(0).max(1).optional(),
 });
 
+export const finishListingEstimateSchema = z.object({
+  value_usd: z.number().nonnegative(),
+  currency: z.literal("USD"),
+  summary: z.string().min(1),
+  sources: z.object({
+    rag: valuationRagSourceSchema,
+    llm: valuationLlmSourceSchema.optional(),
+    mcp_listing: z.null(),
+  }),
+  price_source: z.literal("ai"),
+  disclaimer_key: z.literal("agent.disclaimer.listing_estimate"),
+  confidence: z.number().min(0).max(1).optional(),
+});
+
 export const finishTranslationSchema = z.object({
   fields: z.record(z.string(), z.string()),
   source_locale: uiLocaleSchema,
@@ -108,6 +122,7 @@ const FINISH_SCHEMAS = {
   image_search: finishImageSearchSchema,
   suggest_condition: finishConditionSuggestionSchema,
   valuate: finishValuationSchema,
+  estimate_listing: finishListingEstimateSchema,
   translate: finishTranslationSchema,
 } as const;
 
@@ -115,6 +130,7 @@ export type FinishPayloadByTask = {
   image_search: z.infer<typeof finishImageSearchSchema>;
   suggest_condition: z.infer<typeof finishConditionSuggestionSchema>;
   valuate: z.infer<typeof finishValuationSchema>;
+  estimate_listing: z.infer<typeof finishListingEstimateSchema>;
   translate: z.infer<typeof finishTranslationSchema>;
 };
 

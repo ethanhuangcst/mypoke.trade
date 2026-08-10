@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LastListRestore } from "@/components/catalog/LastListRestore";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { AppFooter } from "@/components/layout/AppFooter";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { getSessionUser } from "@/lib/auth/session";
 import { routing, type AppLocale } from "@/i18n/routing";
@@ -37,7 +38,8 @@ export default async function LocaleLayout({ children, params }: Props) {
                 <AppHeader />
               </Suspense>
               <LastListRestore />
-              <main className="app-main">{children}</main>
+              <div className="app-main">{children}</div>
+              <AppFooter />
             </div>
           </AppProviders>
         </NextIntlClientProvider>

@@ -69,6 +69,29 @@ export function hasCatalogArt(brief: { image?: string }): boolean {
   return Boolean(brief.image?.trim());
 }
 
+function usdFromTcgplayer(tp: {
+  updated?: string;
+  holofoil?: { marketPrice?: number; midPrice?: number; lowPrice?: number };
+  normal?: { marketPrice?: number; midPrice?: number; lowPrice?: number };
+  reverseHolofoil?: {
+    marketPrice?: number;
+    midPrice?: number;
+    lowPrice?: number;
+  };
+}): { priceUsd: number; priceUpdatedAt: string | null } | null {
+  const foil =
+    tp.holofoil?.marketPrice ??
+    tp.holofoil?.midPrice ??
+    tp.normal?.marketPrice ??
+    tp.normal?.midPrice ??
+    tp.reverseHolofoil?.marketPrice ??
+    tp.reverseHolofoil?.midPrice;
+  if (typeof foil === "number" && Number.isFinite(foil)) {
+    return { priceUsd: foil, priceUpdatedAt: tp.updated ?? null };
+  }
+  return null;
+}
+
 function pickUsd(detail: CardDetail): {
   priceUsd: number | null;
   priceUpdatedAt: string | null;
@@ -77,16 +100,13 @@ function pickUsd(detail: CardDetail): {
   for (const v of variants) {
     const tp = v.pricing?.tcgplayer;
     if (!tp) continue;
-    const foil =
-      tp.holofoil?.marketPrice ??
-      tp.holofoil?.midPrice ??
-      tp.normal?.marketPrice ??
-      tp.normal?.midPrice ??
-      tp.reverseHolofoil?.marketPrice ??
-      tp.reverseHolofoil?.midPrice;
-    if (typeof foil === "number" && Number.isFinite(foil)) {
-      return { priceUsd: foil, priceUpdatedAt: tp.updated ?? null };
-    }
+    const hit = usdFromTcgplayer(tp);
+    if (hit) return hit;
+  }
+  const top = detail.pricing?.tcgplayer;
+  if (top) {
+    const hit = usdFromTcgplayer(top);
+    if (hit) return hit;
   }
   return { priceUsd: null, priceUpdatedAt: null };
 }

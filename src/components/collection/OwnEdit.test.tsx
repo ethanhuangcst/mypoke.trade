@@ -100,3 +100,121 @@ describe("OwnEdit lightbox", () => {
     expect(push).not.toHaveBeenCalled();
   });
 });
+
+describe("OwnEdit edit footer", () => {
+  it("should_show_short_cloud_dock_labels_when_editing_owned_copy", async () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <NextIntlClientProvider locale="en" messages={en}>
+          <OwnEdit cardId="base1-4" copyId="copy-1" initialCondition="NM" />
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(screen.getByTestId("own-edit")).toBeTruthy());
+
+    const footer = screen.getByTestId("own-save").closest("footer");
+    expect(footer?.className).toContain("card-panel-actions--edit");
+    expect(screen.getByTestId("own-save").textContent).toBe("Save");
+    expect(screen.getByTestId("own-no-longer").textContent).toBe("Release");
+    expect(screen.getByTestId("own-remove").textContent).toBe("Remove");
+    expect(screen.getByTestId("own-cancel").textContent).toBe("Cancel");
+  });
+});
+
+describe("OwnEdit price ledger", () => {
+  it("should_hydrate_persisted_condition_valuation_without_calling_valuate", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo) => {
+      const url = String(input);
+      if (url.includes("/api/cards/")) {
+        return Response.json(cardDto);
+      }
+      return new Response(null, { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <NextIntlClientProvider locale="en" messages={en}>
+          <OwnEdit
+            cardId="base1-4"
+            copyId="copy-1"
+            initialCondition="LP"
+            initialValuation={{
+              valueUsd: 7.2,
+              summary: "LP from AI listing anchor",
+              sources: [],
+            }}
+          />
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId("own-edit")).toBeTruthy());
+    expect(screen.getByTestId("own-price-ledger").textContent).toContain(
+      "New-card price",
+    );
+    expect(screen.getByTestId("own-price-ledger").textContent).toContain(
+      "Condition value",
+    );
+    expect(screen.getByTestId("own-valuation-value").textContent).toContain(
+      "7.20",
+    );
+    expect(screen.queryByTestId("own-valuation-status")).toBeNull();
+    expect(
+      fetchMock.mock.calls.some((c) => String(c[0]).includes("/api/agent/valuate")),
+    ).toBe(false);
+  });
+
+  it("should_show_transient_status_only_while_valuating", async () => {
+    let resolveValuate: ((value: Response) => void) | undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo) => {
+        const url = String(input);
+        if (url.includes("/api/cards/")) {
+          return Response.json(cardDto);
+        }
+        if (url.includes("/api/agent/valuate")) {
+          return new Promise<Response>((resolve) => {
+            resolveValuate = resolve;
+          });
+        }
+        return new Response(null, { status: 404 });
+      }),
+    );
+
+    renderOwn();
+    await waitFor(() => expect(screen.getByTestId("own-edit")).toBeTruthy());
+    fireEvent.click(screen.getByTestId("own-cond-LP"));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("own-valuation-status")).toBeTruthy(),
+    );
+    expect(screen.getByTestId("own-valuation-progress")).toBeTruthy();
+    expect(screen.getByTestId("own-valuation-value").textContent).toBe("—");
+
+    resolveValuate?.(
+      Response.json({
+        ok: true,
+        value_usd: 7.2,
+        currency: "USD",
+        summary: "ok",
+        sources: [],
+        disclaimer_key: "agent.disclaimer.valuation",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId("own-valuation-value").textContent).toContain(
+        "7.20",
+      ),
+    );
+    expect(screen.queryByTestId("own-valuation-status")).toBeNull();
+  });
+});

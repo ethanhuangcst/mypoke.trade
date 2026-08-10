@@ -7,7 +7,7 @@ export const retrieveBodySchema = z.object({
   tcgdexCardId: z.string().min(1),
   conditionCode: z.enum(["NM", "LP", "MP", "HP", "DMG"]).optional(),
   printLang: z.string().optional(),
-  purpose: z.enum(["valuation", "condition", "variant"]),
+  purpose: z.enum(["valuation", "condition", "variant", "listing_estimate"]),
   uiLocale: z.enum(["zh-CN", "ja", "en"]).optional(),
 });
 
@@ -26,12 +26,26 @@ export type RetrieveResult = {
   cacheHit: boolean;
 };
 
+function purposeQueryHints(purpose: RetrieveBody["purpose"]): string {
+  switch (purpose) {
+    case "listing_estimate":
+      return "listing estimate reference market price vs ask liquidity no marketplace override AI reference";
+    case "condition":
+      return "condition grades defects NM LP MP HP DMG subjectivity";
+    case "variant":
+      return "rarity finish holofoil reverse holo edition";
+    case "valuation":
+    default:
+      return "valuation disclaimer pricing semantics condition grades market price";
+  }
+}
+
 function buildQueryText(body: RetrieveBody): string {
   const parts = [
     `purpose ${body.purpose}`,
     `card ${body.tcgdexCardId}`,
     body.conditionCode ? `condition ${body.conditionCode}` : "",
-    "valuation disclaimer pricing semantics condition grades market price",
+    purposeQueryHints(body.purpose),
   ];
   return parts.filter(Boolean).join(" ");
 }

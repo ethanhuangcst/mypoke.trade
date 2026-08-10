@@ -5,7 +5,7 @@ source_type: self
 locale: en
 topics: [pricing.semantics, pricing.liquidity]
 print_langs: [any]
-corpus_version: 1
+corpus_version: 2
 license_note: "Self-authored pricing semantics summary"
 ---
 

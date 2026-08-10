@@ -84,6 +84,39 @@ export const cardDetailSchema = z.object({
       }),
     )
     .optional(),
+  /** Some TCGdex payloads expose TCGPlayer prices at the top level. */
+  pricing: z
+    .object({
+      tcgplayer: z
+        .object({
+          unit: z.string().optional(),
+          updated: z.string().optional(),
+          holofoil: z
+            .object({
+              marketPrice: z.number().optional(),
+              midPrice: z.number().optional(),
+              lowPrice: z.number().optional(),
+            })
+            .optional(),
+          normal: z
+            .object({
+              marketPrice: z.number().optional(),
+              midPrice: z.number().optional(),
+              lowPrice: z.number().optional(),
+            })
+            .optional(),
+          reverseHolofoil: z
+            .object({
+              marketPrice: z.number().optional(),
+              midPrice: z.number().optional(),
+              lowPrice: z.number().optional(),
+            })
+            .optional(),
+        })
+        .nullable()
+        .optional(),
+    })
+    .optional(),
 });
 
 export type CardBrief = z.infer<typeof cardBriefSchema>;

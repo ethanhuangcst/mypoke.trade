@@ -93,14 +93,16 @@ export function ImageSearchUpload({
     if (!restoreSession) return;
     const saved = loadImageRecognizeSession();
     if (!saved) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- restore recognize session */
     setPreviewUrl(saved.previewUrl);
     setClues(saved.clues);
     setPhase("ready");
+    /* eslint-enable react-hooks/set-state-in-effect */
     onRecognized?.({
       query: saved.query || queryFromClues(saved.clues),
       filters: filtersFromClues(saved.clues),
     });
-    // Intentionally once on mount
+    // Intentionally once on mount / session restore
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restoreSession]);
 

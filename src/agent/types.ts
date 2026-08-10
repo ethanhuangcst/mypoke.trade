@@ -2,6 +2,7 @@ export const AGENT_TASKS = [
   "image_search",
   "suggest_condition",
   "valuate",
+  "estimate_listing",
   "translate",
 ] as const;
 
@@ -23,6 +24,7 @@ export const AGENT_ERROR_CODES = [
   "LLM_FAILED",
   "SCHEMA_INVALID",
   "DEADLINE",
+  "LISTING_EXISTS",
 ] as const;
 
 export type AgentErrorCode = (typeof AGENT_ERROR_CODES)[number];
@@ -31,6 +33,7 @@ export const FINISH_TOOLS: Record<AgentTask, string> = {
   image_search: "finish_image_search",
   suggest_condition: "finish_condition_suggestion",
   valuate: "finish_valuation",
+  estimate_listing: "finish_listing_estimate",
   translate: "finish_translation",
 };
 

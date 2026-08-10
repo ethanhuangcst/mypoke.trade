@@ -1,5 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Nunito:wght@500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap");
 @import "tailwindcss";
+@import "../styles/readme.css";
 
 :root {
   --poke-yellow: #ffcb05;
@@ -17,14 +18,21 @@
   --shadow-control: 0 2px 0 rgba(0, 58, 112, 0.1), 0 4px 12px var(--shadow-sky);
   --shadow-card: 0 2px 0 rgba(0, 58, 112, 0.08), 0 6px 18px var(--shadow-sky);
   --shadow-modal: 0 8px 32px rgba(0, 58, 112, 0.16);
-  --font-display: "Fredoka", system-ui, sans-serif;
-  --font-body: "Nunito", system-ui, sans-serif;
-  --font-data: "JetBrains Mono", ui-monospace, monospace;
+  /* Latin display/body + CJK (Noto Sans SC); system SC/TC as last resort */
+  --font-cjk: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans TC", "PingFang TC", sans-serif;
+  --font-display: "Fredoka", var(--font-cjk), system-ui, sans-serif;
+  --font-body: "Nunito", var(--font-cjk), system-ui, sans-serif;
+  --font-data: "JetBrains Mono", var(--font-cjk), ui-monospace, monospace;
   --background: #f5f5f5;
   --foreground: var(--ink);
   --line: rgba(0, 58, 112, 0.14);
   --history: #8b7cff;
   --history-soft: #ebe6ff;
+  --owned: #3ddc84;
+  --owned-soft: #e8f8ef;
+  --wish: #ff6b9d;
+  --wish-soft: #fce4ec;
   --mute: #6b7280;
 }
 
@@ -66,6 +74,8 @@ a {
 .screen-frame {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
   max-width: 1120px;
   margin: 16px auto 32px;
   background: rgba(255, 255, 255, 0.35);
@@ -83,6 +93,109 @@ a {
   background: #ffffff;
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.app-header--v2 {
+  position: relative;
+  padding: 10px 22px 14px;
+}
+
+.app-header--v2 .header-tools {
+  position: absolute;
+  top: 12px;
+  right: 22px;
+  z-index: 2;
+  margin-left: 0;
+}
+
+.app-header--v2 .header-mid {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding-top: 2px;
+}
+
+.app-header--v2 .brand-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+.app-header--v2 .brand-logo-wrap {
+  width: 148px;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.app-header--v2 .brand-logo {
+  height: 48px;
+  width: auto;
+}
+
+/* Product left · four nav pills page-centered on the same row */
+.app-header--v2 .brand-nav-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  width: 100%;
+}
+
+.app-header--v2 .brand-product--readme {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 148px;
+  margin: 0;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--poke-navy);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  cursor: pointer;
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.app-header--v2 .brand-product--readme:hover,
+.app-header--v2 .brand-product--readme:active,
+.app-header--v2 .brand-product--readme:visited {
+  background: transparent;
+  color: var(--poke-navy);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.app-header--v2 .brand-product--readme:focus-visible {
+  outline: 3px solid var(--poke-yellow);
+  outline-offset: 2px;
+}
+
+.app-header--v2 .main-nav {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 160px);
+  margin: 0;
+  padding: 0;
+  border: none;
+  z-index: 0;
 }
 
 .app-header-top {
@@ -123,6 +236,34 @@ a {
   gap: 12px;
   flex-shrink: 0;
   margin-left: auto;
+}
+
+/* Readme page unwraps via src/styles/readme.css (.app-main:has(> .readme-page)) */
+
+@media (max-width: 720px) {
+  .app-header--v2 {
+    padding-top: 52px;
+  }
+
+  .app-header--v2 .header-tools {
+    top: 8px;
+    right: 12px;
+  }
+
+  .app-header--v2 .brand-nav-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .app-header--v2 .main-nav {
+    position: static;
+    transform: none;
+    left: auto;
+    top: auto;
+    max-width: 100%;
+    justify-content: flex-start;
+  }
 }
 
 .locale-switch {
@@ -196,6 +337,7 @@ a {
 }
 
 .app-main {
+  flex: 1 1 auto;
   padding: 20px 22px 36px;
 }
 
@@ -999,6 +1141,7 @@ html[lang="en"] .chip-val,
 }
 
 .card-panel {
+  position: relative;
   max-width: 488px;
   margin: 0 auto;
   background: #fff;
@@ -1061,6 +1204,11 @@ html[lang="en"] .chip-val,
   grid-template-columns: minmax(4.5em, max-content) minmax(0, 1fr);
   column-gap: 0.65rem;
   align-items: baseline;
+}
+
+/* Price + AI mark: center the row so the pill is not stuck to the text baseline. */
+.card-panel-facts > div:has(.card-panel-price-with-mark) {
+  align-items: center;
 }
 
 .card-panel-facts dt {
@@ -1405,15 +1553,15 @@ img.avatar,
 /* —— Own edit —— */
 .own-edit-root {
   position: relative;
-  max-width: 560px;
+  max-width: 520px;
   margin: 0 auto;
 }
 
 .card-panel--edit {
   position: relative;
-  width: min(548px, 100%);
+  width: min(500px, 100%);
   max-width: none;
-  padding: 0 0 16px;
+  padding: 0 0 0;
 }
 
 .card-panel-head {
@@ -1534,6 +1682,97 @@ img.avatar,
   border: none;
   border-top: 1px solid rgba(0, 58, 112, 0.12);
   height: 0;
+}
+
+/* Own edit: shared label column; prices inline to the right of labels */
+.card-panel--edit .card-panel-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 5px;
+  align-items: start;
+}
+
+.card-panel--edit .card-panel-facts > li {
+  display: contents;
+  margin: 0;
+}
+
+.card-panel--edit .card-panel-facts .k {
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.card-panel--edit .card-panel-facts .v {
+  font-family: var(--font-data);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink, #003a70);
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.card-panel--edit .card-panel-facts .v.is-empty {
+  color: var(--ink-muted, #5b6b7c);
+  font-weight: 600;
+}
+
+/*
+  AI pill: inline-flex with amount — optical vertical center.
+  Catalog nudge is lighter; official facts row needs a stronger lift
+  (was sitting on the text baseline and looked much lower).
+*/
+.card-panel-price-with-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.card-panel-price-amount {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.card-panel-price-ai-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.14em 0.4em;
+  border-radius: 3px;
+  background: var(--poke-navy, #003a70);
+  color: #fff;
+  font-family: var(--font-data);
+  font-size: 0.68em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  flex-shrink: 0;
+  transform: translateY(-0.08em);
+}
+
+.card-price .card-panel-price-ai-mark {
+  transform: translateY(-0.1em);
+}
+
+.card-panel-facts .card-panel-price-ai-mark {
+  transform: translateY(-0.18em);
+}
+
+.card-panel--edit .card-panel-facts .card-panel-price-ai-mark,
+.card-panel--edit .card-panel-facts .price-ai-mark {
+  transform: translateY(-0.12em);
+}
+
+.card-panel-valuation.is-transient {
+  background: #eef4fb;
+  border-color: rgba(0, 58, 112, 0.18);
+  color: var(--ink, #003a70);
 }
 
 .card-panel-edit-row {
@@ -1780,6 +2019,58 @@ img.avatar,
   min-width: 140px;
 }
 
+/**
+ * Edit / previous footers — binder dock:
+ * soft cloud tray, one row of short equal-width pills.
+ */
+.card-panel-actions--edit {
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px 14px;
+  background: linear-gradient(180deg, #f7f9fc 0%, #eef2f7 100%);
+  border-top: 1px solid rgba(0, 58, 112, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.card-panel-actions--edit .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 1px 0 rgba(0, 58, 112, 0.08);
+}
+
+.btn-danger {
+  background: var(--poke-white, #fff);
+  color: var(--poke-red, #e3350d);
+  border-color: var(--poke-red, #e3350d);
+}
+
+.btn-owned {
+  background: var(--owned-soft, #e8f8ef);
+  color: #0b7a42;
+  border-color: var(--owned, #3dd68c);
+}
+
+.btn-history {
+  background: var(--history-soft, #ecebff);
+  color: #4a3db8;
+  border-color: var(--history, #7b6cf0);
+}
+
+.btn-wish {
+  background: var(--wish-soft, #fce4ec);
+  color: #c2185b;
+  border-color: var(--wish, #ec407a);
+}
+
 @media (max-width: 480px) {
   .card-panel-info-row {
     grid-template-columns: 40% minmax(0, 1fr);
@@ -1979,17 +2270,13 @@ img.avatar,
 }
 
 .card-panel-actions--create {
-  justify-content: flex-end;
+  justify-content: stretch;
   gap: 8px;
 }
 
-.card-panel-actions--create .btn-primary {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
+.card-panel-actions--create .btn-primary,
 .card-panel-actions--create .btn-secondary {
-  flex: 0 0 auto;
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -2281,4 +2568,92 @@ img.avatar,
   text-decoration: none;
   color: inherit;
   text-align: left;
+}
+
+/* —— Site dedication footer —— */
+.site-dedication {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 18px 20px 22px;
+  text-align: center;
+  background: linear-gradient(
+    180deg,
+    rgba(247, 251, 255, 0) 0%,
+    #f7fbff 28%,
+    #eef4fb 100%
+  );
+  border-top: 1px solid rgba(0, 58, 112, 0.06);
+}
+
+.site-dedication__rule {
+  position: relative;
+  height: 14px;
+  margin: 0 auto 10px;
+  max-width: 220px;
+}
+
+.site-dedication__rule::before,
+.site-dedication__rule::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: calc(50% - 14px);
+  height: 2px;
+  border-radius: 2px;
+}
+
+.site-dedication__rule::before {
+  left: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 58, 112, 0.18),
+    rgba(255, 203, 5, 0.85)
+  );
+}
+
+.site-dedication__rule::after {
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 203, 5, 0.85),
+    rgba(0, 58, 112, 0.18),
+    transparent
+  );
+}
+
+.site-dedication__ball {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ff4a4a 0%, #ee1515 48%, #fff 52%, #fff 100%);
+  border: 1.5px solid var(--poke-navy);
+  box-shadow: 0 1px 0 rgba(0, 58, 112, 0.12);
+}
+
+.site-dedication__ball::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--poke-navy);
+}
+
+.site-dedication__line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--poke-navy);
+  text-wrap: balance;
 }

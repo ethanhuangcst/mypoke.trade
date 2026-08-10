@@ -203,6 +203,12 @@
   margin: 0;
 }
 
+.card-panel-facts li:has(.card-panel-price-with-mark),
+.card-panel-facts li:has(.card-panel-price-ai-mark),
+.card-panel-facts li:has(.price-ai-mark) {
+  align-items: center;
+}
+
 .card-panel-facts .k {
   color: var(--mute);
   font-weight: 600;
@@ -319,10 +325,41 @@
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 10px var(--panel-pad) 12px;
+  gap: 8px;
+  padding: 12px var(--panel-pad) 14px;
   border-top: 1px solid var(--line);
   margin-top: 0;
+}
+
+/**
+ * Edit / previous footers — “binder dock”:
+ * soft cloud tray (same family as catalog status-tags),
+ * one row of short pills sharing width evenly.
+ */
+.card-panel-actions--edit {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 8px;
+  margin: 0;
+  padding: 12px var(--panel-pad) 14px;
+  background:
+    linear-gradient(180deg, #f7f9fc 0%, #eef2f7 100%);
+  border-top: 1px solid rgba(0, 58, 112, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.card-panel-actions--edit .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: var(--shadow-control, 0 1px 0 rgba(0, 58, 112, 0.08));
 }
 
 .card-panel-actions--collect {
@@ -333,6 +370,7 @@
   flex: 1 1 0;
   min-width: 0;
   font-size: 0.82rem;
+  min-height: 38px;
 }
 
 .card-panel-actions .btn {

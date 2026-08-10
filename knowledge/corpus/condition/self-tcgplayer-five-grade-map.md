@@ -5,7 +5,7 @@ source_type: self
 locale: en
 topics: [condition.standard]
 print_langs: [any]
-corpus_version: 1
+corpus_version: 2
 license_note: "Self-authored mapping for MyPoke.trade product grades"
 ---
 

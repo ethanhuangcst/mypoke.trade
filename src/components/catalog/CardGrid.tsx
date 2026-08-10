@@ -7,7 +7,8 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { stashCurrentBrowseUrl } from "@/lib/auth/last-list-url";
 import type { RelationshipBadges } from "@/lib/collection/service";
 import type { CardListItemDto } from "@/lib/tcgdex/types";
-import { formatCollectorNumber, formatUsd } from "@/lib/tcgdex/map";
+import { formatCollectorNumber } from "@/lib/tcgdex/map";
+import { CatalogPriceSlot } from "./CatalogPriceSlot";
 
 type Props = {
   items: CardListItemDto[];
@@ -71,7 +72,6 @@ export function CardGrid({ items }: Props) {
   return (
     <div className="card-grid" data-testid="card-grid">
       {items.map((card) => {
-        const price = formatUsd(card.priceUsd);
         const number = formatCollectorNumber(
           card.localId,
           card.setCardCountOfficial,
@@ -101,8 +101,15 @@ export function CardGrid({ items }: Props) {
             <p className="card-number" data-testid="card-tile-number">
               {t("numberLine", { number })}
             </p>
-            <p className="card-price" data-testid="card-tile-price">
-              {price ? t("price", { amount: price }) : t("priceUnavailable")}
+            <p className="card-price">
+              <CatalogPriceSlot
+                cardId={card.id}
+                priceUsd={card.priceUsd}
+                priceSource={card.priceSource}
+                sourceStyle="mark"
+                testIdPrice="card-tile-price"
+                testIdSource="card-tile-price-source"
+              />
             </p>
             {user ? (
               <div

@@ -6,7 +6,7 @@
 - Agent：[`agent/agent-ac.md`](./agent/agent-ac.md)
 - RAG：[`rag/rag-ac.md`](./rag/rag-ac.md)
 
-相关规格：[`architecture.md`](./architecture.md) · [`tech-spec.md`](./tech-spec.md) · **[`mvp-plan.md`](./mvp-plan.md)**（**M01–M10** + 未来 **M11**，批次以该文档为准）· [`ADR-006`](./adr/ADR-006-three-independent-services.md)
+相关规格：[`architecture.md`](./architecture.md) · [`tech-spec.md`](./tech-spec.md) · **[`mvp-plan.md`](./mvp-plan.md)**（**M01–M11**，批次以该文档为准）· [`ADR-006`](./adr/ADR-006-three-independent-services.md)
 
 ### MVP 批次约定（闭环定义见 mvp-plan §0）
 
@@ -24,7 +24,7 @@
 | **M08** | 以图搜卡 | **真实** `image_search` | Done |
 | **M09** | 建议品相 | 自定义图 + **真实** C4/C5 有图 + AGT-QUAL-001 | **Done** |
 | **M10** | 增智与体验 | prefetch、估值合计、系列/重置/DQ·PERF | **Done** |
-| **M11** | AI 市价 + 语料补全 | 无挂牌 → `estimate_listing`；COND-002；RAG-CORP-002 | ToDo |
+| **M11** | AI 市价 + 语料补全 | 无挂牌 → `estimate_listing`；COND-002；RAG-CORP-002 | Done |
 
 † Ready = 实现与验收脚本已绿，待产品负责人确认闭环后改 Done。
 
@@ -37,7 +37,7 @@
 | 序号 | 组件 | 模块 | 功能编号 | 功能说明 | 验收条件 | MVP 批次 | 状态 |
 | ---: | --- | --- | --- | --- | --- | --- | --- |
 | 1 | WebApp | I18N | APP-I18N-001 | 全局 UI i18n；locale：zh-CN（默认）、ja、en；页头始终展示横向语言三钮（与黄圆头像区分） | [AC](./app/app-ac.md) | M01 | Done |
-| 2 | WebApp | NAV | APP-NAV-001 | 主导航四菜单；默认落地官方全集；有过为卡册 Tab | [AC](./app/app-ac.md) | M01 | Done |
+| 2 | WebApp | NAV | APP-NAV-001 | 主导航四菜单；品牌居左+导航居中；产品名新标签开 `/readme`（三服务+Corpus；仅 zh-CN/en）；有过为卡册 Tab；献词页脚 | [AC](./app/app-ac.md) | M01 | Done |
 | 3 | WebApp | NAV | APP-NAV-002 | 未登录可浏览全集/搜索/系列/官方卡片 | [AC](./app/app-ac.md) | M01 | Done |
 | 4 | WebApp | NAV | APP-NAV-003 | 未登录访问卡册/想要 → 登录；成功后回流并保持搜索条件 | [AC](./app/app-ac.md) | M02 | Done |
 | 5 | WebApp | NAV | APP-NAV-004 | 未登录点已有/有过/想要 → 登录；成功后回到同一官方卡片 | [AC](./app/app-ac.md) | M02 | Done |
@@ -58,33 +58,33 @@
 | 19 | WebApp | PREV | APP-PREV-001 | 点击有过 / 不再拥有：进入 `16`；保存成功→有过烟花反馈（返回卡片详情） | [AC](./app/app-ac.md) | M07 | Done |
 | 20 | WebApp | WANT | APP-WANT-001 | 点击想要：创建想要副本；成功烟花（返回卡片详情 / 查看想要的卡）；已存在则提示；无自定义图 | [AC](./app/app-ac.md) | M04 | Done |
 | 21 | WebApp | BIND | APP-BIND-001 | 我的卡册-已拥有：M03 列表+官方价；M10 改为估值合计 | [AC](./app/app-ac.md) | M03 | Done |
-| 22 | WebApp | BIND | APP-BIND-002 | 我的卡片（已有）：同 06 布局；保存更改；不再拥有→`16`；从我的卡册中移除 | [AC](./app/app-ac.md) | M07 | Done |
+| 22 | WebApp | BIND | APP-BIND-002 | 我的卡片（已有）：同 06 布局；保存 · 不再拥有→`16` · 移除 · 取消（浅云脚条） | [AC](./app/app-ac.md) | M07 | Done |
 | 22a | WebApp | PREV | APP-PREV-004 | 有过的卡片 `16`：同 10 壳；横向原因；05/09/10 三入口同一页 | [AC](./app/app-ac.md) | M07 | Done |
 | 23 | WebApp | PREV | APP-PREV-002 | 我的卡册-有过 Tab：卡片网格、官方价合计、有过的卡片详情 | [AC](./app/app-ac.md) | M07 | Done |
-| 24 | WebApp | PREV | APP-PREV-003 | 有过：重新拥有、再次想要、从我的卡册中移除 | [AC](./app/app-ac.md) | M07 | Done |
+| 24 | WebApp | PREV | APP-PREV-003 | 有过：重新拥有、再次想要、移除 | [AC](./app/app-ac.md) | M07 | Done |
 | 25 | WebApp | WANT | APP-WANT-002 | 想要的卡列表：官方图、官方价总价值、分段加载 | [AC](./app/app-ac.md) | M04 | Done |
 | 26 | WebApp | WANT | APP-WANT-003 | 不再想要；已经拥有后到手即从想要移除 | [AC](./app/app-ac.md) | M07 | Done |
 | 27 | WebApp | COND | APP-COND-001 | 品相五档枚举 UI（稳定码存储；i18n 展示） | [AC](./app/app-ac.md) | M03 | Done |
 | 28 | WebApp | VAL | APP-VAL-001 | 估值进行中：进度条 + 禁用保存；软提示（约 10s）；失败重试一次；可无估值保存 | [AC](./app/app-ac.md) | M06 | Done |
-| 28a | WebApp | PRICE | APP-PRICE-001 | TCGdex 无 USD 挂牌时异步 AI 市价补全；UI 标明 AI 提供；失败保持占位 | [AC](./app/app-ac.md) | M11 | ToDo |
+| 28a | WebApp | PRICE | APP-PRICE-001 | TCGdex 无 USD 挂牌时异步 AI 市价补全；UI 标明 AI 提供；失败保持占位 | [AC](./app/app-ac.md) | M11 | Done |
 | 29 | WebApp | DQ | APP-DQ-001 | 价格/图鉴展示来源时间；缺数据占位；USD 默认；非官方免责文案；区分 tcgdex/ai 来源 | [AC](./app/app-ac.md) | M10 | Done |
 | 30 | WebApp | PERF | APP-PERF-001 | 列表分段加载；价格刷新时先展示已存收藏；遵守时延目标展示 | [AC](./app/app-ac.md) | M10 | Done |
 | 30a | Agent | VISION | AGT-VISION-001 | C1：LLM 从卡片照片读取可检索线索（名/号/系列等） | [AC](./agent/agent-ac.md) | M08 | Done |
 | 31 | Agent | VAL | AGT-VAL-001 | C5：无自定义图 — 用户品相 + TCGdex + **真实 RAG** → 结构化估值 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 32 | Agent | VAL | AGT-VAL-002 | C5：有自定义图 — 用户最终品相 + 照片 + TCGdex + RAG → 估值 | [AC](./agent/agent-ac.md) | M09 | Done |
 | 32a | Agent | COND | AGT-COND-001 | C4：分析自定义照片，映射五档品相枚举，返回建议稳定码供 UI 预填 | [AC](./agent/agent-ac.md) | M09 | Done |
-| 32b | Agent | COND | AGT-COND-002 | C4 few-shot：生产加载 `selected-exemplars.json`；缺配置回退 `origin=grading`；闸门 `smoke:grading` | [AC](./agent/agent-ac.md) | M11 | ToDo |
+| 32b | Agent | COND | AGT-COND-002 | C4 few-shot：生产加载 `selected-exemplars.json`；缺配置回退 `origin=grading`；闸门 `smoke:grading` | [AC](./agent/agent-ac.md) | M11 | Done |
 | 33 | Agent | VAL | AGT-VAL-003 | 估值失败/超时：明确错误码；禁止静默成功；支持一次显式重试 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 34 | Agent | VAL | AGT-VAL-004 | 估值结果含免责：不得表述为官方/店铺/平台估值 | [AC](./agent/agent-ac.md) | M06 | Done |
-| 34a | Agent | LIST | AGT-LIST-001 | C7：无 TCGdex USD 挂牌时 `estimate_listing` + 真实 RAG → AI 参考市价 | [AC](./agent/agent-ac.md) | M11 | ToDo |
-| 34b | Agent | LIST | AGT-LIST-002 | C7：有挂牌则拒绝覆盖；结果必须 `price_source=ai` 与免责 | [AC](./agent/agent-ac.md) | M11 | ToDo |
+| 34a | Agent | LIST | AGT-LIST-001 | C7：无 TCGdex USD 挂牌时 `estimate_listing` + 真实 RAG → AI 参考市价 | [AC](./agent/agent-ac.md) | M11 | Done |
+| 34b | Agent | LIST | AGT-LIST-002 | C7：有挂牌则拒绝覆盖；结果必须 `price_source=ai` 与免责 | [AC](./agent/agent-ac.md) | M11 | Done |
 | 35 | Agent | MCP | AGT-MCP-001 | C2：经 TCGdex MCP 定位印刷版 / 取图鉴与 USD 市价锚点 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 36 | Agent | RAG | AGT-RAG-001 | C3：调用 Poke-RAG 检索片段并纳入估价 / 市价估算语境 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 37 | Agent | PRMPT | AGT-PRMPT-001 | 智能体提示词独立文件并纳入版本控制 | [AC](./agent/agent-ac.md) | M05 | Done |
 | 37a | Agent | TR | AGT-TR-001 | C6：卡片相关文本在 en / zh-CN / ja 间互译 | [AC](./agent/agent-ac.md) | M05 | Done |
 | 37b | Agent | QUAL | AGT-QUAL-001 | **非功能**：以图样例离线训练作业（train-by-exemplars）— 标注/切分/A/B/写 `selected-exemplars.json`；生产仅加载固定集；闸门见 `smoke:m08`/`m09` | [AC](./agent/agent-ac.md) | M09 | Done |
 | 38 | RAG | CORP | RAG-CORP-001 | 版本化知识语料（品相标准、估价注意、免责等）— M06 最小自写集 | [AC](./rag/rag-ac.md) | M06 | Done |
-| 38a | RAG | CORP | RAG-CORP-002 | 按 rag-design §4 补全全部约定主题并重建索引（支撑 valuate + estimate_listing；不留语料债） | [AC](./rag/rag-ac.md) | M11 | ToDo |
+| 38a | RAG | CORP | RAG-CORP-002 | 按 rag-design §4 补全全部约定主题并重建索引（支撑 valuate + estimate_listing；不留语料债） | [AC](./rag/rag-ac.md) | M11 | Done |
 | 39 | RAG | IDX | RAG-IDX-001 | 语料切块、嵌入与索引构建/更新流水线 | [AC](./rag/rag-ac.md) | M06 | Done |
 | 40 | RAG | RET | RAG-RET-001 | 按查询检索 top-k 片段并返回可追溯 source_id | [AC](./rag/rag-ac.md) | M06 | Done |
 | 41 | RAG | RET | RAG-RET-002 | 空检索/超时可降级不拖垮 Agent（真实服务上的降级，非 stub） | [AC](./rag/rag-ac.md) | M06 | Done |
@@ -113,8 +113,10 @@
 #### APP-NAV-001 — 主导航与落地页
 
 **As a** 访客或收藏者  
-**I want to** 打开应用即进入官方全集，并通过四菜单导航  
-**So that** 我能快速找到全集、卡册、想要与账户  
+**I want to** 打开应用即进入官方全集，并通过四菜单导航；从产品名打开架构说明  
+**So that** 我能快速找到全集、卡册、想要与账户，并查看系统架构说明  
+
+**Chrome（摘要）：** Logo + MyPoke.Trade 居左；四导航 pill 页面居中；产品名新标签打开 `/readme`（README 仅 zh-CN/en；Corpus；`/ja/readme`→zh-CN；**含**献词页脚）；产品名 hover 无视觉变化；舞台底献词 `For my son, Aidan`。  
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)
 
@@ -274,12 +276,12 @@ MVP：M05（闭环须真实 Agent 翻译，禁止 stub）
 #### APP-OWN-003 — 已有流程触发估值
 
 **As a** 已登录收藏者  
-**I want to** 在已有流程中看到基于**我最终确认的品相**、TCGdex 与 Poke-RAG（及可选照片）的估价结果或失败占位  
+**I want to** 在已有流程（加入已有与我的卡片改品相）中看到基于**我最终确认的品相**、TCGdex 与 Poke-RAG（及可选照片）的估价结果或失败占位  
 **So that** 我知道这张副本的参考价值（非官方）  
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)  
 依赖：AGT-VAL-001 / AGT-VAL-002 · AGT-MCP-001 · AGT-RAG-001（M06 无图估价须真实 RAG；运行时失败可降级）  
-MVP：M06
+MVP：M06 · **2026-08-10：** 编辑改品相亦自动 `valuate`；市价行另见 APP-OWN-001 / APP-PRICE-001
 
 #### APP-OWN-004 — 上传后 AI 建议品相（可改）
 
@@ -319,10 +321,10 @@ MVP：**M09** · 状态：**Done**
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)
 
-#### APP-PREV-003 — 重新拥有 / 再次想要 / 从我的卡册中移除
+#### APP-PREV-003 — 重新拥有 / 再次想要 / 移除
 
 **As a** 已登录收藏者  
-**I want to** 对有过副本重新拥有、再次加入想要或从我的卡册中移除  
+**I want to** 对有过副本重新拥有、再次加入想要或移除该记录  
 **So that** 状态能随真实收藏变化更新  
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)
@@ -370,7 +372,7 @@ MVP：**M09** · 状态：**Done**
 #### APP-BIND-002 — 我的卡片（已有副本）
 
 **As a** 已登录收藏者  
-**I want to** 在我的卡片中查看/修改自定义图与品相、保存更改；「不再拥有」进入有过的卡片页选原因；或从我的卡册中移除  
+**I want to** 在我的卡片中查看/修改自定义图与品相并保存；「不再拥有」进入有过的卡片页选原因；或移除该副本  
 **So that** 我能维护每张实体卡的真实状态  
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)
@@ -411,9 +413,9 @@ MVP：M06
 **I want to** 在 TCGdex 没有 USD 挂牌时仍看到标明 **AI 提供** 的参考市价（或明确占位）  
 **So that** 我不会把空白当成「卡不值钱」，也不会把 AI 价当成 TCGPlayer 挂牌  
 
-验收条件：[`app/app-ac.md`](./app/app-ac.md)  
-依赖：AGT-LIST-001 · AGT-LIST-002 · AGT-RAG-001  
-MVP：**M11**
+验收条件：[`app/app-ac.md`](./app/app-ac.md)
+依赖：AGT-LIST-001 · AGT-LIST-002 · AGT-RAG-001
+MVP：**M11** · 状态：**Done**
 
 ---
 
@@ -495,7 +497,7 @@ MVP：**M09** · 状态：**Done**
 
 验收条件：[`agent/agent-ac.md`](./agent/agent-ac.md)  
 依赖：AGT-COND-001 · AGT-QUAL-001 · ADR-019  
-MVP：**M11** · 状态：ToDo
+MVP：**M11** · 状态：**Done**
 
 #### AGT-VAL-003 — 失败与超时策略
 
@@ -520,7 +522,7 @@ MVP：**M11** · 状态：ToDo
 **So that** 目录市价位可补全且可追溯  
 
 验收条件：[`agent/agent-ac.md`](./agent/agent-ac.md)  
-MVP：M11
+MVP：**M11** · 状态：**Done**
 
 #### AGT-LIST-002 — AI 市价合规
 
@@ -529,7 +531,7 @@ MVP：M11
 **So that** AI 参考市价不会冒充 TCGPlayer 挂牌  
 
 验收条件：[`agent/agent-ac.md`](./agent/agent-ac.md)  
-MVP：M11
+MVP：**M11** · 状态：**Done**
 
 #### AGT-TR-001 — 卡片内容互译（C6）
 
@@ -623,7 +625,7 @@ Runbook：[`knowledge/ops/train-exemplars.md`](./knowledge/ops/train-exemplars.m
 **So that** `valuate` / `estimate_listing` 检索覆盖品相、市价语义、变体/稀有度、真伪主题，不留语料产品债  
 
 验收条件：[`rag/rag-ac.md`](./rag/rag-ac.md)  
-MVP：**M11** · 状态：ToDo  
+MVP：**M11** · 状态：**Done**  
 协作：RAG-IDX-001 · RAG-RET-001 · AGT-LIST-001
 
 ---

@@ -13,7 +13,7 @@ List grids (official catalog, text search, and later binder/want/set that reuse 
 | 1 | Print name from the **active print pool** (`en` / `zh-tw` / `ja`) | `card.name` field (grid does not Agent-translate in M01) |
 | 2 | Set | `catalog.setLine` — EN `Set: {name}`; zh-CN `系列: {name}`; ja `セット: {name}` |
 | 3 | Collector number | `catalog.numberLine` — EN `No.: {number}`; zh-CN `卡号：{number}`; ja `番号：{number}` |
-| 4 | USD snapshot | `catalog.price` / `catalog.priceUnavailable` |
+| 4 | USD snapshot | `catalog.price` / `catalog.priceUnavailable`; AI fill → compact navy **AI** mark (same as own-edit), not `· AI估值` |
 
 `{number}` = `localId` when set official count is unknown; otherwise `localId/{setCardCountOfficial}` (e.g. `25/102`).
 

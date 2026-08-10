@@ -31,6 +31,24 @@ export type AgentValuateErr = {
 
 export type AgentValuateResponse = AgentValuateOk | AgentValuateErr;
 
+export type AgentEstimateListingOk = {
+  ok: true;
+  task: "estimate_listing";
+  result: FinishPayloadByTask["estimate_listing"];
+};
+
+export type AgentEstimateListingErr = {
+  ok: false;
+  error_code: string;
+  retryable: boolean;
+  message_key: string;
+  listing_usd?: number;
+};
+
+export type AgentEstimateListingResponse =
+  | AgentEstimateListingOk
+  | AgentEstimateListingErr;
+
 export type AgentImageSearchOk = {
   ok: true;
   task: "image_search";
@@ -66,6 +84,7 @@ export type AgentSuggestConditionResponse =
 
 const DEFAULT_TIMEOUT_MS = 25_000;
 const VALUATE_TIMEOUT_MS = 30_000;
+const ESTIMATE_LISTING_TIMEOUT_MS = 30_000;
 const IMAGE_SEARCH_TIMEOUT_MS = 45_000;
 const SUGGEST_CONDITION_TIMEOUT_MS = 45_000;
 
@@ -179,11 +198,16 @@ export async function valuateCopy(input: {
       };
     }
     if (!body.ok) {
+      let message_key = body.message_key ?? "error.agent.valuate_failed";
+      // Finish-schema failures must never surface as「请求无效」.
+      if (message_key === "error.invalid_request" && res.status !== 400) {
+        message_key = "error.agent.valuate_failed";
+      }
       return {
         ok: false,
         error_code: body.error_code ?? "LLM_FAILED",
         retryable: Boolean(body.retryable),
-        message_key: body.message_key ?? "error.agent.valuate_failed",
+        message_key,
       };
     }
     return body;
@@ -193,6 +217,66 @@ export async function valuateCopy(input: {
       error_code: "LLM_FAILED",
       retryable: true,
       message_key: "error.agent.valuate_failed",
+    };
+  } finally {
+    clearTimeout(timer);
+    input.signal?.removeEventListener("abort", onOuterAbort);
+  }
+}
+
+export async function estimateListing(input: {
+  tcgdex_card_id: string;
+  locale?: UiLocale;
+  signal?: AbortSignal;
+}): Promise<AgentEstimateListingResponse> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ESTIMATE_LISTING_TIMEOUT_MS);
+  const onOuterAbort = () => controller.abort();
+  input.signal?.addEventListener("abort", onOuterAbort);
+
+  try {
+    const res = await fetch(`${agentBaseUrl()}/v1/tasks/estimate_listing`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${agentToken()}`,
+      },
+      body: JSON.stringify({
+        tcgdex_card_id: input.tcgdex_card_id,
+        locale: input.locale,
+      }),
+      signal: controller.signal,
+    });
+
+    const body = (await res.json().catch(() => null)) as
+      | (AgentEstimateListingResponse & { listing_usd?: number })
+      | null;
+    if (!body || typeof body !== "object") {
+      return {
+        ok: false,
+        error_code: "LLM_FAILED",
+        retryable: true,
+        message_key: "error.agent.estimate_listing_failed",
+      };
+    }
+    if (!body.ok) {
+      return {
+        ok: false,
+        error_code: body.error_code ?? "LLM_FAILED",
+        retryable: Boolean(body.retryable),
+        message_key: body.message_key ?? "error.agent.estimate_listing_failed",
+        ...(typeof body.listing_usd === "number"
+          ? { listing_usd: body.listing_usd }
+          : {}),
+      };
+    }
+    return body;
+  } catch {
+    return {
+      ok: false,
+      error_code: "LLM_FAILED",
+      retryable: true,
+      message_key: "error.agent.estimate_listing_failed",
     };
   } finally {
     clearTimeout(timer);

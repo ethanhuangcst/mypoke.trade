@@ -6,6 +6,7 @@ import { cardCopies, users } from "@/lib/db/schema";
 import {
   createOwnedCopy,
   createWantedCopy,
+  getCopyForUser,
   listCopiesByStatus,
   listOwnedCopies,
   WantAlreadyExistsError,
@@ -69,6 +70,23 @@ describe.runIf(hasDb)("collection service (integration)", () => {
     expect(list.items.length).toBeGreaterThanOrEqual(1);
     expect(list.items.every((i) => i.status === "owned")).toBe(true);
     expect(typeof list.officialTotalUsd).toBe("number");
+  });
+
+  it("should_attach_persisted_valuation_on_getCopyForUser", async () => {
+    const copy = await createOwnedCopy(userId, {
+      tcgdexCardId: `hydrate-${Date.now()}`,
+      status: "owned",
+      conditionCode: "LP",
+      valuation: {
+        valueUsd: 7.2,
+        summary: "hydrated",
+        sources: [{ kind: "test" }],
+      },
+    });
+    const loaded = await getCopyForUser(userId, copy.id);
+    expect(loaded.valuation?.amountUsd).toBe(7.2);
+    expect(loaded.valuation?.status).toBe("ok");
+    expect(loaded.valuation?.summary).toBe("hydrated");
   });
 
   it("should_sum_persisted_valuations_in_owned_total", async () => {

@@ -13,8 +13,9 @@ export type RagRetrieveResponse = {
 
 export async function pokeRagRetrieve(input: {
   tcgdexCardId: string;
-  conditionCode: string;
-  purpose: "valuation" | "condition" | "variant";
+  /** Required for valuation/condition; optional for listing_estimate. */
+  conditionCode?: string;
+  purpose: "valuation" | "condition" | "variant" | "listing_estimate";
   uiLocale?: string;
 }): Promise<{ ok: true; data: RagRetrieveResponse } | { ok: false }> {
   const base = (process.env.RAG_BASE_URL ?? "http://127.0.0.1:3102").replace(
