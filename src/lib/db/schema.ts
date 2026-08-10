@@ -80,6 +80,26 @@ export const sessions = pgTable("sessions", {
     .notNull(),
 });
 
+export const passwordResetTokens = pgTable(
+  "password_reset_tokens",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    index("password_reset_tokens_user_id_idx").on(t.userId),
+    index("password_reset_tokens_token_hash_idx").on(t.tokenHash),
+  ],
+);
+
 export const cardCopies = pgTable(
   "card_copies",
   {
@@ -135,3 +155,4 @@ export type UserRow = typeof users.$inferSelect;
 export type SessionRow = typeof sessions.$inferSelect;
 export type CardCopyRow = typeof cardCopies.$inferSelect;
 export type ValuationRow = typeof valuations.$inferSelect;
+export type PasswordResetTokenRow = typeof passwordResetTokens.$inferSelect;

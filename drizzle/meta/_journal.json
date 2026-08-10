@@ -29,6 +29,13 @@
       "when": 1786277600259,
       "tag": "0003_avatar_db_blob",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1786298860586,
+      "tag": "0004_blushing_anthem",
+      "breakpoints": true
     }
   ]
 }

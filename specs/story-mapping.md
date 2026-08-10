@@ -23,7 +23,7 @@
 | **M07** | 有过生命周期 | 有过状态机与角标 | **Done** |
 | **M08** | 以图搜卡 | **真实** `image_search` | Done |
 | **M09** | 建议品相 | 自定义图 + **真实** C4/C5 有图 + AGT-QUAL-001 | **Done** |
-| **M10** | 增智与体验 | prefetch、估值合计、系列/重置/DQ·PERF | ToDo |
+| **M10** | 增智与体验 | prefetch、估值合计、系列/重置/DQ·PERF | **Done** |
 | **M11** | AI 市价补全（未来） | TCGdex 无挂牌 → **真实** `estimate_listing` + AI 标注 | Future |
 
 † Ready = 实现与验收脚本已绿，待产品负责人确认闭环后改 Done。
@@ -43,12 +43,12 @@
 | 5 | WebApp | NAV | APP-NAV-004 | 未登录点已有/有过/想要 → 登录；成功后回到同一官方卡片 | [AC](./app/app-ac.md) | M02 | Done |
 | 6 | WebApp | ACCT | APP-ACCT-001 | 用户注册（姓名、邮箱、可选头像→DB WebP blob、经验等级、密码） | [AC](./app/app-ac.md) | M02 | Done |
 | 7 | WebApp | ACCT | APP-ACCT-002 | 邮箱密码登录与登出；页头问候与头像 | [AC](./app/app-ac.md) | M02 | Done |
-| 8 | WebApp | ACCT | APP-ACCT-003 | 通过邮箱重置密码 | [AC](./app/app-ac.md) | M10 | ToDo |
+| 8 | WebApp | ACCT | APP-ACCT-003 | 通过邮箱重置密码 | [AC](./app/app-ac.md) | M10 | Done |
 | 9 | WebApp | CAT | APP-CAT-001 | 官方全集网格、筛选芯片（`printLang`=`en`/`zh-tw`/`ja`/`all`）、分段加载、官方图与 USD | [`app/app-ac.md`](./app/app-ac.md) | M01 | Done |
-| 10 | WebApp | CAT | APP-CAT-002 | 登录用户布尔角标：已有 / 有过 / 想要（不显示 ×N） | [AC](./app/app-ac.md) | M07 | Done |
+| 10 | WebApp | CAT | APP-CAT-002 | 登录用户瓦片底栏：已有 / 有过 / 想要（色圆+短标签，不显示 ×N） | [AC](./app/app-ac.md) | M07 | Done |
 | 11 | WebApp | SRCH | APP-SRCH-001 | 文字搜索 + 筛选；空格/`+` 组合多条件；placeholder 按 locale 示例 | [AC](./app/app-ac.md) | M01 / M08 | Done |
 | 12 | WebApp | SRCH | APP-SRCH-002 | 以图搜卡：识别中图鉴扫描；自动搜；再上传清空；× 清空全部条件 | [AC](./app/app-ac.md) · 原型 `18` · ADR-013…016 | M08 | Done |
-| 13 | WebApp | SET | APP-SET-001 | 系列总览：系列内网格、稀有度/印刷语言筛选、分段加载 | [AC](./app/app-ac.md) | M10 | ToDo |
+| 13 | WebApp | SET | APP-SET-001 | 系列总览：系列内网格、稀有度/印刷语言筛选、分段加载 | [AC](./app/app-ac.md) | M10 | Done |
 | 14 | WebApp | PRNT | APP-PRNT-001 | 官方卡片：官方图、描述+信息、价格摘要与来源时间、可关闭（无免责声明条） | [AC](./app/app-ac.md) | M01 | Done |
 | 15 | WebApp | PRNT | APP-PRNT-002 | 官方卡片操作入口：已有 / 有过 / 想要（与我的卡片分离） | [AC](./app/app-ac.md) | M02 | Done |
 | 15a | WebApp | PRNT | APP-PRNT-003 | 详情四入口：英文印刷 + Agent 译为当前 locale；卡名 UI 拼 `{印刷原名}/{译文}`；失败回退印刷原名 | [AC](./app/app-ac.md) | M05 | Done |
@@ -68,8 +68,8 @@
 | 27 | WebApp | COND | APP-COND-001 | 品相五档枚举 UI（稳定码存储；i18n 展示） | [AC](./app/app-ac.md) | M03 | Done |
 | 28 | WebApp | VAL | APP-VAL-001 | 估值进行中：进度条 + 禁用保存；软提示（约 10s）；失败重试一次；可无估值保存 | [AC](./app/app-ac.md) | M06 | Done |
 | 28a | WebApp | PRICE | APP-PRICE-001 | TCGdex 无 USD 挂牌时异步 AI 市价补全；UI 标明 AI 提供；失败保持占位 | [AC](./app/app-ac.md) | M11 | ToDo |
-| 29 | WebApp | DQ | APP-DQ-001 | 价格/图鉴展示来源时间；缺数据占位；USD 默认；非官方免责文案；区分 tcgdex/ai 来源 | [AC](./app/app-ac.md) | M10 | ToDo |
-| 30 | WebApp | PERF | APP-PERF-001 | 列表分段加载；价格刷新时先展示已存收藏；遵守时延目标展示 | [AC](./app/app-ac.md) | M10 | ToDo |
+| 29 | WebApp | DQ | APP-DQ-001 | 价格/图鉴展示来源时间；缺数据占位；USD 默认；非官方免责文案；区分 tcgdex/ai 来源 | [AC](./app/app-ac.md) | M10 | Done |
+| 30 | WebApp | PERF | APP-PERF-001 | 列表分段加载；价格刷新时先展示已存收藏；遵守时延目标展示 | [AC](./app/app-ac.md) | M10 | Done |
 | 30a | Agent | VISION | AGT-VISION-001 | C1：LLM 从卡片照片读取可检索线索（名/号/系列等） | [AC](./agent/agent-ac.md) | M08 | Done |
 | 31 | Agent | VAL | AGT-VAL-001 | C5：无自定义图 — 用户品相 + TCGdex + **真实 RAG** → 结构化估值 | [AC](./agent/agent-ac.md) | M06 | Done |
 | 32 | Agent | VAL | AGT-VAL-002 | C5：有自定义图 — 用户最终品相 + 照片 + TCGdex + RAG → 估值 | [AC](./agent/agent-ac.md) | M09 | Done |
@@ -163,9 +163,9 @@
 
 #### APP-ACCT-003 — 重置密码
 
-**As a** 忘记密码的用户  
-**I want to** 通过邮箱重置密码  
-**So that** 我能重新访问账户  
+**As a** 忘记密码或想修改密码的用户  
+**I want to** 通过邮箱重置密码，并能从用户管理进入修改密码  
+**So that** 我能重新访问或更新账户凭证  
 
 验收条件：[`app/app-ac.md`](./app/app-ac.md)
 

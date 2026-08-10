@@ -120,6 +120,9 @@
     "market": "价格",
     "updated": "更新于 {time}",
     "updatedUnknown": "更新时间暂缺",
+    "priceSourceTcgdex": "TCGdex",
+    "priceSourceAi": "AI 估值",
+    "aiListingDisclaimer": "AI 估值，非挂牌价。",
     "error": "无法加载该卡片。",
     "notFound": "未找到该卡片。",
     "translating": "正在更新显示语言…",
@@ -128,6 +131,13 @@
       "previous": "有过",
       "want": "想要"
     }
+  },
+  "set": {
+    "back": "返回官方全集",
+    "segmented": "分段加载",
+    "cardCountOfficial": "官方 {count} 张",
+    "cardCountTotal": "共 {count} 张",
+    "notFound": "未找到该系列。"
   },
   "condition": {
     "nm": "近未使用",
@@ -191,8 +201,17 @@
     "registerTitle": "创建账户",
     "registerSub": "保存你的卡册和想要清单。",
     "resetTitle": "重置密码",
-    "resetSub": "密码重置尚未开放。",
-    "resetLater": "密码重置将在后续版本提供。",
+    "resetSub": "输入邮箱，我们将发送重置说明邮件。",
+    "resetRequested": "若该邮箱已注册，重置说明已发送。",
+    "resetConfirmTitle": "设置新密码",
+    "resetConfirmSub": "为你的账户设置新密码。",
+    "resetSubmit": "发送重置链接",
+    "resetConfirmSubmit": "重置密码",
+    "resetDone": "密码已重置，你现在可以登录了。",
+    "resetInvalid": "该重置链接无效或已过期。",
+    "newPassword": "新密码",
+    "resetSuccess": "密码已更新",
+    "resetLater": "可通过邮箱重置密码。",
     "backToLogin": "返回登录",
     "email": "邮箱",
     "password": "密码",
@@ -233,6 +252,10 @@
     "back": "返回官方全集",
     "officialTotalLabel": "已拥有总价值（官方市价合计）",
     "officialTotalHint": "无官方价的副本不计入合计（缺价 {missing} 张）。",
+    "valuationTotalLabel": "已拥有总价值（AI 估值合计）",
+    "valuationTotalHint": "未估价的副本不计入合计（未估价 {missing} 张）。",
+    "valuationUnavailable": "暂无估值",
+    "copyValuation": "AI 估值",
     "previousFilterEmpty": "没有符合筛选的有过的卡。",
     "previousTotalLabel": "有过合计（官方市价）",
     "previousTotalHint": "无官方价的副本不计入合计（缺价 {missing} 张）。"
@@ -258,7 +281,7 @@
   },
   "account": {
     "title": "用户管理",
-    "hint": "可随时从页头退出登录。密码重置将在后续版本提供。",
+    "changePassword": "修改密码",
     "backCatalog": "返回官方全集"
   },
   "placeholder": {

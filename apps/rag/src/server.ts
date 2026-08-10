@@ -75,6 +75,39 @@ async function handleRetrieve(req: IncomingMessage, res: ServerResponse) {
   }
 }
 
+async function handlePrefetch(req: IncomingMessage, res: ServerResponse) {
+  if (!TOKEN) {
+    console.error("[rag] RAG_SERVICE_TOKEN is not set");
+    unauthorized(res);
+    return;
+  }
+  if (!isAuthorized(req, TOKEN)) {
+    unauthorized(res);
+    return;
+  }
+  try {
+    const raw = await readBody(req);
+    const json = raw ? (JSON.parse(raw) as unknown) : {};
+    const body = retrieveBodySchema.parse(json);
+    // Prefetch runs the same retrieve path so the in-process cache is warmed.
+    // Errors are swallowed: prefetch must never fail the caller, and the
+    // browse response has already been flushed by the time this runs.
+    await retrieveChunks(pool, body);
+    sendJson(res, 200, { ok: true, cached: false });
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      sendJson(res, 400, {
+        ok: false,
+        error_code: "SCHEMA_INVALID",
+        message_key: "error.invalid_request",
+      });
+      return;
+    }
+    console.error("[rag] prefetch degraded", err);
+    sendJson(res, 200, { ok: true, cached: false, degraded: true });
+  }
+}
+
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
   const method = req.method ?? "GET";
@@ -90,11 +123,7 @@ const server = createServer((req, res) => {
   }
 
   if (method === "POST" && url.pathname === "/v1/prefetch") {
-    sendJson(res, 501, {
-      ok: false,
-      error_code: "NOT_IMPLEMENTED",
-      message_key: "error.invalid_request",
-    });
+    void handlePrefetch(req, res);
     return;
   }
 

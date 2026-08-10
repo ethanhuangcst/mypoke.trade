@@ -27,6 +27,34 @@ async function fetchBadges(
   return body.badges ?? {};
 }
 
+function StatusTag({
+  kind,
+  on,
+  label,
+  glyph,
+  testId,
+}: {
+  kind: "owned" | "history" | "wish";
+  on: boolean;
+  label: string;
+  glyph: string;
+  testId: string;
+}) {
+  return (
+    <span
+      className={on ? "status-tag is-on" : "status-tag"}
+      data-kind={kind}
+      data-testid={testId}
+      data-on={on ? "true" : "false"}
+    >
+      <span className="status-tag__icon" aria-hidden="true">
+        {on ? glyph : null}
+      </span>
+      <span className="status-tag__label">{label}</span>
+    </span>
+  );
+}
+
 export function CardGrid({ items }: Props) {
   const t = useTranslations("catalog");
   const tRoot = useTranslations();
@@ -76,33 +104,33 @@ export function CardGrid({ items }: Props) {
             <p className="card-price" data-testid="card-tile-price">
               {price ? t("price", { amount: price }) : t("priceUnavailable")}
             </p>
-            {user && badge ? (
+            {user ? (
               <div
-                className="catalog-badges"
+                className="status-tags"
                 data-testid="card-badges"
                 aria-label={tRoot("catalog.badgesLabel")}
               >
-                {badge.owned ? (
-                  <span
-                    className="catalog-badge-dot catalog-badge-dot--owned"
-                    title={tRoot("catalog.badgeOwned")}
-                    data-testid="badge-owned"
-                  />
-                ) : null}
-                {badge.previouslyOwned ? (
-                  <span
-                    className="catalog-badge-dot catalog-badge-dot--previous"
-                    title={tRoot("catalog.badgePrevious")}
-                    data-testid="badge-previous"
-                  />
-                ) : null}
-                {badge.wanted ? (
-                  <span
-                    className="catalog-badge-dot catalog-badge-dot--want"
-                    title={tRoot("catalog.badgeWant")}
-                    data-testid="badge-want"
-                  />
-                ) : null}
+                <StatusTag
+                  kind="owned"
+                  on={Boolean(badge?.owned)}
+                  label={tRoot("catalog.badgeOwned")}
+                  glyph="✓"
+                  testId="badge-owned"
+                />
+                <StatusTag
+                  kind="history"
+                  on={Boolean(badge?.previouslyOwned)}
+                  label={tRoot("catalog.badgePrevious")}
+                  glyph="◌"
+                  testId="badge-previous"
+                />
+                <StatusTag
+                  kind="wish"
+                  on={Boolean(badge?.wanted)}
+                  label={tRoot("catalog.badgeWant")}
+                  glyph="★"
+                  testId="badge-want"
+                />
               </div>
             ) : null}
           </Link>

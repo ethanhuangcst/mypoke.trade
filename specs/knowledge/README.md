@@ -15,7 +15,7 @@ Product requirements live under `specs/requirement.md`. Architecture decisions l
 | [../rag/rag-design.md](../rag/rag-design.md) | Poke-RAG 技术设计（知识源、ingest、检索） | 2026-08-09 |
 | [ui/collection-detail-mockups.md](./ui/collection-detail-mockups.md) | 收藏详情 mock 资产地图与成功流变体 | 2026-08-09 |
 | [ui/catalog-filter-chips.md](./ui/catalog-filter-chips.md) | 目录筛选芯片：方案 C、选项 i18n、英文疏朗（ADR-011） | 2026-08-09 |
-| [ui/catalog-card-tile.md](./ui/catalog-card-tile.md) | 卡牌瓦片四行文案与印刷池原名 | 2026-08-09 |
+| [ui/catalog-card-tile.md](./ui/catalog-card-tile.md) | 卡牌瓦片四行文案 + 登录态收藏状态底栏 | 2026-08-10 |
 | [ui/catalog-grid-real-art.md](./ui/catalog-grid-real-art.md) | 全集/搜索网格：无真实 art 不进网格（ADR-022） | 2026-08-10 |
 | [ui/control-chrome-locale.md](./ui/control-chrome-locale.md) | 语言三钮常显、控件 navy+pill、短影与原因区字阶 | 2026-08-09 |
 | [ops/local-db-env-precedence.md](./ops/local-db-env-precedence.md) | `.env` vs `.env.local` 与 Compose/远程库迁移对齐 | 2026-08-09 |
@@ -24,6 +24,8 @@ Product requirements live under `specs/requirement.md`. Architecture decisions l
 | [ops/agent-suggest-condition.md](./ops/agent-suggest-condition.md) | M09：`suggest_condition` VL；`smoke:m09`→50 held-out；邻档容差（ADR-017）；AGT-QUAL-001 / few-shot（ADR-019）；结构损伤扫描（ADR-021） | 2026-08-10 |
 | [ops/train-exemplars.md](./ops/train-exemplars.md) | AGT-QUAL-001 离线训练 runbook：`label` → `split` → `train:exemplars` → smokes | 2026-08-10 |
 | [ops/rag-local-valuate.md](./ops/rag-local-valuate.md) | M06：RAG Postgres、corpus index、valuate 短路径与 smoke | 2026-08-09 |
+| [ops/rag-prefetch.md](./ops/rag-prefetch.md) | M10：RAG prefetch（in-process TTL cache + Next.js `after()`），condition-agnostic fallback（ADR-026） | 2026-08-10 |
+| [ops/password-reset.md](./ops/password-reset.md) | M10：密码重置全流（Resend + 哈希 token + 不枚举），env 与测试要点（ADR-027） | 2026-08-10 |
 | [ops/avatar-db-blob.md](./ops/avatar-db-blob.md) | 头像：sharp 192 WebP → App DB bytea；无 `.data/avatars` | 2026-08-09 |
 | [testing/test-cards-pack.md](./testing/test-cards-pack.md) | `test-cards/exemplars/` 224 张：origin 角色、150/50 切分、selected-exemplars、闸门对照（ADR-012/025） | 2026-08-10 |
 | [testing/image-search-mismatch-findings.md](./testing/image-search-mismatch-findings.md) | M08 以图搜错配/空结果现场结论（持续追加） | 2026-08-09 |

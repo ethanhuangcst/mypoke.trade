@@ -71,6 +71,44 @@ describe.runIf(hasDb)("collection service (integration)", () => {
     expect(typeof list.officialTotalUsd).toBe("number");
   });
 
+  it("should_sum_persisted_valuations_in_owned_total", async () => {
+    const copy = await createOwnedCopy(userId, {
+      tcgdexCardId: "base1-4",
+      status: "owned",
+      conditionCode: "NM",
+      valuation: {
+        valueUsd: 42.5,
+        summary: "Reference estimate",
+        sources: { mcp: { card_id: "base1-4" }, rag: { source_ids: [] } },
+      },
+    });
+    const list = await listCopiesByStatus(userId, "owned", {
+      page: 1,
+      pageSize: 24,
+    });
+    const item = list.items.find((i) => i.id === copy.id);
+    expect(item?.valuation?.amountUsd).toBe(42.5);
+    expect(item?.valuation?.status).toBe("ok");
+    expect(typeof list.valuationTotalUsd).toBe("number");
+    expect(list.valuationTotalUsd).toBeGreaterThanOrEqual(42.5);
+    expect(list.valuedCount).toBeGreaterThanOrEqual(1);
+  });
+
+  it("should_exclude_unvalued_owned_copies_from_valuation_total", async () => {
+    await createOwnedCopy(userId, {
+      tcgdexCardId: "base1-7",
+      status: "owned",
+      conditionCode: "LP",
+    });
+    const list = await listCopiesByStatus(userId, "owned", {
+      page: 1,
+      pageSize: 24,
+    });
+    const unvalued = list.items.find((i) => i.tcgdexCardId === "base1-7");
+    expect(unvalued?.valuation).toBeUndefined();
+    expect(list.unvaluedCount).toBeGreaterThanOrEqual(1);
+  });
+
   it("should_create_wanted_copy_and_reject_duplicate", async () => {
     const copy = await createWantedCopy(userId, {
       tcgdexCardId: "base1-58",

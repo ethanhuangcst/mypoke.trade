@@ -34,14 +34,14 @@ beforeEach(() => {
   );
 });
 
-function renderChips(onChange = vi.fn(), value = DEFAULT_FILTERS) {
+function renderChips(onChange = vi.fn(), value = DEFAULT_FILTERS, hideSet = false) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <NextIntlClientProvider locale="zh-CN" messages={zh}>
       <QueryClientProvider client={client}>
-        <FilterChips value={value} onChange={onChange} />
+        <FilterChips value={value} onChange={onChange} hideSet={hideSet} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
@@ -62,6 +62,13 @@ describe("FilterChips", () => {
   it("should_render_conditions_divider", () => {
     renderChips();
     expect(screen.getByText("筛选条件")).toBeTruthy();
+  });
+
+  it("should_hide_set_chip_when_hideSet_true", () => {
+    renderChips(vi.fn(), DEFAULT_FILTERS, true);
+    expect(screen.queryByTestId("filter-set")).toBeNull();
+    expect(screen.getByTestId("filter-rarity")).toBeTruthy();
+    expect(screen.getByTestId("filter-print")).toBeTruthy();
   });
 
   it("should_update_print_lang_when_option_chosen", async () => {

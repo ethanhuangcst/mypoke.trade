@@ -2040,6 +2040,85 @@ img.avatar,
   background: #ff6b9d;
 }
 
+/* APP-CAT-002 · tile foot status tags (mock 19) */
+.status-tags {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  margin: 10px -2px -2px;
+  padding: 7px 8px;
+  background: linear-gradient(180deg, #f4f7fb 0%, #e9eef5 100%);
+  border: 1px solid rgba(0, 58, 112, 0.07);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.status-tag__icon {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid #c5cad6;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.55rem;
+  font-weight: 800;
+  line-height: 1;
+  color: transparent;
+  flex-shrink: 0;
+  box-shadow: 0 1px 0 rgba(0, 58, 112, 0.06);
+}
+
+.status-tag__label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #9aa3b2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-tag.is-on[data-kind="owned"] .status-tag__icon {
+  background: var(--owned, #3ddc84);
+  border-color: #1fa85a;
+  color: #fff;
+}
+
+.status-tag.is-on[data-kind="owned"] .status-tag__label {
+  color: #1a6b42;
+}
+
+.status-tag.is-on[data-kind="history"] .status-tag__icon {
+  background: var(--history, #8b7cff);
+  border-color: #6a5bd4;
+  color: #fff;
+}
+
+.status-tag.is-on[data-kind="history"] .status-tag__label {
+  color: #4f4499;
+}
+
+.status-tag.is-on[data-kind="wish"] .status-tag__icon {
+  background: var(--wish, #ff6b9d);
+  border-color: #e04f87;
+  color: #fff;
+}
+
+.status-tag.is-on[data-kind="wish"] .status-tag__label {
+  color: #b03d6a;
+}
+
 .success-actions {
   margin: 18px 0 0;
   display: flex;

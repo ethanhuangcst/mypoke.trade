@@ -3,7 +3,11 @@ import { getCard } from "@/lib/tcgdex/client";
 import { parsePrintLangFilter } from "@/lib/tcgdex/langs";
 import type { CardDetailDto } from "@/lib/tcgdex/types";
 import { getDb } from "@/lib/db/client";
-import { cardCopies, valuations, type CardCopyRow } from "@/lib/db/schema";
+import {
+  cardCopies,
+  valuations,
+  type CardCopyRow,
+} from "@/lib/db/schema";
 import type { ConditionCode } from "./conditions";
 import { filterEnrichedCopies } from "./filter-copies";
 import { parseLeaveReason, type LeaveReasonCode } from "./leave-reasons";
@@ -12,7 +16,7 @@ import type {
   CreatePreviouslyOwnedCopyInput,
   CreateWantedCopyInput,
 } from "./schemas";
-import { sumOfficialUsd } from "./total";
+import { sumOfficialUsd, sumValuations } from "./total";
 
 export class WantAlreadyExistsError extends Error {
   constructor() {
@@ -55,6 +59,13 @@ export type CopyDto = {
   updatedAt: string;
 };
 
+export type CopyValuationDto = {
+  amountUsd: number;
+  currency: string;
+  status: "ok" | "unavailable" | "error";
+  createdAt: string;
+};
+
 export type EnrichedCopyDto = CopyDto & {
   card: Pick<
     CardDetailDto,
@@ -68,6 +79,8 @@ export type EnrichedCopyDto = CopyDto & {
     | "priceUsd"
     | "printLanguage"
   > | null;
+  /** Latest persisted AI valuation for this copy (owned only). */
+  valuation?: CopyValuationDto;
 };
 
 export type RelationshipBadges = {
@@ -449,6 +462,11 @@ export type ListCopiesResult = {
   officialTotalUsd: number;
   pricedCount: number;
   unpricedCount: number;
+  /** Sum of persisted AI valuations (owned only); copies without a usable
+   * valuation are excluded from the sum but still listed. */
+  valuationTotalUsd: number;
+  valuedCount: number;
+  unvaluedCount: number;
 };
 
 async function enrichCopy(row: CardCopyRow): Promise<EnrichedCopyDto> {
@@ -474,6 +492,30 @@ async function enrichCopy(row: CardCopyRow): Promise<EnrichedCopyDto> {
   }
 }
 
+/** Fetch the most recent valuation per copy for the given copy ids. */
+async function fetchLatestValuations(
+  copyIds: string[],
+): Promise<Map<string, CopyValuationDto>> {
+  const map = new Map<string, CopyValuationDto>();
+  if (!copyIds.length) return map;
+  const db = getDb();
+  const rows = await db
+    .select()
+    .from(valuations)
+    .where(inArray(valuations.copyId, copyIds))
+    .orderBy(desc(valuations.createdAt));
+  for (const row of rows) {
+    if (map.has(row.copyId)) continue; // first is latest (ordered desc)
+    map.set(row.copyId, {
+      amountUsd: row.amountUsd,
+      currency: row.currency,
+      status: row.status,
+      createdAt: row.createdAt.toISOString(),
+    });
+  }
+  return map;
+}
+
 export async function listCopiesByStatus(
   userId: string,
   status: "owned" | "wanted" | "previously_owned",
@@ -497,6 +539,17 @@ export async function listCopiesByStatus(
 
   const enriched = await Promise.all(rows.map((row) => enrichCopy(row)));
 
+  // Attach latest persisted AI valuation to owned copies (M10 binder total).
+  if (status === "owned" && enriched.length) {
+    const valuationMap = await fetchLatestValuations(
+      enriched.map((c) => c.id),
+    );
+    for (const copy of enriched) {
+      const valuation = valuationMap.get(copy.id);
+      if (valuation) copy.valuation = valuation;
+    }
+  }
+
   const printFilter = opts.printLang
     ? parsePrintLangFilter(opts.printLang)
     : "all";
@@ -508,6 +561,9 @@ export async function listCopiesByStatus(
   });
 
   const totals = sumOfficialUsd(filtered.map((i) => i.card?.priceUsd));
+  const valuationTotals = sumValuations(
+    status === "owned" ? filtered.map((i) => i.valuation) : [],
+  );
   const start = (page - 1) * pageSize;
   const pageItems = filtered.slice(start, start + pageSize);
 
@@ -519,6 +575,9 @@ export async function listCopiesByStatus(
     officialTotalUsd: totals.total,
     pricedCount: totals.counted,
     unpricedCount: totals.skipped,
+    valuationTotalUsd: valuationTotals.total,
+    valuedCount: valuationTotals.counted,
+    unvaluedCount: valuationTotals.skipped,
   };
 }
 

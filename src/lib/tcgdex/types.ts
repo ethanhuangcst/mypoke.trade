@@ -103,6 +103,8 @@ export type CardListItemDto = {
   printLanguage: TcgdexPrintLang;
   /** Official set size when known (from detail enrich); used for `localId/total` on tiles. */
   setCardCountOfficial?: number;
+  /** Where the displayed price comes from. M10 only sets "tcgdex"; M11 will set "ai". */
+  priceSource?: "tcgdex" | "ai";
 };
 
 export type CardDetailDto = CardListItemDto & {

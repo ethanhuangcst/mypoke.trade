@@ -29,14 +29,15 @@ npx serve specs/ui-mockup
 - 正文默认**简体中文**；页头 中 / 日 / EN 只切换选中态，**不改写页面文案**（`locale-demo.js`）
 - 变体入口：`07-success.html?flow=previous`、`07-success.html?flow=want`、`16-previous-detail.html?mode=create`、`06-own-condition.html?demo=upload`
 - **筛选芯片（方案 C）：** 芯片内 `维度：当前值` **同行横排**（`.chip-dim` + `.chip-val`）；三枚等宽一行；分隔线「筛选条件」。验收见 APP-CAT-001 · APP-SRCH-001。
-- **卡牌瓦片：** 桌面 **4 列** / 窄屏 **2 列**；缩略图下固定四行——**印刷名**（随印刷池）、`系列: …`、`卡号：…`、`USD …`（见 [`ui-guideline.md`](../ui-guideline.md) §4.1、[`knowledge/ui/catalog-card-tile.md`](../knowledge/ui/catalog-card-tile.md)）。
+- **卡牌瓦片：** 桌面 **4 列** / 窄屏 **2 列**；缩略图下固定四行——**印刷名**（随印刷池）、`系列: …`、`卡号：…`、`USD …`；登录后底部 **收藏状态底栏**（已有 / 有过 / 想要 · 色圆+短标签，见 `19`）。
 - **详情大图：** 官方卡片 / 我的卡片 / 有过的卡 / 已有编辑（及想要→官方卡片）点击左侧图打开大图层，右上角「关闭」；静态示意 `17-image-lightbox.html`；交互试用 `?zoom=1`。
 
 ## 屏幕清单与故事映射
 
 | 文件 | 屏幕 | 主要故事 |
 | --- | --- | --- |
-| `01-catalog.html` | 官方全集 · 导航第二行居中；语言三钮常显；控件 navy+pill | APP-I18N-001, APP-NAV-001, APP-CAT-001 |
+| `01-catalog.html` | 官方全集 · 底栏收藏状态标签 | APP-I18N-001, APP-NAV-001, APP-CAT-001/002 |
+| `19-catalog-status-tags.html` | 收藏状态底栏设计确认（色圆+短标签） | APP-CAT-002 |
 | `02-catalog-guest.html` | 官方全集（访客） | APP-NAV-002/003 |
 | `03-search.html` | 搜索「喷火龙」+ 三枚筛选芯片（可点选缩小结果） | APP-SRCH-001/002, APP-CAT-001 |
 | `18-image-search-recognize.html` | 图片找卡 · 识别结果；`?phase=loading` 图鉴扫描识别中 | APP-SRCH-002, AGT-VISION-001 |

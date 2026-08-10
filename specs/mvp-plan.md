@@ -49,7 +49,7 @@
 | **M07** | 有过生命周期 | 有过记录与状态机闭环 | TCGdex · DB | **Done** |
 | **M08** | 以图搜卡 | 上传照片 → 识别条 + 自动文字搜 → 官方卡片 | TCGdex · Agent · LLM(VL) | **Done** |
 | **M09** | 建议品相 | 自定义图 → 真实建议品相 → 有图估价 | TCGdex · Agent · LLM(VL) · RAG · DB | **Done** |
-| **M10** | 增智与体验 | prefetch、估值合计、系列/角标/重置/DQ·PERF | 上表按路径；RAG prefetch 必真 | ToDo |
+| **M10** | 增智与体验 | prefetch、估值合计、系列/角标/重置/DQ·PERF | 上表按路径；RAG prefetch 必真 | Done |
 | **M11** | AI 市价补全（未来） | TCGdex 无 USD 挂牌时，Agent+RAG 给出参考市价并标明 AI | TCGdex · Agent · LLM · RAG | Future |
 
 † Ready = 实现与验收脚本已绿，待产品负责人确认闭环后改 Done。
@@ -328,6 +328,8 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 
 ## M10 — 增智与体验打磨
 
+**状态：Done**（2026-08-10；产品确认完工）
+
 **一句话：** 系列页、密码重置、DQ/PERF；**真实 prefetch**；卡册总价值改为估值合计；语料可扩展。
 
 **演示：**  
@@ -335,17 +337,30 @@ M01 浏览 → M02 账户 → M03 已有 → M04 想要
 `B. 卡册总价值 = 估值之和`  
 `C. 系列浏览 / 重置密码 / 来源时间与分段体验`
 
-| 故事 | 备注 |
-| --- | --- |
-| APP-SET-001 | 系列总览 |
-| APP-ACCT-003 | 密码重置（真实邮件） |
-| APP-DQ-001 · APP-PERF-001 | 数据质量与性能体验 |
-| APP-BIND-001（规则升级） | 总价值 = 估值合计 USD |
-| AGT-COND-002 | 品相 few-shot 视觉示例：用 `test-cards/exemplars/`（`origin=grading`）真图作每档参考样例注入 `suggest_condition`，提升 VL 评级稳定性 |
-| RAG 扩展 + prefetch | 语料主题扩充；Web 异步真实 prefetch |
+| 故事 | 备注 | 状态 |
+| --- | --- | --- |
+| APP-SET-001 | 系列总览 | Done |
+| APP-ACCT-003 | 密码重置（真实邮件） | Done |
+| APP-DQ-001 · APP-PERF-001 | 数据质量与性能体验 | Done |
+| APP-BIND-001（规则升级） | 总价值 = 估值合计 USD | Done |
+| AGT-COND-002 | 品相 few-shot 视觉示例：用 `test-cards/exemplars/`（`origin=grading`）真图作每档参考样例注入 `suggest_condition`，提升 VL 评级稳定性 | 续 M11 |
+| RAG 扩展 + prefetch | 语料主题扩充；Web 异步真实 prefetch | Done |
 
+**必真：** RAG prefetch（in-process TTL cache + Next.js `after()`）· Resend（密码重置邮件）· TCGdex（系列页）· DB（密码重置 token）。  
 **不做（产品外）：** 自训模型、Feature Store、全网爬虫、交易/支付、知识库浏览器。  
-**不做（→ M11）：** TCGdex 无挂牌时的 AI 参考市价补全。
+**不做（→ M11）：** TCGdex 无挂牌时的 AI 参考市价补全；`priceSource:"ai"` 与 AI 免责 key 已预留但不渲染。
+
+**闭环 DoD（本期待勾）：**
+
+- [x] 演示路径依赖真实（RAG prefetch + Resend + TCGdex + DB）
+- [x] 对应 AC 可演示（prefetch 非阻塞、估值合计、系列页、密码重置、来源时间、分段加载）
+- [x] 进程拓扑符合约定（`make up` = Postgres + Web + Agent + RAG）
+- [x] i18n：所有新增用户可见文案均为 `en` / `zh-CN` / `ja` 三语 key，无硬编码
+- [x] 产品负责人确认闭环可用（2026-08-10）
+
+**验收：** `npm run smoke:m10`（Live，A/B/C 三路径）· `e2e/m10-*.spec.ts`（prefetch / binder-total / set-page / reset-password / perf）  
+**决策：** [ADR-026](./adr/ADR-026-rag-prefetch-in-process-cache.md)（RAG prefetch in-process TTL cache）· [ADR-027](./adr/ADR-027-password-reset-token-model.md)（密码重置 token 模型）  
+**知识：** [`ops/rag-prefetch.md`](./knowledge/ops/rag-prefetch.md) · [`ops/password-reset.md`](./knowledge/ops/password-reset.md)
 
 ---
 
@@ -449,6 +464,8 @@ flowchart LR
 
 | 日期 | 说明 |
 | --- | --- |
+| 2026-08-10 | **M10 产品确认完工**：prefetch / 估值合计 / 系列页 / 密码重置（Resend 域名 `mypoke.trade`）/ DQ·PERF；分支 `11-M10`；下一期 **M11** |
+| 2026-08-10 | **M10 Done**：RAG prefetch（in-process TTL cache + Next.js `after()`）+ 估值合计 + 系列页 + 密码重置（Resend）+ DQ/PERF（priceSource、keepPreviousData、infinite query）；`smoke:m10` / `e2e/m10-*`；ADR-026/027；下一期 **M11** |
 | 2026-08-10 | **M09 产品确认完工（含 AGT-QUAL-001）**：自定义图 + `suggest_condition` + 有图估价 + train-by-exemplars；`smoke:m09`（50 held-out）/ `e2e/m09`；ADR-017/018/019/021/023/024/025；下一期 **M10** |
 | 2026-08-10 | Retrospective：ADR-025（分层 held-out 品相闸门）；`ops/train-exemplars` runbook；`test-cards-pack` 同步 |
 | 2026-08-10 | **AGT-QUAL-001 Done（归属 M09）**：train-by-exemplars 产品确认完工 — Phase 0–2 脚本与首跑产物（`exemplars-clue-gold.json` / `exemplars-split.json` / `selected-exemplars.json` + delta）；ADR-019/023 |

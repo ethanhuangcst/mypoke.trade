@@ -2,8 +2,16 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 type Props = {
-  titleKey: "auth.loginTitle" | "auth.registerTitle" | "auth.resetTitle";
-  subKey: "auth.loginSub" | "auth.registerSub" | "auth.resetSub";
+  titleKey:
+    | "auth.loginTitle"
+    | "auth.registerTitle"
+    | "auth.resetTitle"
+    | "auth.resetConfirmTitle";
+  subKey:
+    | "auth.loginSub"
+    | "auth.registerSub"
+    | "auth.resetSub"
+    | "auth.resetConfirmSub";
   children: ReactNode;
   testId: string;
 };

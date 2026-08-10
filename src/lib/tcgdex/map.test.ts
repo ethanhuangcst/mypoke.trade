@@ -113,6 +113,20 @@ describe("toDetailDto", () => {
     expect(dto.priceUpdatedAt).toContain("2026-08-08");
     expect(dto.printLanguage).toBe("en");
     expect(dto.setCardCountOfficial).toBe(102);
+    expect(dto.priceSource).toBe("tcgdex");
+  });
+
+  it("should_omit_priceSource_when_no_price", () => {
+    const detail = {
+      id: "base1-4",
+      localId: "4",
+      name: "Charizard",
+      set: { id: "base1", name: "Base Set" },
+      variants_detailed: [],
+    } as CardDetail;
+    const dto = toDetailDto(detail);
+    expect(dto.priceUsd).toBeNull();
+    expect(dto.priceSource).toBeUndefined();
   });
 });
 

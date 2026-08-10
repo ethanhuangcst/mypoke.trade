@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -9,7 +9,7 @@ import { stashCurrentBrowseUrl } from "@/lib/auth/last-list-url";
 import { fetchFiltersMeta } from "@/lib/catalog/filters-meta";
 import { rarityDisplayLabel } from "@/lib/catalog/rarity-i18n";
 import { CONDITION_LABEL_KEYS } from "@/lib/collection/conditions";
-import { sumOfficialUsd } from "@/lib/collection/total";
+import { sumOfficialUsd, sumValuations } from "@/lib/collection/total";
 import type { EnrichedCopyDto, ListCopiesResult } from "@/lib/collection/service";
 import { formatUsd } from "@/lib/tcgdex/map";
 import type { PrintLangFilter } from "@/lib/tcgdex/langs";
@@ -18,11 +18,12 @@ type Tab = "owned" | "previous";
 
 async function fetchCopies(
   status: "owned" | "previously_owned",
+  page: number,
 ): Promise<ListCopiesResult> {
   const params = new URLSearchParams({
     status,
-    page: "1",
-    pageSize: "48",
+    page: String(page),
+    pageSize: "24",
   });
   const res = await fetch(`/api/me/copies?${params.toString()}`);
   if (!res.ok) {
@@ -63,9 +64,12 @@ export function BinderView() {
 
   const status = tab === "owned" ? "owned" : "previously_owned";
 
-  const query = useQuery({
+  const query = useInfiniteQuery({
     queryKey: ["me-copies", status],
-    queryFn: () => fetchCopies(status),
+    queryFn: ({ pageParam }) => fetchCopies(status, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
+    placeholderData: keepPreviousData,
   });
 
   const metaQuery = useQuery({
@@ -73,6 +77,11 @@ export function BinderView() {
     queryFn: () => fetchFiltersMeta(locale),
     staleTime: 60_000,
   });
+
+  const items = useMemo(
+    () => query.data?.pages.flatMap((p) => p.items) ?? [],
+    [query.data],
+  );
 
   function selectTab(next: Tab) {
     setTab(next);
@@ -92,7 +101,7 @@ export function BinderView() {
 
   const setOptions = useMemo(() => {
     const map = new Map<string, string>();
-    for (const item of query.data?.items ?? []) {
+    for (const item of items) {
       if (item.card?.setId) {
         const id = item.card.setId;
         map.set(
@@ -102,20 +111,19 @@ export function BinderView() {
       }
     }
     return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1]));
-  }, [query.data?.items, setNameById]);
+  }, [items, setNameById]);
 
   const rarityOptions = useMemo(() => {
     const set = new Set<string>();
-    for (const item of query.data?.items ?? []) {
+    for (const item of items) {
       if (item.card?.rarity) set.add(item.card.rarity);
     }
     return [...set].sort();
-  }, [query.data?.items]);
+  }, [items]);
 
   const rarityLabelOf = (value: string) => rarityDisplayLabel(value, tFilter);
 
   const filteredItems = useMemo(() => {
-    const items = query.data?.items ?? [];
     return items.filter((item) => {
       if (setFilter !== "all" && (item.card?.setId ?? "") !== setFilter) {
         return false;
@@ -128,13 +136,25 @@ export function BinderView() {
       }
       return true;
     });
-  }, [query.data?.items, setFilter, rarity, printLang]);
+  }, [items, setFilter, rarity, printLang]);
 
+  // M10: owned tab total = sum of persisted AI valuations; previous tab keeps
+  // the official market sum. Computed over the visible (client-filtered) tiles
+  // so the total matches what is listed, mirroring the existing official total.
+  const isOwned = tab === "owned";
+  const valuationTotals = useMemo(
+    () => sumValuations(filteredItems.map((i) => i.valuation)),
+    [filteredItems],
+  );
   const totals = useMemo(
     () => sumOfficialUsd(filteredItems.map((i) => i.card?.priceUsd)),
     [filteredItems],
   );
-  const totalFormatted = formatUsd(totals.total);
+  const displayTotal = isOwned ? valuationTotals.total : totals.total;
+  const displayMissing = isOwned
+    ? valuationTotals.skipped
+    : totals.skipped;
+  const totalFormatted = formatUsd(displayTotal);
 
   const emptyKey =
     tab === "previous" ? "binder.previousEmpty" : "binder.empty";
@@ -142,14 +162,12 @@ export function BinderView() {
     tab === "previous"
       ? "binder.previousFilterEmpty"
       : "binder.filterEmpty";
-  const totalLabelKey =
-    tab === "previous"
-      ? "binder.previousTotalLabel"
-      : "binder.officialTotalLabel";
-  const totalHintKey =
-    tab === "previous"
-      ? "binder.previousTotalHint"
-      : "binder.officialTotalHint";
+  const totalLabelKey = isOwned
+    ? "binder.valuationTotalLabel"
+    : "binder.previousTotalLabel";
+  const totalHintKey = isOwned
+    ? "binder.valuationTotalHint"
+    : "binder.previousTotalHint";
 
   return (
     <div className="binder-page" data-testid="binder-shell">
@@ -182,7 +200,7 @@ export function BinderView() {
         <div>
           <div className="label">{t(totalLabelKey)}</div>
           <div className="amount" data-testid="binder-total">
-            {query.isLoading
+            {query.isPending
               ? t("catalog.loading")
               : totalFormatted
                 ? t("catalog.price", { amount: totalFormatted })
@@ -190,7 +208,7 @@ export function BinderView() {
           </div>
         </div>
         <p className="disclaimer">
-          {t(totalHintKey, { missing: totals.skipped })}
+          {t(totalHintKey, { missing: displayMissing })}
         </p>
       </div>
 
@@ -267,7 +285,7 @@ export function BinderView() {
         </div>
       </div>
 
-      {query.isLoading ? (
+      {query.isPending ? (
         <p className="loading-state" data-testid="binder-loading">
           {t("catalog.loading")}
         </p>
@@ -286,9 +304,9 @@ export function BinderView() {
         </div>
       ) : null}
 
-      {!query.isLoading &&
+      {!query.isPending &&
       !query.isError &&
-      (query.data?.items.length ?? 0) === 0 ? (
+      items.length === 0 ? (
         <div
           data-testid={
             tab === "previous" ? "binder-previous-empty" : "binder-empty"
@@ -305,9 +323,9 @@ export function BinderView() {
         </div>
       ) : null}
 
-      {!query.isLoading &&
+      {!query.isPending &&
       !query.isError &&
-      (query.data?.items.length ?? 0) > 0 &&
+      items.length > 0 &&
       filteredItems.length === 0 ? (
         <p data-testid="binder-filter-empty">{t(filterEmptyKey)}</p>
       ) : null}
@@ -317,6 +335,19 @@ export function BinderView() {
           {filteredItems.map((item) => (
             <BinderTile key={item.id} item={item} tab={tab} />
           ))}
+        </div>
+      ) : null}
+      {query.hasNextPage ? (
+        <div style={{ textAlign: "center", marginTop: "1.25rem" }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            data-testid="load-more"
+            disabled={query.isFetchingNextPage}
+            onClick={() => query.fetchNextPage()}
+          >
+            {t("catalog.loadMore")}
+          </button>
         </div>
       ) : null}
     </div>
@@ -336,7 +367,14 @@ function BinderTile({
   const cond = item.conditionCode
     ? t(CONDITION_LABEL_KEYS[item.conditionCode].labelKey)
     : "";
-  const price = formatUsd(item.card?.priceUsd ?? null);
+  const valuation = item.valuation;
+  const showValuation = tab === "owned" && valuation && valuation.status === "ok";
+  const price = showValuation
+    ? formatUsd(valuation.amountUsd)
+    : tab === "owned"
+      ? null
+      : formatUsd(item.card?.priceUsd ?? null);
+  const priceTestid = showValuation ? "binder-tile-valuation" : "binder-tile-price";
   const href =
     tab === "previous"
       ? `/previous/${encodeURIComponent(item.id)}`
@@ -376,10 +414,12 @@ function BinderTile({
           {t("catalog.numberLine", { number: item.card.localId })}
         </p>
       ) : null}
-      <p className="card-price">
+      <p className="card-price" data-testid={priceTestid}>
         {price
           ? t("catalog.price", { amount: price })
-          : t("catalog.priceUnavailable")}
+          : tab === "owned"
+            ? t("binder.valuationUnavailable")
+            : t("catalog.priceUnavailable")}
       </p>
     </Link>
   );

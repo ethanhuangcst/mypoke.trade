@@ -1,6 +1,6 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, keepPreviousData } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useMemo, useState } from "react";
@@ -52,6 +52,7 @@ export function CatalogBrowser({ initialFilters }: Props) {
     queryFn: ({ pageParam }) => fetchCatalog(filters, pageParam),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
+    placeholderData: keepPreviousData,
   });
 
   const items = useMemo(
@@ -125,7 +126,7 @@ export function CatalogBrowser({ initialFilters }: Props) {
         <FilterChips value={filters} onChange={setFilters} />
       </div>
 
-      {query.isLoading && (
+      {query.isPending && (
         <p className="loading-state" data-testid="catalog-loading">
           {t("catalog.loading")}
         </p>
@@ -138,7 +139,7 @@ export function CatalogBrowser({ initialFilters }: Props) {
           </button>
         </div>
       )}
-      {!query.isLoading && !query.isError && items.length === 0 && (
+      {!query.isPending && !query.isError && items.length === 0 && (
         <div className="empty-state" data-testid="catalog-empty">
           <p>{t("catalog.empty")}</p>
           <p>{t("catalog.relax")}</p>

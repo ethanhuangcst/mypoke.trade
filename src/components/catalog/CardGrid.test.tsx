@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import en from "../../../messages/en.json";
+import zh from "../../../messages/zh-CN.json";
 import { CardGrid } from "./CardGrid";
 import type { CardListItemDto } from "@/lib/tcgdex/types";
 
@@ -26,12 +27,18 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
+const authState = vi.hoisted(() => ({
+  user: null as null | { id: string },
+}));
+
 vi.mock("@/components/providers/AuthProvider", () => ({
-  useAuth: () => ({ user: null, loading: false }),
+  useAuth: () => ({ user: authState.user, loading: false }),
 }));
 
 afterEach(() => {
   cleanup();
+  authState.user = null;
+  vi.unstubAllGlobals();
 });
 
 const sample: CardListItemDto = {
@@ -45,13 +52,17 @@ const sample: CardListItemDto = {
   printLanguage: "en",
 };
 
-function renderGrid(items: CardListItemDto[] = [sample]) {
+function renderGrid(
+  items: CardListItemDto[] = [sample],
+  locale: "en" | "zh-CN" = "en",
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
+  const messages = locale === "zh-CN" ? zh : en;
   return render(
     <QueryClientProvider client={client}>
-      <NextIntlClientProvider locale="en" messages={en}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         <CardGrid items={items} />
       </NextIntlClientProvider>
     </QueryClientProvider>,
@@ -84,5 +95,44 @@ describe("CardGrid", () => {
     expect(screen.getByTestId("card-tile-set").textContent).toBe("Set: —");
     expect(screen.getByTestId("card-tile-number").textContent).toBe("No.: 4");
     expect(screen.getByTestId("card-tile-price").textContent).toBe("USD —");
+  });
+
+  it("should_hide_status_tags_when_guest", () => {
+    authState.user = null;
+    renderGrid();
+    expect(screen.queryByTestId("card-badges")).toBeNull();
+  });
+
+  it("should_show_three_status_tag_slots_when_signed_in", async () => {
+    authState.user = { id: "u1" };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          badges: {
+            "col1-25": {
+              owned: true,
+              previouslyOwned: false,
+              wanted: true,
+            },
+          },
+        }),
+      ),
+    );
+    renderGrid([sample], "zh-CN");
+    await waitFor(() =>
+      expect(screen.getByTestId("badge-owned").getAttribute("data-on")).toBe(
+        "true",
+      ),
+    );
+    expect(screen.getByTestId("badge-previous").getAttribute("data-on")).toBe(
+      "false",
+    );
+    expect(screen.getByTestId("badge-want").getAttribute("data-on")).toBe(
+      "true",
+    );
+    expect(screen.getByTestId("badge-owned").textContent).toContain("已有");
+    expect(screen.getByTestId("badge-previous").textContent).toContain("有过");
+    expect(screen.getByTestId("badge-want").textContent).toContain("想要");
   });
 });

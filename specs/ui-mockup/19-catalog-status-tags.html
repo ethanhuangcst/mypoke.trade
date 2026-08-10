@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>19 · 卡牌瓦片 · 收藏状态底栏 — MyPoke.trade</title>
+    <link rel="stylesheet" href="assets/mockup.css" />
+    <style>
+      .review-wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 28px 18px 64px;
+        position: relative;
+        z-index: 1;
+      }
+      .review-wrap h1 {
+        font-family: var(--font-display);
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        color: var(--poke-navy);
+        margin: 0 0 6px;
+        text-shadow: 0 2px 0 rgba(255, 203, 5, 0.4);
+      }
+      .review-lead {
+        color: var(--ink-muted);
+        margin: 0 0 22px;
+        max-width: 54ch;
+        line-height: 1.5;
+      }
+      .review-panel {
+        background: var(--poke-white);
+        border: 3px solid rgba(0, 58, 112, 0.1);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: 18px 18px 22px;
+        margin-bottom: 20px;
+      }
+      .review-panel h2 {
+        margin: 0 0 6px;
+        font-size: 1.05rem;
+        color: var(--poke-navy);
+      }
+      .review-panel p.note {
+        margin: 0 0 16px;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 720px) {
+        .compare {
+          grid-template-columns: 1fr;
+        }
+      }
+      .compare-col {
+        background: var(--cloud);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .compare-col .cap {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        margin: 0 0 10px;
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(200px, 260px) 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      @media (max-width: 720px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card-art--photo {
+        background: #f3f6fa center / cover no-repeat;
+        border: none;
+        color: transparent;
+      }
+      .state-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+      @media (max-width: 900px) {
+        .state-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .review-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="review-wrap">
+      <p style="margin: 0 0 12px">
+        <a href="index.html">← 原型索引</a>
+        ·
+        <a href="01-catalog.html">官方全集（已套用）</a>
+      </p>
+      <h1>收藏状态 · 底栏标签</h1>
+      <p class="review-lead">
+        把「已有 / 有过 / 想要」从纯色圆点改为卡片下方的<strong>图例底栏</strong>：色圆
+        + 短标签。三槽位始终占位；未点亮为灰字空心圆，点亮用状态色。登录用户可见；访客隐藏。
+      </p>
+
+      <section class="review-panel" aria-labelledby="hero-title">
+        <h2 id="hero-title">主提案（对照示意图）</h2>
+        <p class="note">
+          签名元素：浅云底脚条 + 三等分标签。色系仍用
+          <code>--owned</code> / <code>--history</code> /
+          <code>--wish</code>，不另开色板。
+        </p>
+        <div class="hero-grid">
+          <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">
+            <div
+              class="card-art card-art--photo"
+              style="background-image: url('https://assets.tcgdex.net/en/base/base5/1/high.webp')"
+              role="img"
+              aria-label="Dark Alakazam"
+            ></div>
+            <p class="card-name">Dark Alakazam</p>
+            <p class="card-set">系列: Team Rocket</p>
+            <p class="card-number">卡号：1/82</p>
+            <p class="card-price">USD —</p>
+            <div class="status-tags" aria-label="已有，有过，想要">
+              <span class="status-tag is-on" data-kind="owned">
+                <span class="status-tag__icon" aria-hidden="true">✓</span>
+                <span class="status-tag__label">已有</span>
+              </span>
+              <span class="status-tag is-on" data-kind="history">
+                <span class="status-tag__icon" aria-hidden="true">◌</span>
+                <span class="status-tag__label">有过</span>
+              </span>
+              <span class="status-tag is-on" data-kind="wish">
+                <span class="status-tag__icon" aria-hidden="true">★</span>
+                <span class="status-tag__label">想要</span>
+              </span>
+            </div>
+          </button>
+          <div>
+            <ul style="margin: 0; padding-left: 1.1rem; color: var(--ink); line-height: 1.55; font-size: 0.92rem">
+              <li>位置：四行文案（名 / 系列 / 卡号 / 价）之下</li>
+              <li>结构：固定三槽 — 已有 · 有过 · 想要（顺序与官方卡片底栏一致）</li>
+              <li>点亮：✓ / ◌ / ★ + 状态色字，不只靠颜色</li>
+              <li>未点亮：空心圆 + 灰字，保持对齐，便于扫读</li>
+              <li>窄屏两列时标签仍可读（约 0.68rem）</li>
+            </ul>
+            <div class="review-actions">
+              <a class="btn btn-primary" href="01-catalog.html">在全集里看效果</a>
+              <a class="btn btn-secondary" href="index.html">返回索引</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="review-panel" aria-labelledby="states-title">
+        <h2 id="states-title">点亮组合示例</h2>
+        <p class="note">网格里常见组合；无任何状态时仍显示灰槽（登录态），避免布局跳动。</p>
+        <div class="state-grid">
+          <article class="card-tile" style="cursor: default">
+            <div class="card-art variant-red" aria-hidden="true"></div>
+            <p class="card-name">Charizard</p>
+            <p class="card-set">系列: Base Set</p>
+            <p class="card-number">卡号：4/102</p>
+            <p class="card-price">USD 412.00</p>
+            <div class="status-tags" aria-label="已有，想要">
+              <span class="status-tag is-on" data-kind="owned">
+                <span class="status-tag__icon" aria-hidden="true">✓</span>
+                <span class="status-tag__label">已有</span>
+              </span>
+              <span class="status-tag" data-kind="history">
+                <span class="status-tag__icon" aria-hidden="true"></span>
+                <span class="status-tag__label">有过</span>
+              </span>
+              <span class="status-tag is-on" data-kind="wish">
+                <span class="status-tag__icon" aria-hidden="true">★</span>
+                <span class="status-tag__label">想要</span>
+              </span>
+            </div>
+          </article>
+          <article class="card-tile" style="cursor: default">
+            <div class="card-art variant-water" aria-hidden="true"></div>
+            <p class="card-name">Blastoise</p>
+            <p class="card-set">系列: Base Set</p>
+            <p class="card-number">卡号：2/102</p>
+            <p class="card-price">USD 96.00</p>
+            <div class="status-tags" aria-label="有过">
+              <span class="status-tag" data-kind="owned">
+                <span class="status-tag__icon" aria-hidden="true"></span>
+                <span class="status-tag__label">已有</span>
+              </span>
+              <span class="status-tag is-on" data-kind="history">
+                <span class="status-tag__icon" aria-hidden="true">◌</span>
+                <span class="status-tag__label">有过</span>
+              </span>
+              <span class="status-tag" data-kind="wish">
+                <span class="status-tag__icon" aria-hidden="true"></span>
+                <span class="status-tag__label">想要</span>
+              </span>
+            </div>
+          </article>
+          <article class="card-tile" style="cursor: default">
+            <div class="card-art variant-green" aria-hidden="true"></div>
+            <p class="card-name">Venusaur</p>
+            <p class="card-set">系列: Base Set</p>
+            <p class="card-number">卡号：15/102</p>
+            <p class="card-price">USD 72.25</p>
+            <div class="status-tags" aria-label="想要">
+              <span class="status-tag" data-kind="owned">
+                <span class="status-tag__icon" aria-hidden="true"></span>
+                <span class="status-tag__label">已有</span>
+              </span>
+              <span class="status-tag" data-kind="history">
+                <span class="status-tag__icon" aria-hidden="true"></span>
+                <span class="status-tag__label">有过</span>
+              </span>
+              <span class="status-tag is-on" data-kind="wish">
+                <span class="status-tag__icon" aria-hidden="true">★</span>
+                <span class="status-tag__label">想要</span>
+              </span>
+            </div>
+          </article>
+          <article class="card-tile" style="cursor: default">
+            <div class="card-art" aria-hidden="true"></div>
+            <p class="card-name">Mew</p>
+            <p class="card-set">系列: Scarlet &amp; Violet</p>
+            <p class="card-number">卡号：58/198</p>
+            <p class="card-price">USD 6.40</p>
+            <div class="status-tags" aria-label="无收藏状态">
+              <span class="status-tag" data-kind="owned">
+                <span class="status-tag__icon" aria-hidden="true"></span>
+                <span class="status-tag__label">已有</span>
+              </span>
+              <span class="status-tag" data-kind="history">
+                <span class="status-tag__icon" aria-hidden="true"></span>
+                <span class="status-tag__label">有过</span>
+              </span>
+              <span class="status-tag" data-kind="wish">
+                <span class="status-tag__icon" aria-hidden="true"></span>
+                <span class="status-tag__label">想要</span>
+              </span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="review-panel" aria-labelledby="diff-title">
+        <h2 id="diff-title">与旧圆点对比</h2>
+        <p class="note">旧方案依赖页顶图例；新方案标签内嵌在瓦片上，扫网格即可读懂。</p>
+        <div class="compare">
+          <div class="compare-col">
+            <p class="cap">Before · 仅圆点</p>
+            <article class="card-tile" style="cursor: default; max-width: 220px">
+              <div class="card-art variant-elec" aria-hidden="true"></div>
+              <p class="card-name">Pikachu</p>
+              <p class="card-set">系列: Base Set</p>
+              <p class="card-number">卡号：25/102</p>
+              <p class="card-price" style="margin-bottom: 10px">USD 18.50</p>
+              <div class="status-dots">
+                <span class="dot on-owned">✓</span>
+                <span class="dot"></span>
+                <span class="dot on-wish">★</span>
+              </div>
+            </article>
+          </div>
+          <div class="compare-col">
+            <p class="cap">After · 底栏标签</p>
+            <article class="card-tile" style="cursor: default; max-width: 220px">
+              <div class="card-art variant-elec" aria-hidden="true"></div>
+              <p class="card-name">Pikachu</p>
+              <p class="card-set">系列: Base Set</p>
+              <p class="card-number">卡号：25/102</p>
+              <p class="card-price">USD 18.50</p>
+              <div class="status-tags" aria-label="已有，想要">
+                <span class="status-tag is-on" data-kind="owned">
+                  <span class="status-tag__icon" aria-hidden="true">✓</span>
+                  <span class="status-tag__label">已有</span>
+                </span>
+                <span class="status-tag" data-kind="history">
+                  <span class="status-tag__icon" aria-hidden="true"></span>
+                  <span class="status-tag__label">有过</span>
+                </span>
+                <span class="status-tag is-on" data-kind="wish">
+                  <span class="status-tag__icon" aria-hidden="true">★</span>
+                  <span class="status-tag__label">想要</span>
+                </span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

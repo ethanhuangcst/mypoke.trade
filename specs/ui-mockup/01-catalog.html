@@ -32,18 +32,10 @@
             </nav>
           </header>
 
-          <main class="app-main">
-            <section class="hero">
-              <img class="hero-logo" src="assets/pokemon-logo.svg" width="320" height="118" alt="Pokémon" />
-              <span class="brand-product-hero">MyPoke.Trade</span>
-              <div class="search-row" style="justify-content: center; text-align: left">
-                <input type="search" data-i18n-placeholder="searchPh" placeholder="卡名、卡号；空格或 + 组合，如 皮卡丘 25" aria-label="搜索卡片" />
-                <a class="btn btn-primary" href="03-search.html">搜索</a>
-                <a class="btn btn-secondary" href="18-image-search-recognize.html" data-i18n="uploadFind">图片找卡</a>
-              </div>
-              <div class="filter-toolbar">
-                <div class="filter-divider" aria-hidden="true">筛选条件</div>
-                <div class="filters" data-filter-bar role="group" aria-label="筛选">
+          <main class="page-main">
+            <section class="toolbar" aria-label="筛选">
+              <div class="filter-row">
+                <div class="filter-chips" role="group" aria-label="筛选条件">
                   <button type="button" class="chip" data-filter="set" aria-label="系列：全部">
                     <span class="chip-dim">系列</span>
                     <span class="chip-val">全部</span>
@@ -58,24 +50,58 @@
                   </button>
                 </div>
               </div>
-              <div class="dot-legend" aria-hidden="true">
-                <span><i class="dot on-owned">✓</i> <span data-i18n="owned">已有</span></span>
-                <span><i class="dot on-history">◌</i> <span data-i18n="history">有过</span></span>
-                <span><i class="dot on-wish">★</i> <span data-i18n="wish">想要</span></span>
-              </div>
+              <p class="page-sub" style="margin: 8px 0 0">
+                卡片下方显示收藏状态（已有 / 有过 / 想要）·
+                <a href="19-catalog-status-tags.html">设计确认页</a>
+              </p>
             </section>
 
             <div class="card-grid">
+              <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">
+                <div
+                  class="card-art card-art--photo"
+                  style="background-image: url('https://assets.tcgdex.net/en/base/base5/1/high.webp'); background-size: cover; background-position: center; border: none; color: transparent"
+                  role="img"
+                  aria-label="Dark Alakazam"
+                ></div>
+                <p class="card-name">Dark Alakazam</p>
+                <p class="card-set">系列: Team Rocket</p>
+                <p class="card-number">卡号：1/82</p>
+                <p class="card-price">USD —</p>
+                <div class="status-tags" aria-label="已有，有过，想要">
+                  <span class="status-tag is-on" data-kind="owned">
+                    <span class="status-tag__icon" aria-hidden="true">✓</span>
+                    <span class="status-tag__label">已有</span>
+                  </span>
+                  <span class="status-tag is-on" data-kind="history">
+                    <span class="status-tag__icon" aria-hidden="true">◌</span>
+                    <span class="status-tag__label">有过</span>
+                  </span>
+                  <span class="status-tag is-on" data-kind="wish">
+                    <span class="status-tag__icon" aria-hidden="true">★</span>
+                    <span class="status-tag__label">想要</span>
+                  </span>
+                </div>
+              </button>
               <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">
                 <div class="card-art variant-red" aria-hidden="true"></div>
                 <p class="card-name">Charizard</p>
                 <p class="card-set">系列: <a class="set-link" href="04-set.html">Base Set</a></p>
                 <p class="card-number">卡号：4/102</p>
                 <p class="card-price">USD 412.00</p>
-                <div class="status-dots" aria-label="已有，想要">
-                  <span class="dot on-owned" title="已有">✓</span>
-                  <span class="dot" title="有过"></span>
-                  <span class="dot on-wish" title="想要">★</span>
+                <div class="status-tags" aria-label="已有，想要">
+                  <span class="status-tag is-on" data-kind="owned">
+                    <span class="status-tag__icon" aria-hidden="true">✓</span>
+                    <span class="status-tag__label">已有</span>
+                  </span>
+                  <span class="status-tag" data-kind="history">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">有过</span>
+                  </span>
+                  <span class="status-tag is-on" data-kind="wish">
+                    <span class="status-tag__icon" aria-hidden="true">★</span>
+                    <span class="status-tag__label">想要</span>
+                  </span>
                 </div>
               </button>
               <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">
@@ -84,10 +110,19 @@
                 <p class="card-set">系列: <a class="set-link" href="04-set.html">Call of Legends</a></p>
                 <p class="card-number">卡号：25/102</p>
                 <p class="card-price">USD 18.50</p>
-                <div class="status-dots">
-                  <span class="dot"></span>
-                  <span class="dot"></span>
-                  <span class="dot"></span>
+                <div class="status-tags" aria-label="无收藏状态">
+                  <span class="status-tag" data-kind="owned">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">已有</span>
+                  </span>
+                  <span class="status-tag" data-kind="history">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">有过</span>
+                  </span>
+                  <span class="status-tag" data-kind="wish">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">想要</span>
+                  </span>
                 </div>
               </button>
               <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">
@@ -96,10 +131,19 @@
                 <p class="card-set">系列: <a class="set-link" href="04-set.html">Base Set</a></p>
                 <p class="card-number">卡号：25/102</p>
                 <p class="card-price">USD 18.50</p>
-                <div class="status-dots">
-                  <span class="dot on-owned">✓</span>
-                  <span class="dot"></span>
-                  <span class="dot"></span>
+                <div class="status-tags" aria-label="已有">
+                  <span class="status-tag is-on" data-kind="owned">
+                    <span class="status-tag__icon" aria-hidden="true">✓</span>
+                    <span class="status-tag__label">已有</span>
+                  </span>
+                  <span class="status-tag" data-kind="history">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">有过</span>
+                  </span>
+                  <span class="status-tag" data-kind="wish">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">想要</span>
+                  </span>
                 </div>
               </button>
               <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">
@@ -108,10 +152,19 @@
                 <p class="card-set">系列: <a class="set-link" href="04-set.html">Base Set</a></p>
                 <p class="card-number">卡号：2/102</p>
                 <p class="card-price">USD 96.00</p>
-                <div class="status-dots">
-                  <span class="dot"></span>
-                  <span class="dot on-history">◌</span>
-                  <span class="dot"></span>
+                <div class="status-tags" aria-label="有过">
+                  <span class="status-tag" data-kind="owned">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">已有</span>
+                  </span>
+                  <span class="status-tag is-on" data-kind="history">
+                    <span class="status-tag__icon" aria-hidden="true">◌</span>
+                    <span class="status-tag__label">有过</span>
+                  </span>
+                  <span class="status-tag" data-kind="wish">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">想要</span>
+                  </span>
                 </div>
               </button>
               <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">
@@ -120,10 +173,19 @@
                 <p class="card-set">系列: <a class="set-link" href="04-set.html">Base Set</a></p>
                 <p class="card-number">卡号：15/102</p>
                 <p class="card-price">USD 72.25</p>
-                <div class="status-dots">
-                  <span class="dot"></span>
-                  <span class="dot"></span>
-                  <span class="dot on-wish">★</span>
+                <div class="status-tags" aria-label="想要">
+                  <span class="status-tag" data-kind="owned">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">已有</span>
+                  </span>
+                  <span class="status-tag" data-kind="history">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">有过</span>
+                  </span>
+                  <span class="status-tag is-on" data-kind="wish">
+                    <span class="status-tag__icon" aria-hidden="true">★</span>
+                    <span class="status-tag__label">想要</span>
+                  </span>
                 </div>
               </button>
               <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">
@@ -132,10 +194,19 @@
                 <p class="card-set">系列: Scarlet &amp; Violet</p>
                 <p class="card-number">卡号：58/198</p>
                 <p class="card-price">USD 6.40</p>
-                <div class="status-dots">
-                  <span class="dot"></span>
-                  <span class="dot"></span>
-                  <span class="dot"></span>
+                <div class="status-tags" aria-label="无收藏状态">
+                  <span class="status-tag" data-kind="owned">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">已有</span>
+                  </span>
+                  <span class="status-tag" data-kind="history">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">有过</span>
+                  </span>
+                  <span class="status-tag" data-kind="wish">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">想要</span>
+                  </span>
                 </div>
               </button>
               <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">
@@ -144,22 +215,19 @@
                 <p class="card-set">系列: Vivid Voltage</p>
                 <p class="card-number">卡号：74/185</p>
                 <p class="card-price"><span class="muted">暂无价格</span></p>
-                <div class="status-dots">
-                  <span class="dot"></span>
-                  <span class="dot"></span>
-                  <span class="dot"></span>
-                </div>
-              </button>
-              <button type="button" class="card-tile" onclick="location.href='05-print-detail.html'">
-                <div class="card-art variant-water" aria-hidden="true"></div>
-                <p class="card-name">Lapras</p>
-                <p class="card-set">系列: Sword &amp; Shield</p>
-                <p class="card-number">卡号：33/202</p>
-                <p class="card-price">USD 2.10</p>
-                <div class="status-dots">
-                  <span class="dot on-owned">✓</span>
-                  <span class="dot"></span>
-                  <span class="dot"></span>
+                <div class="status-tags" aria-label="无收藏状态">
+                  <span class="status-tag" data-kind="owned">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">已有</span>
+                  </span>
+                  <span class="status-tag" data-kind="history">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">有过</span>
+                  </span>
+                  <span class="status-tag" data-kind="wish">
+                    <span class="status-tag__icon" aria-hidden="true"></span>
+                    <span class="status-tag__label">想要</span>
+                  </span>
                 </div>
               </button>
             </div>

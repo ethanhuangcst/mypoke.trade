@@ -131,6 +131,7 @@ export function toDetailDto(
     types: detail.types,
     printLanguage: lang,
     priceUsd,
+    priceSource: priceUsd != null ? "tcgdex" : undefined,
     priceUpdatedAt,
     setCardCountOfficial: detail.set?.cardCount?.official,
   };

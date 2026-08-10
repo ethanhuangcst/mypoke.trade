@@ -21,6 +21,7 @@
     "smoke:m07": "tsx scripts/smoke-m07.ts",
     "smoke:m08": "tsx scripts/smoke-m08.ts",
     "smoke:m09": "tsx scripts/smoke-m09.ts",
+    "smoke:m10": "tsx scripts/smoke-m10.ts",
     "smoke:grading": "tsx scripts/smoke-grading.ts",
     "label:clue-gold": "tsx scripts/label-clue-gold.ts",
     "split:exemplars": "tsx scripts/split-exemplars.ts",

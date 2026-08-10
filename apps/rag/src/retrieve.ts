@@ -1,5 +1,6 @@
 import type pg from "pg";
 import { z } from "zod";
+import { buildCacheKey, readCache, writeCache } from "./cache";
 import { embedQuery, vectorLiteral } from "./embed";
 
 export const retrieveBodySchema = z.object({
@@ -43,6 +44,39 @@ export async function retrieveChunks(
   const corpusVersion = Number(process.env.RAG_CORPUS_VERSION ?? 1);
   const timeoutMs = Number(process.env.RAG_RETRIEVE_TIMEOUT_MS ?? 2000);
 
+  const cacheKey = buildCacheKey({
+    tcgdexCardId: body.tcgdexCardId,
+    purpose: body.purpose,
+    conditionCode: body.conditionCode,
+    printLang: body.printLang,
+    uiLocale: body.uiLocale,
+  });
+
+  const cached = readCache<RetrieveResult>(cacheKey);
+  if (cached) {
+    return { ...cached, cacheHit: true };
+  }
+
+  // Condition-agnostic fallback: a prefetch (no conditionCode) warms an entry
+  // that a later condition-specific valuate can reuse, since the condition's
+  // effect on the retrieve embedding is minor and the LLM still receives the
+  // condition in its own prompt. Promote the fallback to the specific key so a
+  // repeat hit is exact.
+  if (body.conditionCode) {
+    const fallbackKey = buildCacheKey({
+      tcgdexCardId: body.tcgdexCardId,
+      purpose: body.purpose,
+      conditionCode: undefined,
+      printLang: body.printLang,
+      uiLocale: body.uiLocale,
+    });
+    const fallback = readCache<RetrieveResult>(fallbackKey);
+    if (fallback) {
+      writeCache(cacheKey, fallback);
+      return { ...fallback, cacheHit: true };
+    }
+  }
+
   const run = async (): Promise<RetrieveResult> => {
     const queryVec = await embedQuery(buildQueryText(body));
     const lit = vectorLiteral(queryVec);
@@ -74,12 +108,14 @@ export async function retrieveChunks(
   };
 
   try {
-    return await Promise.race([
+    const result = await Promise.race([
       run(),
       new Promise<RetrieveResult>((_, reject) => {
         setTimeout(() => reject(new Error("RETRIEVE_TIMEOUT")), timeoutMs);
       }),
     ]);
+    writeCache(cacheKey, result);
+    return result;
   } catch (err) {
     console.error("[rag] retrieve degraded", err);
     return { chunks: [], corpusVersion, cacheHit: false };

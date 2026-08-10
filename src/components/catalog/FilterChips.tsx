@@ -13,9 +13,16 @@ type Props = {
   onChange: (next: CatalogFilters) => void;
   /** Narrower spacing under list page titles (binder / want). */
   variant?: "hero" | "list";
+  /** Hide the set chip (used on the set overview page where the set is fixed). */
+  hideSet?: boolean;
 };
 
-export function FilterChips({ value, onChange, variant = "hero" }: Props) {
+export function FilterChips({
+  value,
+  onChange,
+  variant = "hero",
+  hideSet = false,
+}: Props) {
   const t = useTranslations("filter");
   const locale = useLocale();
   const rarityLabelOf = (rarity: string) => rarityDisplayLabel(rarity, t);
@@ -79,44 +86,46 @@ export function FilterChips({ value, onChange, variant = "hero" }: Props) {
         role="group"
         aria-label={t("barLabel")}
       >
-        <Chip
-          dimension={t("set")}
-          valueLabel={setLabel}
-          ariaLabel={t("chip", { dimension: t("set"), value: setLabel })}
-          pressed={value.set !== "all"}
-          open={open === "set"}
-          menuId={setMenuId}
-          onToggle={() => setOpen(open === "set" ? null : "set")}
-          testId="filter-set"
-        >
-          {open === "set" && (
-            <div className="chip-menu" id={setMenuId} role="listbox">
-              <button
-                type="button"
-                data-selected={value.set === "all"}
-                onClick={() => {
-                  onChange({ ...value, set: "all" });
-                  setOpen(null);
-                }}
-              >
-                {t("all")}
-              </button>
-              {(data?.sets ?? []).slice(0, 80).map((s) => (
+        {!hideSet && (
+          <Chip
+            dimension={t("set")}
+            valueLabel={setLabel}
+            ariaLabel={t("chip", { dimension: t("set"), value: setLabel })}
+            pressed={value.set !== "all"}
+            open={open === "set"}
+            menuId={setMenuId}
+            onToggle={() => setOpen(open === "set" ? null : "set")}
+            testId="filter-set"
+          >
+            {open === "set" && (
+              <div className="chip-menu" id={setMenuId} role="listbox">
                 <button
-                  key={s.id}
                   type="button"
-                  data-selected={value.set === s.id}
+                  data-selected={value.set === "all"}
                   onClick={() => {
-                    onChange({ ...value, set: s.id });
+                    onChange({ ...value, set: "all" });
                     setOpen(null);
                   }}
                 >
-                  {s.name}
+                  {t("all")}
                 </button>
-              ))}
-            </div>
-          )}
-        </Chip>
+                {(data?.sets ?? []).slice(0, 80).map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    data-selected={value.set === s.id}
+                    onClick={() => {
+                      onChange({ ...value, set: s.id });
+                      setOpen(null);
+                    }}
+                  >
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </Chip>
+        )}
 
         <Chip
           dimension={t("rarity")}

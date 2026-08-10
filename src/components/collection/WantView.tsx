@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type MouseEvent } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -12,11 +12,11 @@ import type { EnrichedCopyDto, ListCopiesResult } from "@/lib/collection/service
 import { formatUsd } from "@/lib/tcgdex/map";
 import type { PrintLangFilter } from "@/lib/tcgdex/langs";
 
-async function fetchWanted(): Promise<ListCopiesResult> {
+async function fetchWanted(page: number): Promise<ListCopiesResult> {
   const params = new URLSearchParams({
     status: "wanted",
-    page: "1",
-    pageSize: "48",
+    page: String(page),
+    pageSize: "24",
   });
   const res = await fetch(`/api/me/copies?${params.toString()}`);
   if (!res.ok) {
@@ -46,9 +46,12 @@ export function WantView() {
   const [setFilter, setSetFilter] = useState("all");
   const [rarity, setRarity] = useState("all");
 
-  const query = useQuery({
+  const query = useInfiniteQuery({
     queryKey: ["me-copies", "wanted"],
-    queryFn: () => fetchWanted(),
+    queryFn: ({ pageParam }) => fetchWanted(pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
+    placeholderData: keepPreviousData,
   });
 
   const metaQuery = useQuery({
@@ -56,6 +59,11 @@ export function WantView() {
     queryFn: () => fetchFiltersMeta(locale),
     staleTime: 60_000,
   });
+
+  const items = useMemo(
+    () => query.data?.pages.flatMap((p) => p.items) ?? [],
+    [query.data],
+  );
 
   const setNameById = useMemo(() => {
     const map = new Map<string, string>();
@@ -67,7 +75,7 @@ export function WantView() {
 
   const setOptions = useMemo(() => {
     const map = new Map<string, string>();
-    for (const item of query.data?.items ?? []) {
+    for (const item of items) {
       if (item.card?.setId) {
         const id = item.card.setId;
         map.set(
@@ -77,20 +85,19 @@ export function WantView() {
       }
     }
     return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1]));
-  }, [query.data?.items, setNameById]);
+  }, [items, setNameById]);
 
   const rarityOptions = useMemo(() => {
     const set = new Set<string>();
-    for (const item of query.data?.items ?? []) {
+    for (const item of items) {
       if (item.card?.rarity) set.add(item.card.rarity);
     }
     return [...set].sort();
-  }, [query.data?.items]);
+  }, [items]);
 
   const rarityLabelOf = (value: string) => rarityDisplayLabel(value, tFilter);
 
   const filteredItems = useMemo(() => {
-    const items = query.data?.items ?? [];
     return items.filter((item) => {
       if (setFilter !== "all" && (item.card?.setId ?? "") !== setFilter) {
         return false;
@@ -106,7 +113,7 @@ export function WantView() {
       }
       return true;
     });
-  }, [query.data?.items, setFilter, rarity, printLang]);
+  }, [items, setFilter, rarity, printLang]);
 
   const totals = useMemo(
     () => sumOfficialUsd(filteredItems.map((i) => i.card?.priceUsd)),
@@ -122,7 +129,7 @@ export function WantView() {
         <div>
           <div className="label">{t("want.officialTotalLabel")}</div>
           <div className="amount" data-testid="want-total">
-            {query.isLoading
+            {query.isPending
               ? t("catalog.loading")
               : totalFormatted
                 ? t("catalog.price", { amount: totalFormatted })
@@ -207,7 +214,7 @@ export function WantView() {
         </div>
       </div>
 
-      {query.isLoading ? (
+      {query.isPending ? (
         <p className="loading-state" data-testid="want-loading">
           {t("catalog.loading")}
         </p>
@@ -226,9 +233,9 @@ export function WantView() {
         </div>
       ) : null}
 
-      {!query.isLoading &&
+      {!query.isPending &&
       !query.isError &&
-      (query.data?.items.length ?? 0) === 0 ? (
+      items.length === 0 ? (
         <div data-testid="want-empty">
           <p>{t("want.empty")}</p>
           <Link
@@ -241,9 +248,9 @@ export function WantView() {
         </div>
       ) : null}
 
-      {!query.isLoading &&
+      {!query.isPending &&
       !query.isError &&
-      (query.data?.items.length ?? 0) > 0 &&
+      items.length > 0 &&
       filteredItems.length === 0 ? (
         <p data-testid="want-filter-empty">{t("want.filterEmpty")}</p>
       ) : null}
@@ -257,6 +264,19 @@ export function WantView() {
               onRemoved={() => void query.refetch()}
             />
           ))}
+        </div>
+      ) : null}
+      {query.hasNextPage ? (
+        <div style={{ textAlign: "center", marginTop: "1.25rem" }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            data-testid="load-more"
+            disabled={query.isFetchingNextPage}
+            onClick={() => query.fetchNextPage()}
+          >
+            {t("catalog.loadMore")}
+          </button>
         </div>
       ) : null}
     </div>

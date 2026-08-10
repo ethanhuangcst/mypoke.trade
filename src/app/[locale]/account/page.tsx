@@ -20,6 +20,10 @@ export default async function AccountPage() {
         : user.experienceLevel === "veteran"
           ? "auth.level.veteran"
           : null;
+  const resetHref = {
+    pathname: "/account/reset" as const,
+    query: { email: user.email },
+  };
 
   return (
     <div className="account-shell" data-testid="account-shell">
@@ -49,12 +53,26 @@ export default async function AccountPage() {
           ) : null}
         </div>
       </div>
-      <p className="account-hint">{t("account.hint")}</p>
       <div className="account-links">
-        <Link href="/binder" className="btn btn-secondary" data-testid="account-to-binder">
+        <Link
+          href="/binder"
+          className="btn btn-secondary"
+          data-testid="account-to-binder"
+        >
           {t("nav.binder")}
         </Link>
-        <Link href="/catalog" className="btn btn-primary" data-testid="account-to-catalog">
+        <Link
+          href={resetHref}
+          className="btn btn-secondary"
+          data-testid="account-change-password"
+        >
+          {t("account.changePassword")}
+        </Link>
+        <Link
+          href="/catalog"
+          className="btn btn-primary"
+          data-testid="account-to-catalog"
+        >
           {t("account.backCatalog")}
         </Link>
       </div>

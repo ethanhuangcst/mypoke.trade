@@ -21,7 +21,7 @@
 | APP-ACCT-002 | 登录登出 | M02 | `01`, `13` |
 | APP-ACCT-003 | 重置密码 | M10 | — |
 | APP-CAT-001 | 官方全集 | M01 | `01`, `02` |
-| APP-CAT-002 | 收藏角标 | M07 | `01` |
+| APP-CAT-002 | 收藏角标 | M07 | `01`, `19` |
 | APP-SRCH-001 | 文字搜索 | M01 | `03` |
 | APP-SRCH-002 | 以图搜卡 | M08 | `03` |
 | APP-SET-001 | 系列总览 | M10 | `04` |
@@ -255,6 +255,14 @@ Scenario: Password reset email requested
   When the visitor submits a registered email address
   Then a confirmation that instructions were sent is shown via i18n key
   And the response does not reveal whether the email exists
+
+Scenario: Signed-in account page offers change password
+  Given a signed-in collector is on the account management page
+  Then a change-password control is available (i18n account.changePassword)
+  And no instructional paragraph about sign-out or email reset is shown on that page
+  When the collector activates change password
+  Then they reach the password reset request surface
+  And their account email may be prefilled
 ```
 
 ---
@@ -346,22 +354,28 @@ Scenario: Grid excludes printings without real art
 
 ## APP-CAT-002 — 收藏角标
 
-```gherkin
-Scenario: Signed-in collector sees relationship dots on catalog cards
-  Given a signed-in collector owns at least one printing
-  And wants at least one other printing
-  When the official catalog is shown
-  Then owned printings show an owned indicator
-  And wanted printings show a want indicator
-  And the indicators are boolean without a duplicate count
+~~Scenario: Signed-in collector sees relationship dots on catalog cards~~（已变更 — 2026-08-10：圆点改为瓦片底栏「色圆 + 短标签」三槽）
 
-Scenario: Guest does not see misleading personal indicators
+```gherkin
+Scenario: Signed-in collector sees status tags under catalog tiles
+  Given a signed-in collector owns at least one printing
+  And has previously owned at least one printing
+  And wants at least one other printing
+  When the official catalog or search result grid is shown
+  Then each tile shows a foot strip with three fixed slots: owned, previously owned, want
+  And each slot shows a status icon disc plus a short i18n label (catalog.badgeOwned / badgePrevious / badgeWant)
+  And lit slots use status colors (--owned / --history / --wish) with glyphs ✓ / ◌ / ★
+  And unlit slots stay visible as empty discs with muted labels (layout does not jump)
+  And indicators are boolean without a duplicate count (×N)
+
+Scenario: Guest does not see personal status tags
   Given the visitor is not signed in
   When the official catalog is shown
-  Then personal relationship indicators are hidden or uniformly inactive
+  Then the status-tag foot strip is hidden on every tile
 ```
 
-**原型：** `01-catalog.html` status dots
+**原型：** `01-catalog.html`, `19-catalog-status-tags.html`  
+**UI：** [`ui-guideline.md`](../ui-guideline.md) §4.2 · [`knowledge/ui/catalog-card-tile.md`](../knowledge/ui/catalog-card-tile.md)
 
 ---
 

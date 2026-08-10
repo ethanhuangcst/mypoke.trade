@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { SuccessOverlay } from "@/components/collection/SuccessOverlay";
@@ -13,8 +13,10 @@ import type { CardDetailDto } from "@/lib/tcgdex/types";
 import { formatUsd } from "@/lib/tcgdex/map";
 import { ImageLightbox } from "./ImageLightbox";
 
-async function fetchCard(id: string): Promise<CardDetailDto> {
-  const res = await fetch(`/api/cards/${encodeURIComponent(id)}`);
+async function fetchCard(id: string, locale: string): Promise<CardDetailDto> {
+  const res = await fetch(
+    `/api/cards/${encodeURIComponent(id)}?lang=${encodeURIComponent(locale)}`,
+  );
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as {
       message_key?: string;
@@ -110,8 +112,8 @@ export function OfficialCard({ cardId }: Props) {
   }, [router, wantSuccess]);
 
   const query = useQuery({
-    queryKey: ["card", cardId],
-    queryFn: () => fetchCard(cardId),
+    queryKey: ["card", cardId, locale],
+    queryFn: () => fetchCard(cardId, locale),
   });
 
   const {
@@ -228,7 +230,18 @@ export function OfficialCard({ cardId }: Props) {
             <dl className="card-panel-facts">
               <div>
                 <dt>{t("card.set")}</dt>
-                <dd data-testid="card-set">{displaySetName}</dd>
+                <dd data-testid="card-set">
+                  {card.setId ? (
+                    <Link
+                      href={`/sets/${encodeURIComponent(card.setId)}`}
+                      data-testid="card-set-link"
+                    >
+                      {displaySetName}
+                    </Link>
+                  ) : (
+                    displaySetName
+                  )}
+                </dd>
               </div>
               <div>
                 <dt>{t("card.number")}</dt>
@@ -254,6 +267,15 @@ export function OfficialCard({ cardId }: Props) {
                   {price
                     ? t("catalog.price", { amount: price })
                     : t("catalog.priceUnavailable")}
+                  {card.priceSource === "tcgdex" ? (
+                    <span
+                      className="card-price-source"
+                      data-testid="card-price-source"
+                    >
+                      {" "}
+                      · {t("card.priceSourceTcgdex")}
+                    </span>
+                  ) : null}
                 </dd>
               </div>
             </dl>

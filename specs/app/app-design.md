@@ -91,7 +91,7 @@ server/modules/         # Auth · Catalog · Search · Collection
 | 系列总览与系列内网格 | **TCGdex MCP**（Web） | 结构化目录；系列列表可随印刷池 |
 | 官方卡片：官方图 URL、印刷语言、卡号、系列、稀有度、价格摘要与来源时间、图鉴字段；点击图 → 大图预览（客户端） | **TCGdex MCP**（Web） | 详情按卡引用：裸 id → `/en`；`zh-tw.{id}` → `/zh-tw`；`ja.{id}` → `/ja`；大图为 UI 层 |
 | 加入已有 / 我的卡片：左侧缩略图 → 共用 `ImageLightbox`（客户端） | **无出站** | 展示中的图源：有 `customImageUrl` 用自定义上传图，否则用官方 `imageUrl`；无图不可点；Escape 优先关大图 |
-| 登录用户角标（已有 / 有过 / 想要） | **App DB**（Web） | 用户态；可与 MCP 页并行 |
+| 登录用户角标（已有 / 有过 / 想要） | **App DB**（Web） | 用户态；可与 MCP 页并行；瓦片底栏三槽标签（ADR 无；UI §4.2） |
 | 已有 / 有过 / 想要列表与副本字段 | **App DB**（Web）；列表上的官方图/价可再补 MCP 或存快照 | 收藏权威在 DB |
 | 以图搜卡识别条 | **Agent** `image_search`（C1+C2） | VL 线索+译文回填文字搜；候选供 smoke；原型 `18` |
 | 官方卡片 UI locale 为 `zh-CN`/`ja` 时的图鉴译文 | **Agent** `translate`（C6） | LLM；**不得**挡英文首屏 |

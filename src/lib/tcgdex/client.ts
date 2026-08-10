@@ -104,6 +104,8 @@ async function enrichListPrices(
           return {
             ...item,
             priceUsd: detail.priceUsd,
+            priceSource:
+              detail.priceUsd != null ? ("tcgdex" as const) : item.priceSource,
             setName: detail.setName ?? item.setName,
             setId: detail.setId ?? item.setId,
             setCardCountOfficial:

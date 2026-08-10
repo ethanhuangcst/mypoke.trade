@@ -1,6 +1,6 @@
 # Catalog card tile (list grid)
 
-Updated: 2026-08-09
+Updated: 2026-08-10
 
 ## Decision
 
@@ -21,7 +21,7 @@ Tile `id` / link: English bare TCGdex id, or `zh-tw.{id}` / `ja.{id}` for non-En
 
 Rarity is **not** on the tile; filter chips own rarity.
 
-Status dots (owned / previously owned / want) sit under the price when auth features exist; guests hide personal dots.
+Status tags (owned / previously owned / want) sit in a **foot strip under the price** when the collector is signed in: three fixed slots with icon disc + short i18n label; unlit slots stay muted but visible. Guests hide the strip. Mock: `19-catalog-status-tags.html`. See ui-guideline §4.2.
 
 ## CSS
 

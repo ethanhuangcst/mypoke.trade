@@ -67,7 +67,7 @@
     "setLine": "Set: {name}",
     "numberLine": "No.: {number}",
     "badgeOwned": "Owned",
-    "badgePrevious": "Previously owned",
+    "badgePrevious": "Had",
     "badgeWant": "Want",
     "badgesLabel": "Collection status"
   },
@@ -120,6 +120,9 @@
     "market": "Market",
     "updated": "Updated {time}",
     "updatedUnknown": "Update time unavailable",
+    "priceSourceTcgdex": "TCGdex",
+    "priceSourceAi": "AI estimate",
+    "aiListingDisclaimer": "AI estimate; not a listing price.",
     "error": "Could not load this card.",
     "notFound": "Card not found.",
     "translating": "Updating display language…",
@@ -128,6 +131,13 @@
       "previous": "Previously owned",
       "want": "Want"
     }
+  },
+  "set": {
+    "back": "Back to catalog",
+    "segmented": "Segmented loading",
+    "cardCountOfficial": "{count} official cards",
+    "cardCountTotal": "{count} cards",
+    "notFound": "Set not found."
   },
   "condition": {
     "nm": "Near Mint",
@@ -191,8 +201,17 @@
     "registerTitle": "Create account",
     "registerSub": "Save your binder and want list.",
     "resetTitle": "Reset password",
-    "resetSub": "Password reset is not available yet.",
-    "resetLater": "Password reset arrives in a later release.",
+    "resetSub": "Enter your email and we will send reset instructions.",
+    "resetRequested": "If that email has an account, reset instructions have been sent.",
+    "resetConfirmTitle": "Set a new password",
+    "resetConfirmSub": "Choose a new password for your account.",
+    "resetSubmit": "Send reset link",
+    "resetConfirmSubmit": "Reset password",
+    "resetDone": "Your password has been reset. You can sign in now.",
+    "resetInvalid": "This reset link is invalid or has expired.",
+    "newPassword": "New password",
+    "resetSuccess": "Password updated",
+    "resetLater": "You can reset your password by email.",
     "backToLogin": "Back to sign in",
     "email": "Email",
     "password": "Password",
@@ -233,6 +252,10 @@
     "back": "Back to catalog",
     "officialTotalLabel": "Owned total (official market prices)",
     "officialTotalHint": "Copies without an official price are omitted from the total ({missing} missing).",
+    "valuationTotalLabel": "Owned total (AI valuations)",
+    "valuationTotalHint": "Copies without an AI valuation are omitted from the total ({missing} missing).",
+    "valuationUnavailable": "No valuation yet",
+    "copyValuation": "AI valuation",
     "previousFilterEmpty": "No previously owned cards match these filters.",
     "previousTotalLabel": "Previously owned total (official market prices)",
     "previousTotalHint": "Copies without an official price are omitted from the total ({missing} missing)."
@@ -258,7 +281,7 @@
   },
   "account": {
     "title": "Account",
-    "hint": "Sign out from the header when you are done. Password reset arrives later.",
+    "changePassword": "Change password",
     "backCatalog": "Back to catalog"
   },
   "placeholder": {

@@ -120,6 +120,9 @@
     "market": "相場",
     "updated": "更新 {time}",
     "updatedUnknown": "更新時刻なし",
+    "priceSourceTcgdex": "TCGdex",
+    "priceSourceAi": "AI 評価額",
+    "aiListingDisclaimer": "AI 評価額であり、出品価格ではありません。",
     "error": "カードを読み込めませんでした。",
     "notFound": "カードが見つかりません。",
     "translating": "表示言語を更新しています…",
@@ -128,6 +131,13 @@
       "previous": "以前所持",
       "want": "ほしい"
     }
+  },
+  "set": {
+    "back": "公式カタログへ戻る",
+    "segmented": "分割読み込み",
+    "cardCountOfficial": "公式 {count} 枚",
+    "cardCountTotal": "全 {count} 枚",
+    "notFound": "シリーズが見つかりません。"
   },
   "condition": {
     "nm": "ほぼ新品",
@@ -191,8 +201,17 @@
     "registerTitle": "アカウント作成",
     "registerSub": "バインダーとほしいリストを保存します。",
     "resetTitle": "パスワード再設定",
-    "resetSub": "パスワード再設定はまだ利用できません。",
-    "resetLater": "パスワード再設定は今後のリリースで提供します。",
+    "resetSub": "メールアドレスを入力すると、再設定手順をお送りします。",
+    "resetRequested": "そのメールアドレスのアカウントがあれば、再設定手順を送信しました。",
+    "resetConfirmTitle": "新しいパスワードの設定",
+    "resetConfirmSub": "アカウントの新しいパスワードを設定してください。",
+    "resetSubmit": "再設定リンクを送信",
+    "resetConfirmSubmit": "パスワードを再設定",
+    "resetDone": "パスワードが再設定されました。ログインできます。",
+    "resetInvalid": "この再設定リンクは無効か期限切れです。",
+    "newPassword": "新しいパスワード",
+    "resetSuccess": "パスワードを更新しました",
+    "resetLater": "メールでパスワードを再設定できます。",
     "backToLogin": "ログインに戻る",
     "email": "メール",
     "password": "パスワード",
@@ -233,6 +252,10 @@
     "back": "カタログに戻る",
     "officialTotalLabel": "所持合計（公式相場）",
     "officialTotalHint": "公式価格のないコピーは合計から除外（欠落 {missing}）。",
+    "valuationTotalLabel": "所持合計（AI 評価額）",
+    "valuationTotalHint": "AI 評価のないコピーは合計から除外（未評価 {missing}）。",
+    "valuationUnavailable": "評価額なし",
+    "copyValuation": "AI 評価額",
     "previousFilterEmpty": "条件に合う以前所持カードがありません。",
     "previousTotalLabel": "以前所持合計（公式相場）",
     "previousTotalHint": "公式価格のないコピーは合計に含めません（欠落 {missing}）。"
@@ -258,7 +281,7 @@
   },
   "account": {
     "title": "アカウント",
-    "hint": "ヘッダーからいつでもログアウトできます。パスワード再設定は後日提供します。",
+    "changePassword": "パスワードを変更",
     "backCatalog": "カタログに戻る"
   },
   "placeholder": {
