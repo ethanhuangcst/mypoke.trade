@@ -27,6 +27,13 @@ UI locale is independent of **market print language**. Collectors need to search
 
 Stable card refs: English bare id; every other pool `{lang}.{tcgdexId}` (`fr.…`, `it.…`, `de.…`, `es.…`, `pt.…`, `zh-tw.…`, `ja.…`). Detail: `GET /{lang}/cards/{id}`.
 
+## Set overview (APP-SET-001)
+
+A set id belongs to **one** print pool. Resolving only via the UI locale's set-list
+lang (e.g. zh-CN → `zh-tw`) 404s English set ids such as `base1`. The set page and
+`GET /api/sets/[setId]` therefore search `en` / `zh-tw` / `ja` (UI lang first) until
+the id is found — so a zh-CN user opening an English card's set link still works.
+
 ## Specs / code
 
 - [`ADR-007`](../../adr/ADR-007-print-language-pools.md) · [`ADR-020`](../../adr/ADR-020-expand-print-language-pools.md)

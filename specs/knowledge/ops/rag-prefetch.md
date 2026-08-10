@@ -24,9 +24,10 @@ without blocking the card detail response.
 
 ## Verify
 
-- `apps/rag/src/cache.test.ts` + `retrieve.test.ts`: hit short-circuits embedding; miss writes cache; TTL expiry.
+- `apps/rag/src/cache.test.ts` + `retrieve.test.ts`: hit short-circuits embedding; miss writes cache; TTL expiry; condition-agnostic fallback from prefetch.
 - `src/app/api/cards/[id]/route.test.ts`: response returns without waiting on prefetch; `pokeRagPrefetch` invoked via `after`.
-- `e2e/m10-prefetch.spec.ts`: open a card, assert `official-item` + price visible (not blocked by prefetch).
+- `e2e/m10-prefetch.spec.ts`: open a card, assert detail + price visible (not blocked by prefetch).
+- Live: `npm run smoke:m10` path A — card detail fast, then `/v1/retrieve` reports `cacheHit:true`.
 
 ## Notes
 
@@ -35,3 +36,8 @@ without blocking the card detail response.
   Redis with the same key shape if `poke-rag` is horizontally scaled (ADR-026).
 - Prefetch is best-effort: any failure (RAG down, timeout, auth error) is
   swallowed and never surfaces to the card detail response.
+- **Condition-agnostic fallback:** browse prefetch usually has no `conditionCode`,
+  while valuate retrieve includes one (e.g. `LP`). Exact keys would miss.
+  `retrieveChunks` therefore, on a condition-specific miss, also reads the
+  condition-less key and promotes it. Without this, smoke path A stays
+  `cacheHit:false` even after a successful prefetch.
